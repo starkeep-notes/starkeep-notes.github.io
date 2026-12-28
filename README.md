@@ -36,6 +36,14 @@ Type in the box at the top of the board to save a card without leaving it. Enter
 
 Boards are stored locally as one collection of note records, rendered in note or widget mode. Membership, grouping, ordering, dragging, and resizing are shared across both modes; only card rendering and widget-specific actions differ. Shared placement and resize interactions read both current and legacy note/widget layout fields without normalizing existing records or migrating the database. Create named board groups to arrange either kind of card; ungrouped notes and widgets sit directly on the board outside group panels. Drag a card from a group into the surrounding board space to ungroup it. Existing widget labels migrate safely to matching groups. Select a note, widget, or group on a board to reveal its actions, including an accessible board picker for moving it. Use **Resize** on a selected card or group to reveal visual right- and bottom-edge drag handles: notes support six width steps and five height steps; widgets support eight width steps (including legacy `wide` cards) and five height steps; groups support 1–4 columns and compact, normal, or tall height. The visible select and button controls remain available when dragging is not practical. Click the board background or press Escape to close board selections. Select the active board again, double-click its name, or use the board settings panel to rename or delete it without relying on a pointer gesture. A board cannot be deleted when it is the last board; when another board exists, deleting a board moves its notes and widgets to that board.
 
+## Keyboard shortcuts
+
+- `Ctrl+K` (`⌘K` on a Mac): open a menu that finds cards by title or text, creates cards, opens pages and switches theme. The search button in the navigation rail opens it too.
+- `N`: new note. `W`: new widget. Cards made from a board go on that board.
+- `/`: search this page, or open the menu on pages without a search box.
+
+`N`, `W` and `/` do nothing while you are typing or have a card open.
+
 ## Visual language
 
 The designs in [`references/`](./references/) are inspiration, not runtime assets. The [dashboard](./references/note-widget/keep-dashboard.html), [widget builder](./references/note-widget/keep-widget-builder.html), and [syntax editor](./references/note-widget/keep-widget-syntax.html) illustrate the compact notebook rail, expressive widget cards, and side-by-side editing. The sample screens also show [tablet](./references/1keep%20%E2%80%94%20note%20app%20sample%20screens_files/tablet-two-pane.html) and [mobile](./references/1keep%20%E2%80%94%20note%20app%20sample%20screens_files/mobile-editor.html) layouts.

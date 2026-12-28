@@ -71,12 +71,8 @@ The product question is **“What do you want to keep close?”** rather than **
 9. **Empty-state onboarding**  
    Provide starter widgets and suggested layouts for new users.
 
-10. **Keyboard shortcuts**  
-   Examples:
-   - `N` — new note
-   - `W` — new widget
-   - `/` — search
-   - `L` — toggle layout editing
+10. **Keyboard shortcuts** (done)  
+   `N`, `W`, `/` and a `Ctrl+K` menu. Layout editing has no toggle, because selecting a card is enough.
 
 ### Keep-inspired polish
 - More varied card sizes and playful rotations.

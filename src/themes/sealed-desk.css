@@ -69,6 +69,7 @@
   .widget-preview,
   .template-guide-card,
   .image-picker,
+  .command-menu,
   .portability-card,
   .collection-row,
   .empty-state,
@@ -96,6 +97,7 @@
   .editor-card,
   .template-guide-card,
   .image-picker,
+  .command-menu,
   .portability-card {
     --focus: #1d2b4f;
   }

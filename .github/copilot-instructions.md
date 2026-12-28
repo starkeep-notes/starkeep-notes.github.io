@@ -8,6 +8,7 @@
   - `src/App.tsx`: application shell, hash routes and global navigation.
   - `src/WidgetsPage.tsx`, `src/CollectionsPage.tsx`, `src/PortabilityPage.tsx`: templates, collections and backup screens.
   - `src/NotesPage.tsx`: board, notes library, collections, trash and board interactions.
+  - `src/CommandMenu.tsx`, `src/shortcuts.ts`: the Ctrl+K menu and which keys trigger what.
   - `src/QuickCapture.tsx`, `src/captureCard.ts`: the board's capture box and how typed text becomes a card.
   - `src/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
   - `src/WidgetPreview.tsx`, `src/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.

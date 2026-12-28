@@ -80,16 +80,18 @@ function GroupDropTarget({ groupId, name }: { groupId: string; name: string }) {
   )
 }
 
+export type CreateRequest = { asWidget: boolean }
+
 export function NotesPage({
   showTrash = false,
   board = false,
-  newNoteRequest = 0,
-  onNewNoteHandled,
+  createRequest,
+  onCreateHandled,
 }: {
   showTrash?: boolean
   board?: boolean
-  newNoteRequest?: number
-  onNewNoteHandled?: () => void
+  createRequest?: CreateRequest | null
+  onCreateHandled?: () => void
 }) {
   const { noteId } = useParams()
   const navigate = useNavigate()
@@ -111,7 +113,7 @@ export function NotesPage({
   const [boardSettingsMode, setBoardSettingsMode] = useState<'create' | 'manage'>('manage')
   const [boardName, setBoardName] = useState('')
   const [boardStatus, setBoardStatus] = useState('')
-  const pendingRequest = useRef(0)
+  const handledRequest = useRef<CreateRequest | null>(null)
   const boardInitialization = useRef(false)
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const groupRefs = useRef(new Map<string, HTMLElement>())
@@ -598,11 +600,11 @@ export function NotesPage({
     [addNote, navigate, basePath],
   )
   useEffect(() => {
-    if (newNoteRequest > 0 && newNoteRequest !== pendingRequest.current) {
-      pendingRequest.current = newNoteRequest
-      void createNote().finally(() => onNewNoteHandled?.())
-    }
-  }, [newNoteRequest, onNewNoteHandled, createNote])
+    // A board card needs its board, which may still be loading.
+    if (!createRequest || createRequest === handledRequest.current || (board && !activeBoardId)) return
+    handledRequest.current = createRequest
+    void createNote(createRequest.asWidget).finally(() => onCreateHandled?.())
+  }, [createRequest, onCreateHandled, createNote, board, activeBoardId])
   const trashNote = async (note: Note) => {
     await notesRepository.trash(note.id)
     navigate(basePath || '/')
@@ -753,6 +755,7 @@ export function NotesPage({
                   <span className="sr-only">Search board cards</span>
                   <input
                     type="search"
+                    data-page-search
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Search cards"
@@ -1181,6 +1184,7 @@ export function NotesPage({
       <label className="search-field">
         <span className="sr-only">Search notes</span>
         <input
+          data-page-search
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="⌕  Search notes"
