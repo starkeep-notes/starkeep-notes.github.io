@@ -3,6 +3,8 @@ import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 're
 import './App.css'
 import './Notebook.css'
 import './Widgets.css'
+import './themes/sealed-desk.css'
+import './themes/tailored.css'
 import { CollectionsPage } from './CollectionsPage'
 import { database } from './db'
 import { NotesPage } from './NotesPage'
@@ -18,9 +20,15 @@ const navigation = [
   { label: 'Trash', path: '/trash', icon: '♻' },
   { label: 'Backup & recovery', path: '/backup', icon: '⇅' },
 ]
-const themes = ['sticker', 'quiet', 'dark'] as const
+const themes = ['sticker', 'quiet', 'dark', 'sealed-desk', 'tailored'] as const
 type Theme = (typeof themes)[number]
-const themeLabels: Record<Theme, string> = { sticker: 'Sticker', quiet: 'Quiet minimal', dark: 'Dark ink' }
+const themeLabels: Record<Theme, string> = {
+  sticker: 'Sticker',
+  quiet: 'Quiet minimal',
+  dark: 'Dark ink',
+  'sealed-desk': 'Sealed desk',
+  tailored: 'Tailored',
+}
 
 function PlaceholderPage({ title, description }: { title: string; description: string }) {
   return (

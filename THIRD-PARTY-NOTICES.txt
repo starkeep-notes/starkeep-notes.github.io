@@ -13,7 +13,22 @@ Inter
 Copyright (c) 2016 The Inter Project Authors
 https://github.com/rsms/inter
 
-Both fonts are licensed under the SIL Open Font License, Version 1.1.
+Cinzel
+------
+Copyright 2020 The Cinzel Project Authors
+https://github.com/NDISCOVER/Cinzel
+
+Cormorant Garamond
+------------------
+Copyright 2015 the Cormorant Project Authors
+https://github.com/CatharsisFonts/Cormorant
+
+Newsreader
+----------
+Copyright 2020 The Newsreader Project Authors
+https://github.com/productiontype/Newsreader
+
+These fonts are licensed under the SIL Open Font License, Version 1.1.
 The complete license text follows.
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

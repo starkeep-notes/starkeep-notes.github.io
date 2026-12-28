@@ -45,6 +45,7 @@
 .rich-format-toolbar button.active {
   border-color: var(--ink);
   background: var(--accent);
+  color: var(--on-accent, var(--ink));
 }
 
 .rich-format-toolbar button:active {

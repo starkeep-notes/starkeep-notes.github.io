@@ -126,8 +126,9 @@ nav a.active {
   padding: 54px clamp(28px, 6vw, 88px);
 }
 .page {
-  width: min(100%, 900px);
+  width: min(100%, 956px);
   margin: 0 auto;
+  padding: 48px 28px;
 }
 .page-heading {
   display: flex;
@@ -228,7 +229,7 @@ input:focus {
   height: 42px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--link, var(--accent));
 }
 .note-grid {
   display: grid;
@@ -273,12 +274,12 @@ input:focus {
   border: 0;
   padding: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--link, var(--accent));
   font-size: 12px;
   font-weight: 650;
 }
 .text-button.danger {
-  color: #b25b50;
+  color: var(--danger, #a34a3f);
 }
 .editor-panel {
   width: min(100%, 760px);

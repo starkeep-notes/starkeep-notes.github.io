@@ -16,7 +16,7 @@
   --surface: #fff;
   --surface-soft: #fff4c2;
   --ink: #1f2430;
-  --muted: #5d6270;
+  --muted: #555a68;
   --line: #1f2430;
   --accent: #ffd84d;
   --accent-soft: #ffd84d;
@@ -29,12 +29,16 @@
   --board-card-shadow: 5px 5px 0 var(--ink);
   --board-highlight: #fff4c2;
 }
+/* Yellow is unreadable as text on light paper. */
+:root:is([data-theme='sticker'], [data-theme='quiet']) {
+  --link: #755200;
+}
 :root[data-theme='quiet'] {
   --paper: #fbfaf6;
   --surface: #fbfaf6;
   --surface-soft: #f4f1e8;
   --ink: #1f2430;
-  --muted: #5d6270;
+  --muted: #555a68;
   --line: #e2dfd5;
   --accent: #ffd84d;
   --accent-soft: #f4f1e8;
@@ -64,6 +68,8 @@
   --card-radius: 14px;
   --board-card-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
   --board-highlight: #333747;
+  --on-accent: #1f2430;
+  --danger: #eb9b90;
 }
 body {
   background: var(--paper);
@@ -149,6 +155,7 @@ select:focus-visible {
 .rail-new {
   border-color: var(--ink);
   background: var(--accent);
+  color: var(--on-accent, var(--ink));
   box-shadow: 3px 3px 0 var(--ink);
   font-size: 30px;
   line-height: 1;
@@ -445,6 +452,7 @@ select:focus-visible {
 }
 .editor-close:hover {
   background: var(--accent);
+  color: var(--on-accent, var(--ink));
 }
 .editor-header {
   display: flex;
@@ -817,6 +825,11 @@ select:focus-visible {
 .summary-welcome {
   background: var(--accent);
 }
+:root[data-theme='dark'] .summary-welcome {
+  --ink: var(--on-accent);
+  --surface: #fffdf7;
+  color: var(--ink);
+}
 .summary-card-top {
   display: flex;
   align-items: flex-start;
@@ -1041,7 +1054,7 @@ select:focus-visible {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.65;
+  opacity: 0.8;
 }
 .widget-card-content {
   display: flex;
@@ -1059,7 +1072,7 @@ select:focus-visible {
   padding: 0 4px;
   border-radius: 4px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent, var(--ink));
 }
 .widget-card-content .widget-card-lead {
   font-family: Caveat, cursive;
@@ -1528,6 +1541,7 @@ select:focus-visible {
 }
 .board-settings-actions .text-button:hover {
   background: var(--accent);
+  color: var(--on-accent, var(--ink));
 }
 .board-settings-actions .text-button.danger {
   border-color: #8d352d;
@@ -1811,10 +1825,6 @@ select:focus-visible {
   .board-settings-actions {
     justify-content: flex-start;
   }
-  .board-search {
-    flex: 1;
-    min-width: 0;
-  }
   .board-search input {
     width: 100%;
   }
@@ -1874,7 +1884,6 @@ select:focus-visible {
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
-  opacity: 0.7;
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -1883,8 +1892,7 @@ select:focus-visible {
 .group-drop-target.is-over {
   border-color: var(--ink);
   background: var(--accent);
-  color: var(--ink);
-  opacity: 1;
+  color: var(--on-accent, var(--ink));
 }
 .group-drop-target span {
   overflow: hidden;
@@ -1942,7 +1950,7 @@ select:focus-visible {
   place-items: center;
   border: 0;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent, var(--ink));
   opacity: 0.96;
   touch-action: none;
 }
