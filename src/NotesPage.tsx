@@ -124,21 +124,25 @@ export function NotesPage({
       return remaining
     })
   const resizeValue = (key: string, fallback: number) => resizePreview[key] ?? fallback
+  const cardEdits = useRef(0)
   useEffect(() => {
-    const refresh = () =>
+    const refresh = () => {
+      const editsAtStart = cardEdits.current
       void Promise.all([
         notesRepository.list(),
         database.collections.toArray(),
         database.boards.toArray(),
         database.boardGroups.toArray(),
       ]).then(([loadedNotes, loadedCollections, loadedBoards, loadedGroups]) => {
-        setNotes(loadedNotes)
+        // A card edited while loading makes these notes stale; saving that edit triggers another refresh.
+        if (cardEdits.current === editsAtStart) setNotes(loadedNotes)
         setCollections(loadedCollections)
         setBoardGroups(loadedGroups.sort((a, b) => a.order - b.order))
         setBoards(loadedBoards.sort((a, b) => a.createdAt - b.createdAt))
         setBoardsLoaded(true)
         setActiveBoardId((current) => current || loadedBoards[0]?.id || '')
       })
+    }
     refresh()
     window.addEventListener('starkeep-notes-changed', refresh)
     return () => window.removeEventListener('starkeep-notes-changed', refresh)
@@ -330,6 +334,7 @@ export function NotesPage({
         }
       }
       const updated = { ...note, ...cardPatch, updatedAt: now() }
+      cardEdits.current++
       setNotes((current) => current.map((item) => (item.id === note.id ? updated : item)))
       await notesRepository.save(updated)
     },
