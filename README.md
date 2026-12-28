@@ -17,12 +17,16 @@ Run the quality checks before opening a pull request:
 
 ```bash
 pnpm lint
+pnpm format:check
+pnpm test
 pnpm build
 ```
 
 ## Editing cards
 
 Notes and widgets are the same note record with one canonical document AST; the selected mode controls editor tools and board rendering, not note identity. Tiptap visual editing and the syntax editor are views over that document. Formatting marks and dynamic tokens remain structured in storage, while syntax mode exposes Markdown-like formatting and widget block syntax. Changes are saved locally in this browser.
+
+Lists are one level deep, and a line break inside a block becomes a new line in the document. In syntax mode, put a backslash before `*`, `_`, `` ` ``, `~` or `+` to keep it as literal text.
 
 ## Boards
 
@@ -46,4 +50,4 @@ The `main` branch deploys through [GitHub Actions](./.github/workflows/deploy.ym
 
 ## Local-first storage
 
-The notebook will store data in IndexedDB in the browser. Storage belongs to the exact origin, so localhost, the deployed site, and any future custom domain have separate notebooks. Use **Backup & recovery** in the navigation to export a versioned JSON backup or import one from another origin/device. Imports are validated before writing; merge assigns new IDs when needed, while replace clears the current notebook only after confirmation. Backups preserve notes, collections, web references, boards, named board groups, and card layout settings; “No group” is not stored as a group.  Version 1 backups remain importable.
+The notebook will store data in IndexedDB in the browser. Storage belongs to the exact origin, so localhost, the deployed site, and any future custom domain have separate notebooks. Use **Backup & recovery** in the navigation to export a versioned JSON backup or import one from another origin/device. Imports are validated before writing; merge assigns new IDs when needed, while replace clears the current notebook only after confirmation. Backups preserve notes, collections, web references, boards, named board groups, card layout settings, and saved widget templates; “No group” is not stored as a group.  Version 1 backups remain importable.
