@@ -29,6 +29,7 @@ import {
   visibleBoardGroups,
 } from './boardGroupDisplay'
 import { BoardCard } from './BoardCard'
+import { QuickCapture } from './QuickCapture'
 import { ResizeEdgeHandle } from './ResizeEdgeHandle'
 import {
   boardCardBoardId,
@@ -553,8 +554,8 @@ export function NotesPage({
     setBoardSettingsOpen(false)
   }
   const basePath = board ? '/board' : showTrash ? '/trash' : ''
-  const createNote = useCallback(
-    async (asWidget = false) => {
+  const addNote = useCallback(
+    async (card: Pick<Note, 'title' | 'content'>, asWidget: boolean) => {
       const timestamp = now()
       const existingCards = board
         ? (await notesRepository.list()).filter(
@@ -571,8 +572,7 @@ export function NotesPage({
           : undefined
       const note: Note = {
         id: newId(),
-        title: asWidget ? 'Untitled widget' : 'Untitled note',
-        content: plainContent(''),
+        ...card,
         boardId: !asWidget && board ? activeBoardId || undefined : undefined,
         isWidget: asWidget,
         widgetStyle: asWidget ? 'cream' : undefined,
@@ -582,11 +582,20 @@ export function NotesPage({
         createdAt: timestamp,
         updatedAt: timestamp,
       }
+      cardEdits.current++
       await notesRepository.add(note)
       setNotes((current) => [note, ...current])
+      return note
+    },
+    [noteWidgets.length, activeBoardId, board],
+  )
+  const createNote = useCallback(
+    async (asWidget = false) => {
+      const title = asWidget ? 'Untitled widget' : 'Untitled note'
+      const note = await addNote({ title, content: plainContent('') }, asWidget)
       navigate(`${basePath}/notes/${note.id}`)
     },
-    [navigate, basePath, noteWidgets.length, activeBoardId, board],
+    [addNote, navigate, basePath],
   )
   useEffect(() => {
     if (newNoteRequest > 0 && newNoteRequest !== pendingRequest.current) {
@@ -830,6 +839,11 @@ export function NotesPage({
                 )}
               </section>
             )}
+            <QuickCapture
+              boardName={activeBoard?.name}
+              onCapture={addNote}
+              onOpen={(note) => navigate(`/board/notes/${note.id}`)}
+            />
             <section className="board-summary" aria-label="Notebook summary">
               <article className="summary-card summary-welcome">
                 <div className="summary-card-top">

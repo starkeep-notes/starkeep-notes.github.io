@@ -40,7 +40,7 @@ The product question is **“What do you want to keep close?”** rather than **
 ## Board ideas
 
 ### High-value next steps
-1. **Quick capture bar**  
+1. **Quick capture bar** (done)  
    Add a prominent input for instantly creating notes or widgets.
 
 2. **Widget grouping**  
