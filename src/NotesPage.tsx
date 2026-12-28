@@ -296,6 +296,10 @@ export function NotesPage({
         ),
     [allBoardCards, query],
   )
+  const hiddenWidgets = notes.filter(
+    (note) =>
+      !note.deletedAt && note.isWidget && note.widgetHidden && boardCardBoardId(note) === activeBoardId,
+  )
   const boardNotes = boardCards.filter((note) => !note.isWidget)
   const noteWidgets = boardCards.filter((note) => note.isWidget)
   const pinnedNotes = noteWidgets.filter((note) => note.widgetPinned)
@@ -898,6 +902,28 @@ export function NotesPage({
                         {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
                       </span>
                     </div>
+                    {hiddenWidgets.length > 0 && (
+                      <details className="hidden-widgets">
+                        <summary>
+                          {hiddenWidgets.length} hidden {hiddenWidgets.length === 1 ? 'widget' : 'widgets'}
+                        </summary>
+                        <ul>
+                          {hiddenWidgets.map((widget) => (
+                            <li key={widget.id}>
+                              <span>{widget.title}</span>
+                              <button
+                                className="text-button"
+                                type="button"
+                                aria-label={`Show ${widget.title}`}
+                                onClick={() => void updateBoardCard(widget, { widgetHidden: false })}
+                              >
+                                Show
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                     <form
                       className="group-create"
                       onSubmit={(event) => {
