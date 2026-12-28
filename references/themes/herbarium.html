@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="herbarium">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starkeep theme: Herbarium</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Karla:wght@400;600;700&display=swap" />
+    <style>
+      /* Theme tokens: same names as src/Notebook.css */
+      :root {
+        --paper: #17382c;
+        --surface: #edf1e6;
+        --ink: #edf1e6;
+        --card-ink: #17301f;
+        --muted: #4b6150;
+        --line: #17301f;
+        --accent: #f3a6bd;
+        --accent-ink: #3a1020;
+        --tint: #cfe0c3;
+        --field: #ffffff;
+        --sky: #dfe8d3;
+        --sidebar: #0f281f;
+        --rail-ink: #edf1e6;
+        --focus: #f3a6bd;
+        --border-width: 0px;
+        --card-radius: 5px;
+        --control-radius: 8px;
+        --tick-radius: 9px;
+        --board-card-shadow: 0 2px 3px rgba(5, 20, 14, 0.5), 0 14px 26px rgba(5, 20, 14, 0.3);
+        --display: 'Young Serif', Georgia, serif;
+        --display-weight: 400;
+        --body: Karla, system-ui, sans-serif;
+      }
+      /* Shared board layout */
+      * { box-sizing: border-box; min-width: 0; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+      h1, h2, h3, p, ul { margin: 0; }
+      h1, h2, h3, .num { font-family: var(--display); font-weight: var(--display-weight); line-height: 1.1; }
+      h1 { font-size: clamp(36px, 5vw, 56px); }
+      h2 { font-size: 26px; }
+      h3 { font-size: 20px; }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+      svg { display: block; }
+      .shell { display: grid; grid-template-columns: 80px minmax(0, 1fr); min-height: 100vh; }
+      .rail { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 0; background: var(--sidebar); color: var(--rail-ink); }
+      .rail nav { display: grid; gap: 8px; margin-top: 14px; }
+      .rail button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--control-radius); background: none; }
+      .rail svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .rail .logo svg { width: 40px; fill: var(--accent); }
+      .rail .new, .rail [aria-current] { background: var(--accent); color: var(--accent-ink); }
+      main { width: 100%; max-width: 1360px; padding: 32px clamp(16px, 3vw, 44px) 56px; }
+      header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
+      .tools { display: flex; flex-wrap: wrap; gap: 10px; }
+      .tools > * { height: 46px; padding: 0 14px; border: var(--border-width) solid var(--line); border-radius: var(--control-radius); background: var(--surface); color: var(--card-ink); }
+      .tools input { width: 190px; }
+      .tools .primary, .card button { border: var(--border-width) solid var(--line); border-radius: var(--control-radius); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+      .card { position: relative; grid-column: span 3; display: flex; flex-direction: column; gap: 10px; padding: 22px; border: var(--border-width) solid var(--line); border-radius: var(--card-radius); background: var(--surface); color: var(--card-ink); box-shadow: var(--board-card-shadow); }
+      .wide { grid-column: span 6; }
+      .card button { align-self: start; min-height: 44px; margin-top: auto; padding: 0 16px; }
+      .card small { color: var(--muted); font-size: 14px; }
+      .num { font-size: 76px; line-height: 1; }
+      .hero { overflow: hidden; background: var(--sky); min-height: 290px; padding: 0; }
+      .hero > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .hero > div { position: relative; display: grid; gap: 8px; max-width: 290px; padding: 24px; }
+      .card ul { display: grid; gap: 8px; padding: 0; list-style: none; }
+      .card li { display: flex; gap: 10px; align-items: start; }
+      .card li::before { content: ''; flex: none; width: 16px; height: 16px; margin-top: 4px; border: 2px solid currentColor; border-radius: var(--tick-radius); }
+      .card li.done { color: var(--muted); text-decoration: line-through; }
+      .card li.done::before { background: var(--accent); }
+      .bar { height: 18px; border: 2px solid var(--card-ink); border-radius: var(--tick-radius); overflow: hidden; }
+      .bar i { display: block; width: 75%; height: 100%; background: var(--accent); }
+      .section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 36px 0 16px; }
+      .section small { flex: none; }
+      .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .fields label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+      .fields input { width: 100%; height: 44px; padding: 0 12px; border: 2px solid var(--card-ink); border-radius: var(--control-radius); background: var(--field); font-weight: 400; }
+      .fields p { align-self: end; font-size: 15px; }
+      @media (max-width: 1100px) { .card { grid-column: span 6; } .wide { grid-column: 1 / -1; } }
+      @media (max-width: 640px) {
+        .shell { display: block; }
+        .rail { flex-direction: row; justify-content: space-between; padding: 8px 12px; }
+        .rail nav { display: flex; gap: 0; margin: 0; }
+        .rail button { width: 44px; height: 44px; }
+        .rail .logo { display: none; }
+        .card, .wide { grid-column: 1 / -1; }
+        .fields { grid-template-columns: minmax(0, 1fr); }
+        .hero { min-height: 350px; }
+        .hero > svg { top: auto; height: 230px; }
+        .tools, .tools input { width: 100%; }
+        .tools > * { flex: 1 1 130px; }
+      }
+      /* Herbarium */
+      .card:not(.hero)::before { content: ''; position: absolute; top: -10px; left: calc(50% - 38px); width: 76px; height: 22px; background: #f3a6bd; opacity: 0.88; transform: rotate(-2deg); }
+      .card.tint { background: var(--tint); }
+      .card.tint::before { background: #f0cf6b; transform: rotate(3deg); }
+      .section small { color: #c3d3c2; }
+      .quote { font-family: var(--display); font-size: clamp(30px, 3.4vw, 44px); line-height: 1.15; }
+    </style>
+  </head>
+  <body>
+    <!-- Static mockup with sample content. -->
+    <div class="shell">
+      <aside class="rail">
+        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.300l7.1-.7z"/></svg></span>
+        <button class="new" type="button" aria-label="New note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <nav aria-label="Primary navigation">
+          <button type="button" aria-label="Board" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg></button>
+          <button type="button" aria-label="All notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+          <button type="button" aria-label="Widgets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg></button>
+          <button type="button" aria-label="Collections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3z"/></svg></button>
+          <button type="button" aria-label="Trash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </nav>
+      </aside>
+      <main>
+        <header>
+          <h1>Dashboard</h1>
+          <div class="tools">
+            <select aria-label="Active board"><option>Personal</option><option>Projects</option></select>
+            <input type="search" aria-label="Search cards" placeholder="Search cards" />
+            <button type="button">Manage board</button>
+            <button class="primary" type="button">Add widget</button>
+          </div>
+        </header>
+        <div class="grid">
+          <article class="card wide hero">
+            <svg viewBox="0 0 640 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect width="640" height="300" fill="#dfe8d3"/><path d="M400 0H640V300H350C410 220 340 110 400 0z" fill="#c4d8b6"/><path d="M372 310C385 220 410 140 470 60" fill="none" stroke="#2f5d43" stroke-width="5"/><path transform="translate(376 280) rotate(-35) scale(0.95)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(376 280) rotate(-145) scale(0.95)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(390 247) rotate(-33) scale(0.8835)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(390 247) rotate(-147) scale(0.8835)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(404 214) rotate(-31) scale(0.817)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(404 214) rotate(-149) scale(0.817)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(418 181) rotate(-29) scale(0.7505)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(418 181) rotate(-151) scale(0.7505)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(432 148) rotate(-27) scale(0.6839999999999999)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(432 148) rotate(-153) scale(0.6839999999999999)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(446 115) rotate(-25) scale(0.6174999999999999)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(446 115) rotate(-155) scale(0.6174999999999999)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(460 82) rotate(-23) scale(0.5509999999999999)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path transform="translate(460 82) rotate(-157) scale(0.5509999999999999)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#2f6b4a"/><path d="M560 310C566 240 556 190 540 150M560 310C580 230 600 200 606 160" fill="none" stroke="#24503a" stroke-width="5"/><path transform="translate(562 262) rotate(-28) scale(0.9)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#4f8a5c"/><path transform="translate(562 240) rotate(-160) scale(0.8)" d="M0 0C14-22 44-26 70 0 44 26 14 22 0 0z" fill="#3d7a50"/><g transform="translate(536 128) scale(1.05)"><path transform="rotate(0)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#e0668a"/><path transform="rotate(0)" d="M0-8V-46" stroke="#6d1737" stroke-width="2"/><path transform="rotate(72)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#e0668a"/><path transform="rotate(72)" d="M0-8V-46" stroke="#6d1737" stroke-width="2"/><path transform="rotate(144)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#e0668a"/><path transform="rotate(144)" d="M0-8V-46" stroke="#6d1737" stroke-width="2"/><path transform="rotate(216)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#e0668a"/><path transform="rotate(216)" d="M0-8V-46" stroke="#6d1737" stroke-width="2"/><path transform="rotate(288)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#e0668a"/><path transform="rotate(288)" d="M0-8V-46" stroke="#6d1737" stroke-width="2"/><circle r="12" fill="#6d1737"/></g><g transform="translate(606 196) scale(0.62)"><path transform="rotate(0)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#f3a6bd"/><path transform="rotate(0)" d="M0-8V-46" stroke="#8c2348" stroke-width="2"/><path transform="rotate(72)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#f3a6bd"/><path transform="rotate(72)" d="M0-8V-46" stroke="#8c2348" stroke-width="2"/><path transform="rotate(144)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#f3a6bd"/><path transform="rotate(144)" d="M0-8V-46" stroke="#8c2348" stroke-width="2"/><path transform="rotate(216)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#f3a6bd"/><path transform="rotate(216)" d="M0-8V-46" stroke="#8c2348" stroke-width="2"/><path transform="rotate(288)" d="M0 0C-34-22-30-66 0-72 30-66 34-22 0 0z" fill="#f3a6bd"/><path transform="rotate(288)" d="M0-8V-46" stroke="#8c2348" stroke-width="2"/><circle r="12" fill="#8c2348"/></g></svg>
+            <div><h2>Good morning</h2><p>14 notes and 6 widgets are waiting on this board.</p></div>
+          </article>
+          <article class="card tint"><h3>Clouds spotted</h3><span class="num">27</span><small>A little sky-gazing adds up</small><button type="button">Add one cloud</button></article>
+          <article class="card"><h3>Days until Friday</h3><span class="num">4</span><p>Film night, bring the good popcorn.</p><small>Counts down every week</small></article>
+          <article class="card"><h3>Balcony plans</h3><ul><li class="done">Measure the railing</li><li>Order trailing jasmine</li><li>Find a small folding chair</li><li>Ask Dad about the hooks</li></ul></article>
+          <article class="card"><h3>Reading goal</h3><span class="num">18</span><div class="bar" role="img" aria-label="18 of 24 books"><i></i></div><small>18 of 24 books this year</small></article>
+          <article class="card wide tint"><h3>Overheard on the bus</h3><p class="quote">“I don’t have a plan, I have a tote bag.”</p><small>Saved to Favourite quotes</small></article>
+        </div>
+        <div class="section"><h2>Completely unnecessary</h2><small>3 cards</small></div>
+        <div class="grid">
+          <article class="card wide"><h3>Life Adaptation Engine</h3>
+            <div class="fields">
+              <label>When life gives you…<input id="when" value="lemons" /></label>
+              <label>Conventional wisdom says…<input id="wisdom" value="make lemonade" /></label>
+              <label>Your actual response…<input id="response" value="sell it as a subscription" /></label>
+              <p>You decide to sell it as a subscription.</p>
+            </div>
+            <button type="button">Generate nonsense</button></article>
+          <article class="card"><h3>Good words</h3><p>Petrichor, sonder, apricity, defenestrate, snollygoster.</p><small>Edited yesterday</small></article>
+          <article class="card tint"><h3>Notes in total</h3><span class="num">14</span><small>3 updated this week</small></article>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

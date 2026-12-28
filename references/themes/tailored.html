@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-theme="tailored">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starkeep theme: Tailored</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" />
+    <style>
+      /* Theme tokens: same names as src/Notebook.css where they exist */
+      :root {
+        --paper: #15181d;
+        --surface: #1d2128;
+        --surface-soft: #20252d;
+        --ink: #ece6d8;
+        --muted: #b5b1a6;
+        --line: #3b3f48;
+        --accent: #c98a52;
+        --accent-soft: #e6b98a;
+        --accent-ink: #15181d;
+        --cloth: #ece6d8;
+        --tape: #e8d9b5;
+        --focus: #e6b98a;
+        --display: Newsreader, Georgia, serif;
+        --body: Inter, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; min-width: 0; }
+      h1, h2, h3, p, ul { margin: 0; }
+      ul { padding: 0; list-style: none; }
+      button, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      svg { display: block; flex: none; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); }
+      .shell { max-width: 1400px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 52px) 60px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+      .brand { display: flex; align-items: baseline; gap: 10px; margin-bottom: 34px; font: 500 40px/1 var(--display); }
+      .brand span, .no { color: var(--accent); font: 600 13px var(--body); letter-spacing: 1.2px; }
+      nav { display: grid; gap: 6px; }
+      nav button { display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 14px; border: 0; border-radius: 4px; background: none; color: var(--muted); font-weight: 500; }
+      nav [aria-current] { background: var(--cloth); color: var(--accent-ink); }
+      .maxim { margin-top: 34px; padding: 18px 14px 0; border-top: 1px dashed var(--accent); color: var(--muted); font: italic 400 18px/1.4 var(--display); }
+      /* A ticket waiting in the desk slot. */
+      .slot { position: relative; height: 16px; margin-bottom: 26px; border-radius: 8px; background: #08090c; box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.95), 0 2px 0 #343b47, 0 3px 0 rgba(201, 138, 82, 0.4); }
+      .slot span { position: absolute; left: 14%; bottom: 7px; padding: 5px 14px 7px; border-radius: 2px 2px 0 0; background: var(--tape); color: var(--accent-ink); font-size: 13px; font-weight: 600; }
+      header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+      h1 { font: 400 50px/1.05 var(--display); }
+      header p { margin-top: 6px; color: var(--muted); font-size: 16px; }
+      .tools { display: flex; flex-wrap: wrap; gap: 10px; }
+      .tools > * { min-height: 46px; padding: 0 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-weight: 500; }
+      .tools input { width: 190px; }
+      .tools input::placeholder { color: var(--muted); opacity: 1; }
+      .primary, .card button { border: 0 !important; border-radius: 4px; background: var(--accent) !important; color: var(--accent-ink); font-weight: 600 !important; }
+      /* The reading goal is a tape measure: one inch per book. */
+      .goal { margin-bottom: 26px; }
+      .goal div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+      .goal h2, .section h2 { font: 500 26px/1.1 var(--display); }
+      .goal p { color: var(--muted); }
+      .tape { position: relative; height: 46px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--accent-ink) 0 1px, transparent 1px 1%) bottom / 100% 9px no-repeat, var(--tape); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+      .tape i { position: absolute; top: 6px; transform: translateX(-50%); color: var(--accent-ink); font: 600 14px var(--body); }
+      .tape i::after { content: ''; position: absolute; top: 22px; left: 50%; width: 2px; height: 18px; background: var(--accent-ink); }
+      .tape mark { position: absolute; top: -4px; bottom: -4px; left: 74%; width: 34px; transform: translateX(-50%); border: 3px solid #a9602a; border-radius: 3px; background: rgba(201, 138, 82, 0.28); }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; overflow: hidden; padding: 28px 24px 24px 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); }
+      .card::before { content: ''; position: absolute; left: 14px; top: 20px; bottom: 16px; border-left: 2px dashed var(--accent); }
+      .card::after { content: attr(data-mono); position: absolute; right: 14px; bottom: -22px; color: rgba(236, 230, 216, 0.06); font: italic 500 150px/1 var(--display); pointer-events: none; }
+      .card > * { position: relative; z-index: 1; }
+      .new { border-top: 7px solid; border-image: repeating-linear-gradient(135deg, #b83a3a 0 10px, #ece6d8 10px 14px, #2f4f86 14px 24px, #ece6d8 24px 28px) 7 0 0 0; }
+      .two { grid-column: span 2; }
+      .all { grid-column: 1 / -1; }
+      .top { display: flex; gap: 22px; align-items: center; margin-bottom: 4px; }
+      .swatch { position: relative; flex: none; width: 58px; height: 58px; border-radius: 3px; outline: 1px dashed rgba(236, 230, 216, 0.7); outline-offset: -5px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+      .swatch::before { content: ''; position: absolute; z-index: 1; left: 5px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #d99a62; box-shadow: 0 0 0 1px #15181d; }
+      .swatch b { position: absolute; right: -11px; bottom: -8px; display: grid; place-items: center; width: 27px; height: 32px; border: 2px dotted var(--surface-soft); background: #f3eddd; color: var(--accent-ink); font: 500 17px var(--display); }
+      .pin { background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(236, 230, 216, 0.55) 7px 8px), #1c2a44; }
+      .check { background: repeating-conic-gradient(#ece6d8 0 25%, #23262c 0 50%) 0 0 / 14px 14px; }
+      .dots { background: radial-gradient(rgba(236, 230, 216, 0.8) 1.2px, transparent 1.7px) 0 0 / 9px 9px, #5a2330; }
+      .tweed { background: repeating-linear-gradient(45deg, #6b5a45 0 3px, #4b4034 3px 6px), #4b4034; }
+      .glen { background: repeating-linear-gradient(90deg, rgba(236, 230, 216, 0.35) 0 2px, transparent 2px 10px), repeating-linear-gradient(0deg, rgba(201, 138, 82, 0.5) 0 2px, transparent 2px 14px), #2d3a34; }
+      .label { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 2px; background: var(--tape); color: var(--accent-ink); font-size: 13px; font-weight: 600; }
+      h3 { font: 500 25px/1.15 var(--display); }
+      .card p:not(.no) { color: var(--muted); }
+      .num { font: 400 74px/0.95 var(--display); }
+      .card button { min-height: 44px; margin-top: auto; padding: 0 18px; }
+      .todo { display: grid; gap: 7px; }
+      .todo li { display: flex; gap: 10px; }
+      .todo li::before { content: ''; flex: none; width: 15px; height: 15px; margin-top: 4px; border: 2px solid var(--accent); border-radius: 50%; }
+      .todo .done { color: #a3a095; text-decoration: line-through; }
+      .todo .done::before { background: var(--accent); }
+      /* Writing paper, for words worth keeping. */
+      .card.paper { background: #efe8d8; color: #1d2128; border-color: #efe8d8; }
+      .paper::before { border-color: #8a4f22; }
+      .paper::after { color: rgba(138, 79, 34, 0.12); }
+      .paper .no { color: #8a4f22; }
+      .paper .swatch b { border-color: #efe8d8; box-shadow: 0 0 0 1px #8a4f22; }
+      .card.paper p:not(.no) { color: #1d2128; }
+      .quote { font: italic 400 clamp(30px, 3.2vw, 42px)/1.15 var(--display); }
+      .section { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 36px 0 16px; color: var(--ink); }
+      .section span { flex: none; color: var(--muted); }
+      .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; }
+      .fields label { display: grid; align-content: end; gap: 5px; color: var(--muted); font-size: 14px; }
+      .fields input { width: 100%; height: 46px; padding: 0 12px; border: 1px solid #6a6f7b; border-radius: 4px; background: var(--paper); color: var(--ink); font: 400 18px var(--display); }
+      @media (max-width: 1050px) { .shell { grid-template-columns: minmax(0, 1fr); gap: 26px; } .brand { margin-bottom: 16px; } nav { display: flex; flex-wrap: wrap; } nav button { flex: 1 1 120px; gap: 10px; } .maxim { display: none; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 680px) {
+        .grid, .fields { grid-template-columns: minmax(0, 1fr); }
+        .two { grid-column: auto; }
+        .tools { width: 100%; } .tools > * { flex: 1 1 130px; }
+        .tape i { font-size: 13px; } .tape .odd, .tape i:nth-child(4n + 3) { font-size: 0; }
+        .tape .odd::after, .tape i:nth-child(4n + 3)::after { top: 28px; height: 12px; width: 1px; }
+        .tape i:nth-child(19) { font-size: 13px; }
+        .tape i:nth-child(19)::after { top: 22px; height: 18px; }
+        .tape { background-size: 200% 9px, auto; }
+        .tape mark { width: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Static mockup with sample content. Style based on a reference in references/external. -->
+    <div class="shell">
+      <aside>
+        <p class="brand">S.<span>Starkeep</span></p>
+        <nav aria-label="Primary navigation">
+          <button type="button" aria-current="page">Board<span>20</span></button>
+          <button type="button">All notes<span>14</span></button>
+          <button type="button">Widgets<span>6</span></button>
+          <button type="button">Collections<span>4</span></button>
+          <button type="button">Trash<span>2</span></button>
+        </nav>
+        <p class="maxim">Keep it close,<br />keep it by hand.</p>
+      </aside>
+      <main>
+        <div class="slot"><span>1 draft waiting</span></div>
+        <header>
+          <div><h1>Good <em>morning.</em></h1><p>14 notes and 6 widgets on your Personal board.</p></div>
+          <div class="tools"><input type="search" aria-label="Search cards" placeholder="Search cards" /><button type="button">Manage board</button><button class="primary" type="button">Add widget</button></div>
+        </header>
+        <section class="goal">
+          <div><h2>Reading goal</h2><p>18 of 24 books</p></div>
+          <div class="tape" role="img" aria-label="Tape measure marked at 18 of 24 books"><i style="left:2.00%">0</i><i style="left:6.00%" class="odd">1</i><i style="left:10.00%">2</i><i style="left:14.00%" class="odd">3</i><i style="left:18.00%">4</i><i style="left:22.00%" class="odd">5</i><i style="left:26.00%">6</i><i style="left:30.00%" class="odd">7</i><i style="left:34.00%">8</i><i style="left:38.00%" class="odd">9</i><i style="left:42.00%">10</i><i style="left:46.00%" class="odd">11</i><i style="left:50.00%">12</i><i style="left:54.00%" class="odd">13</i><i style="left:58.00%">14</i><i style="left:62.00%" class="odd">15</i><i style="left:66.00%">16</i><i style="left:70.00%" class="odd">17</i><i style="left:74.00%">18</i><i style="left:78.00%" class="odd">19</i><i style="left:82.00%">20</i><i style="left:86.00%" class="odd">21</i><i style="left:90.00%">22</i><i style="left:94.00%" class="odd">23</i><i style="left:98.00%">24</i><mark></mark></div>
+        </section>
+        <div class="grid">
+          <article class="card new" data-mono="C">
+            <div class="top"><span class="swatch pin"><b>C</b></span><div><p class="no">No. 01 · Tally</p><span class="label">Counted today</span></div></div>
+            <h3>Clouds spotted</h3>
+            <span class="num">27</span>
+            <p>A little sky-gazing adds up.</p>
+            <button type="button">Add one cloud</button>
+          </article>
+          <article class="card new" data-mono="F">
+            <div class="top"><span class="swatch dots"><b>F</b></span><div><p class="no">No. 02 · Countdown</p><span class="label">Every week</span></div></div>
+            <h3>Days until Friday</h3>
+            <span class="num">4</span>
+            <p>Film night, bring the good popcorn.</p>
+          </article>
+          <article class="card " data-mono="B">
+            <div class="top"><span class="swatch glen"><b>B</b></span><div><p class="no">No. 03 · Home</p><span class="label">3 left to do</span></div></div>
+            <h3>Balcony plans</h3>
+            <ul class="todo"><li class="done">Measure the railing</li><li>Order trailing jasmine</li><li>Find a small folding chair</li><li>Ask Dad about the hooks</li></ul>
+          </article>
+          <article class="card two paper" data-mono="O">
+            <div class="top"><span class="swatch tweed"><b>O</b></span><div><p class="no">No. 04 · Quotes</p><span class="label">Kept</span></div></div>
+            <h3>Overheard on the bus</h3>
+            <p class="quote">“I don’t have a plan, I have a tote bag.”</p>
+          </article>
+          <article class="card " data-mono="G">
+            <div class="top"><span class="swatch check"><b>G</b></span><div><p class="no">No. 05 · Words</p><span class="label">Yesterday</span></div></div>
+            <h3>Good words</h3>
+            <p>Petrichor, sonder, apricity, defenestrate, snollygoster.</p>
+          </article>
+        </div>
+        <div class="section"><h2>Completely unnecessary</h2><span>1 card</span></div>
+        <div class="grid">
+          <article class="card all new" data-mono="L">
+            <div class="top"><span class="swatch dots"><b>L</b></span><div><p class="no">No. 06 · Nonsense</p><span class="label">Made to measure</span></div></div>
+            <h3>Life Adaptation Engine</h3>
+            <div class="fields">
+              <label>When life gives you…<input id="when" value="lemons" /></label>
+              <label>Conventional wisdom says…<input id="wisdom" value="make lemonade" /></label>
+              <label>Your actual response…<input id="response" value="sell it as a subscription" /></label>
+            </div>
+            <p>You decide to sell it as a subscription.</p>
+            <button type="button">Generate nonsense</button>
+          </article>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
