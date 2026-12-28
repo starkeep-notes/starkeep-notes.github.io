@@ -338,9 +338,6 @@
       0 10px 26px 8px rgb(0 0 0 / 0.55);
   }
 
-  .page {
-    padding: 44px 28px;
-  }
   .collection-form .primary-button {
     margin-top: 0;
   }
@@ -973,12 +970,6 @@
       flex: 3 1 440px;
     }
   }
-  /* One column of builder panels should use the whole width. */
-  @media (max-width: 800px) {
-    .widget-mode .builder-panel {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
   @media (max-width: 760px) {
     --desk-gap: 12px;
 
@@ -1008,10 +999,6 @@
     .board-star {
       width: 52px;
       height: 52px;
-    }
-    /* Otherwise the field is squeezed to nothing beside the board buttons. */
-    .board-search {
-      flex-basis: 100%;
     }
   }
 }

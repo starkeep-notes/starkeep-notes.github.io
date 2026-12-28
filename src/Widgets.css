@@ -1368,6 +1368,9 @@
   }
 }
 @media (max-width: 800px) {
+  .widget-mode .builder-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .widget-mode .builder-panel > .builder-insert-sidebar,
   .widget-mode .builder-panel > .builder-canvas,
   .widget-mode .builder-panel > .builder-properties,

@@ -126,8 +126,9 @@ nav a.active {
   padding: 54px clamp(28px, 6vw, 88px);
 }
 .page {
-  width: min(100%, 900px);
+  width: min(100%, 956px);
   margin: 0 auto;
+  padding: 48px 28px;
 }
 .page-heading {
   display: flex;

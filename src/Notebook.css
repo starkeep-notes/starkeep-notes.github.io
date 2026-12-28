@@ -1811,10 +1811,6 @@ select:focus-visible {
   .board-settings-actions {
     justify-content: flex-start;
   }
-  .board-search {
-    flex: 1;
-    min-width: 0;
-  }
   .board-search input {
     width: 100%;
   }

@@ -349,23 +349,6 @@
   }
 
   /* Board */
-  @media (min-width: 761px) {
-    .page {
-      padding-top: 48px;
-    }
-  }
-  /* The base layout keeps two builder columns here with only one in use. */
-  @media (max-width: 800px) {
-    .widget-mode .builder-panel {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  /* The base layout squeezes the search box to nothing on phones. */
-  @media (max-width: 580px) {
-    .board-search {
-      flex: 1 1 180px;
-    }
-  }
   .board-star,
   .welcome-star {
     -webkit-text-stroke: 0;
