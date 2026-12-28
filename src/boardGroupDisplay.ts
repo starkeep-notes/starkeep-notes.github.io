@@ -16,10 +16,16 @@ export function createDisplayGroups(activeGroups: readonly BoardGroup[]) {
 }
 
 export function cardsForGroup(cards: readonly Note[], groupId: string, noGroupId: string) {
-  return cards.filter((note) => groupId === noGroupId ? !note.groupId || note.groupId === noGroupId : note.groupId === groupId)
+  return cards.filter((note) =>
+    groupId === noGroupId ? !note.groupId || note.groupId === noGroupId : note.groupId === groupId,
+  )
 }
 
-export function groupIdForDrop(overId: string | null, target: Note | undefined, noGroupId: string): string | undefined {
+export function groupIdForDrop(
+  overId: string | null,
+  target: Note | undefined,
+  noGroupId: string,
+): string | undefined {
   if (!overId) return undefined
   if (overId === BOARD_OUTSIDE_DROP_ID) return undefined
   if (overId.startsWith('group:')) {
@@ -27,4 +33,12 @@ export function groupIdForDrop(overId: string | null, target: Note | undefined, 
     return groupId === noGroupId ? undefined : groupId
   }
   return target?.groupId || undefined
+}
+
+/** Show cards whose group is missing from this board as ungrouped, so they never disappear. */
+export function ungroupStrayCards(cards: readonly Note[], groups: readonly BoardGroup[]): Note[] {
+  const groupIds = new Set(groups.map((group) => group.id))
+  return cards.map((card) =>
+    card.groupId && !groupIds.has(card.groupId) ? { ...card, groupId: undefined } : card,
+  )
 }

@@ -35,7 +35,10 @@
   color: var(--ink);
   font-size: 15px;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
 }
 
 .rich-format-toolbar button:hover,
@@ -66,7 +69,7 @@
 .rich-format-toolbar button .format-heading-icon {
   font-size: 12px;
   font-weight: 750;
-  letter-spacing: -.06em;
+  letter-spacing: -0.06em;
 }
 
 .note-visual-editor {

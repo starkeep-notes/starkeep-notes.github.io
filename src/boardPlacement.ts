@@ -1,12 +1,19 @@
 import type { Note } from './types'
-import { boardNoteWidthStep, fineSizeValue, heightSizeValue, heightStep, widgetHeightStep, widgetWidthStep } from './boardLayout'
+import {
+  boardNoteWidthStep,
+  fineSizeValue,
+  heightSizeValue,
+  heightStep,
+  widgetHeightStep,
+  widgetWidthStep,
+} from './boardLayout'
 
 export type BoardCardMode = 'note' | 'widget'
 export type BoardCardLayout = { boardId?: string; width: number; height: number }
 
 /** Read either historical placement field without rewriting the stored record. */
 export function boardCardBoardId(note: Note): string | undefined {
-  return note.isWidget ? note.widgetBoardId ?? note.boardId : note.boardId ?? note.widgetBoardId
+  return note.isWidget ? (note.widgetBoardId ?? note.boardId) : (note.boardId ?? note.widgetBoardId)
 }
 
 export function boardCardMode(note: Note): BoardCardMode {
@@ -42,7 +49,10 @@ export function boardCardLayout(note: Note): BoardCardLayout {
 }
 
 /** Update the active presentation's legacy field, leaving the other field intact. */
-export function boardCardLayoutPatch(note: Note, layout: Partial<Pick<BoardCardLayout, 'boardId' | 'width' | 'height'>>): Partial<Note> {
+export function boardCardLayoutPatch(
+  note: Note,
+  layout: Partial<Pick<BoardCardLayout, 'boardId' | 'width' | 'height'>>,
+): Partial<Note> {
   const patch: Partial<Note> = {}
   if ('boardId' in layout) {
     if (note.isWidget) patch.widgetBoardId = layout.boardId

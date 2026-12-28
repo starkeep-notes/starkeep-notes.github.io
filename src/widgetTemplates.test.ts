@@ -18,9 +18,15 @@ const makeNote = (overrides: Partial<Note> = {}): Note => {
 
 describe('novelty widget presets', () => {
   it('provides counter, Friday, and form presets as safe document syntax', () => {
-    const presets = widgetPresets.filter((preset) => ['counter', 'friday-countdown', 'life-adaptation'].includes(preset.id))
+    const presets = widgetPresets.filter((preset) =>
+      ['counter', 'friday-countdown', 'life-adaptation'].includes(preset.id),
+    )
     expect(presets).toHaveLength(3)
-    expect(presets.map((preset) => parseWidgetDocument(preset.template).blocks[0]?.type)).toEqual(['counter', 'countdown', 'lifeAdaptation'])
+    expect(presets.map((preset) => parseWidgetDocument(preset.template).blocks[0]?.type)).toEqual([
+      'counter',
+      'countdown',
+      'lifeAdaptation',
+    ])
   })
 })
 
@@ -28,8 +34,20 @@ describe('widget template values', () => {
   it('calculates live note statistics and excludes deleted notes and widgets', () => {
     const now = Date.now()
     const notes = [
-      makeNote({ title: 'Latest', content: plainContent('one two three'), collectionId: 'ideas', createdAt: now, updatedAt: now }),
-      makeNote({ title: 'Older', content: plainContent('four five'), collectionId: 'work', createdAt: now - 8 * 24 * 60 * 60 * 1000, updatedAt: now - 8 * 24 * 60 * 60 * 1000 }),
+      makeNote({
+        title: 'Latest',
+        content: plainContent('one two three'),
+        collectionId: 'ideas',
+        createdAt: now,
+        updatedAt: now,
+      }),
+      makeNote({
+        title: 'Older',
+        content: plainContent('four five'),
+        collectionId: 'work',
+        createdAt: now - 8 * 24 * 60 * 60 * 1000,
+        updatedAt: now - 8 * 24 * 60 * 60 * 1000,
+      }),
       makeNote({ isWidget: true, content: plainContent('widget words') }),
       makeNote({ deletedAt: now, content: plainContent('deleted words') }),
     ]
@@ -57,7 +75,9 @@ describe('widget template values', () => {
 
 describe('renderWidgetTemplate', () => {
   it('replaces known variables and preserves unknown variables', () => {
-    expect(renderWidgetTemplate('Count: {{ notes.total }} / {{notes.missing}}', { 'notes.total': '7' })).toBe('Count: 7 / {{notes.missing}}')
+    expect(renderWidgetTemplate('Count: {{ notes.total }} / {{notes.missing}}', { 'notes.total': '7' })).toBe(
+      'Count: 7 / {{notes.missing}}',
+    )
   })
 
   it('supports optional pipe labels while resolving the variable', () => {
@@ -65,6 +85,8 @@ describe('renderWidgetTemplate', () => {
   })
 
   it('resolves note helper syntax used by the syntax editor', () => {
-    expect(renderWidgetTemplate('Latest: {{ note("title") }}', { 'notes.latest_title': 'Trip ideas' })).toBe('Latest: Trip ideas')
+    expect(renderWidgetTemplate('Latest: {{ note("title") }}', { 'notes.latest_title': 'Trip ideas' })).toBe(
+      'Latest: Trip ideas',
+    )
   })
 })
