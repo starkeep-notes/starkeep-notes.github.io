@@ -66,6 +66,11 @@
     repeating-linear-gradient(-45deg, #8b909b 0 2px, #474c57 2px 6px);
   --fabric: var(--herringbone);
 
+  /* Airmail edging marks a pinned widget. */
+  [data-pinned='true'] {
+    --trim: var(--airmail);
+  }
+
   /* Widget colours: one fabric each. The tokens are redeclared where they are used,
      so everything inside a card follows its cloth. */
   .preview-cream,
@@ -82,7 +87,6 @@
   }
   .preview-blue {
     --fabric: var(--pinstripe);
-    --trim: var(--airmail);
   }
   .preview-green {
     --fabric: var(--glen);
