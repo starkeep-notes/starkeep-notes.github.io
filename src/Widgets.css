@@ -1615,3 +1615,17 @@
     padding: 12px;
   }
 }
+
+.document-preview-progress-track {
+  display: block;
+  height: 8px;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+}
+.document-preview-progress-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

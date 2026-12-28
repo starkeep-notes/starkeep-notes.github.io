@@ -35,6 +35,11 @@ function renderInline(parts: InlinePart[], values: Record<string, string>): Reac
   })
 }
 
+function progressPercent(value: string, maximum: string): number {
+  const percent = ((Number(value) || 0) / (Number(maximum) || 100)) * 100
+  return Math.min(100, Math.max(0, percent))
+}
+
 export function DocumentPreview({
   document,
   notes,
@@ -78,15 +83,21 @@ export function DocumentPreview({
               <strong>{renderWidgetTemplate(block.value, values)}</strong>
             </div>
           )
-        if (block.type === 'progress')
+        if (block.type === 'progress') {
+          const value = renderWidgetTemplate(block.value, values)
+          const maximum = renderWidgetTemplate(block.maximum, values)
           return (
             <div className="document-preview-progress" key={block.id}>
               <span>{renderWidgetTemplate(block.label, values)}</span>
               <strong>
-                {renderWidgetTemplate(block.value, values)} / {renderWidgetTemplate(block.maximum, values)}
+                {value} / {maximum}
               </strong>
+              <span className="document-preview-progress-track" aria-hidden="true">
+                <i style={{ width: `${progressPercent(value, maximum)}%` }} />
+              </span>
             </div>
           )
+        }
         if (block.type === 'counter' || block.type === 'countdown' || block.type === 'lifeAdaptation')
           return (
             <div key={block.id} className="document-preview-novelty">
@@ -120,6 +131,14 @@ export function DocumentPreview({
                 {block.creator}
                 {block.creator && block.license ? ' · ' : ''}
                 {block.license}
+                {onBlockChange && block.pageUrl && (
+                  <>
+                    {' · '}
+                    <a href={block.pageUrl} target="_blank" rel="noreferrer">
+                      Source
+                    </a>
+                  </>
+                )}
               </figcaption>
             </figure>
           )
