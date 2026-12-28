@@ -611,11 +611,7 @@ export function NotesPage({
   useEffect(() => {
     if (!board || !selectedCardId) return
     const onLayoutKeyDown = (event: KeyboardEvent) => {
-      if (
-        !(event.metaKey || event.ctrlKey || event.shiftKey) &&
-        !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)
-      )
-        return
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
       if (
         event.target instanceof HTMLElement &&
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)
