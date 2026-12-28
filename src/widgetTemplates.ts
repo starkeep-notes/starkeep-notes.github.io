@@ -155,3 +155,5 @@ export function loadSavedTemplates(): WidgetTemplate[] {
     return []
   }
 }
+
+export const previewContent = (content: string) => content.trim() || 'Start writing your widget'

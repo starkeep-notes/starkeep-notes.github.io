@@ -7,145 +7,22 @@ import {
   loadSavedTemplates,
   renderWidgetTemplate,
   createTemplateValues,
+  previewContent,
   widgetPresets,
   type WidgetStyle,
 } from './widgetTemplates'
-import { parseWidgetDocument, serializeWidgetDocument } from './widgetDocument'
-import { DocumentPreview } from './DocumentPreview'
+import { parseWidgetDocument } from './widgetDocument'
+import { WidgetPreview } from './WidgetPreview'
 import {
   WidgetVisualEditor,
   type WidgetBlockSelection,
   type WidgetVisualEditorHandle,
 } from './WidgetVisualEditor'
-import { SyntaxCodeEditor } from './SyntaxCodeEditor'
-import { validateWidgetSyntax, type SyntaxIssue } from './widgetSyntax'
+import { SyntaxEditorPanel } from './SyntaxEditorPanel'
+import { validateWidgetSyntax } from './widgetSyntax'
 import { ImagePicker } from './ImagePicker'
 import type { EmbeddedImage } from './imageSearch'
 import { boardCardBoardId } from './boardPlacement'
-
-const previewContent = (content: string) => content.trim() || 'Start writing your widget'
-
-function WidgetPreview({
-  content,
-  notes,
-  onChange,
-}: {
-  content: string
-  notes: Note[]
-  onChange: (content: string) => void
-}) {
-  let document: ReturnType<typeof parseWidgetDocument>
-  try {
-    document = parseWidgetDocument(content)
-  } catch {
-    return (
-      <div className="preview-content">
-        <p>{content || 'Start writing your widget'}</p>
-      </div>
-    )
-  }
-  return (
-    <div className="preview-content">
-      <DocumentPreview
-        document={document}
-        notes={notes}
-        onBlockChange={(id, patch) =>
-          onChange(
-            serializeWidgetDocument({
-              ...document,
-              blocks: document.blocks.map((block) =>
-                block.id === id ? ({ ...block, ...patch } as typeof block) : block,
-              ),
-            }),
-          )
-        }
-      />
-    </div>
-  )
-}
-
-function SyntaxEditorPanel({
-  content,
-  notes,
-  onChange,
-  widgetStyle,
-}: {
-  content: string
-  notes: Note[]
-  onChange: (content: string) => void
-  widgetStyle: WidgetStyle
-}) {
-  const issues: SyntaxIssue[] = validateWidgetSyntax(content)
-  return (
-    <div className="syntax-workbench">
-      <div className="syntax-editor-panel">
-        <div className="syntax-editor-heading">
-          <span className="syntax-badge">syntax</span>
-          <span className={`syntax-status ${issues.length ? 'has-errors' : ''}`}>
-            {issues.length ? `⚠ ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'}` : '✓ No errors'}
-          </span>
-        </div>
-        <SyntaxCodeEditor value={content} issues={issues} onChange={onChange} />
-        {issues.length > 0 ? (
-          <div className="syntax-issues" role="alert">
-            {issues.map((issue) => (
-              <div key={`${issue.line}-${issue.message}`}>
-                <strong>Line {issue.line}</strong>
-                {issue.message}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="syntax-hint">
-            <strong>Hint</strong> Use <code>{'{{ notes.total }}'}</code> for a live value, or{' '}
-            <code>{'{{ note("title") }}'}</code> to read a note.
-          </div>
-        )}
-      </div>
-      <aside className="syntax-reference">
-        <div className="syntax-preview-heading">Live preview</div>
-        <div className={`syntax-preview-card preview-${widgetStyle}`}>
-          <WidgetPreview content={previewContent(content)} notes={notes} onChange={onChange} />
-        </div>
-        <div className="syntax-preview-heading">Cheat sheet</div>
-        <div className="syntax-cheat-sheet">
-          <p>
-            <code>{'{{ note("title") }}'}</code>
-            <span>Read one note</span>
-          </p>
-          <p>
-            <code>{'{{ notes where tag = "x" }}'}</code>
-            <span>Filter notes</span>
-          </p>
-          <p>
-            <code>{'{{ value | ago }}'}</code>
-            <span>Format a value</span>
-          </p>
-          <p>
-            <code>{'[metric: Label | value]'}</code>
-            <span>Show a metric</span>
-          </p>
-          <p>
-            <code>{'[progress: Label | value | max]'}</code>
-            <span>Show progress</span>
-          </p>
-          <p>
-            <code>{'[counter: "Label" | 0 | "Caption"]'}</code>
-            <span>Local persistent counter; quote strings containing |</span>
-          </p>
-          <p>
-            <code>{'[countdown: "Label" | friday]'}</code>
-            <span>Local days to the upcoming Friday; today is 0</span>
-          </p>
-          <p>
-            <code>{'[life-adaptation: {"when":"…","wisdom":"…","response":"…","result":"…"}]'}</code>
-            <span>JSON strings; keys are required</span>
-          </p>
-        </div>
-      </aside>
-    </div>
-  )
-}
 
 type Props = { note: Note; onSaved: (note: Note) => void; onClose: () => void; backLabel?: string }
 

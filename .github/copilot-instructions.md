@@ -5,9 +5,11 @@
 - The app stores notebook data in IndexedDB through Dexie; keep persistence origin-local and preserve backup/import behavior.
 - Routing uses `HashRouter` for GitHub Pages compatibility. Keep routes refreshable under the deployed static site.
 - Start with this source map; follow imports only when the task crosses a module boundary:
-  - `src/App.tsx`: application shell, hash routes, global navigation and backup screen.
+  - `src/App.tsx`: application shell, hash routes and global navigation.
+  - `src/WidgetsPage.tsx`, `src/CollectionsPage.tsx`, `src/PortabilityPage.tsx`: templates, collections and backup screens.
   - `src/NotesPage.tsx`: board, notes library, collections, trash and board interactions.
   - `src/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
+  - `src/WidgetPreview.tsx`, `src/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.
   - `src/WidgetVisualEditor.tsx`: shared Tiptap canvas and formatting toolbar; `src/SyntaxCodeEditor.tsx` is the raw syntax view.
   - `src/widgetDocument.ts`: canonical document AST plus syntax parsing/serialization; `src/widgetDocumentAdapter.ts` maps the AST to Tiptap JSON.
   - `src/types.ts`, `src/db.ts`, `src/notesRepository.ts`: domain records, Dexie schema and note persistence.
