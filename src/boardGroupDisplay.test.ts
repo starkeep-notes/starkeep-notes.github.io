@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { BoardGroup, Note } from './types'
-import { cardsForGroup, createDisplayGroups, groupIdForDrop, visibleBoardGroups } from './boardGroupDisplay'
+import {
+  cardsForGroup,
+  createDisplayGroups,
+  groupIdForDrop,
+  ungroupStrayCards,
+  visibleBoardGroups,
+} from './boardGroupDisplay'
 
 const group = (id: string): BoardGroup => ({
   id,
@@ -23,6 +29,11 @@ const widget = (id: string, groupId?: string): Note => ({
 })
 
 describe('board group display', () => {
+  it('shows cards from a missing group as ungrouped', () => {
+    const cards = ungroupStrayCards([widget('a', 'group-1'), widget('b', 'other-board')], [group('group-1')])
+    expect(cards.map((card) => card.groupId)).toEqual(['group-1', undefined])
+  })
+
   it('hides the legacy reserved No group placeholder, whether empty or populated', () => {
     const placeholder = { ...group('__no-group__'), name: 'No group' }
     const realEmptyGroup = { ...group('real-group'), name: 'No group' }

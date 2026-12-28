@@ -34,3 +34,11 @@ export function groupIdForDrop(
   }
   return target?.groupId || undefined
 }
+
+/** Show cards whose group is missing from this board as ungrouped, so they never disappear. */
+export function ungroupStrayCards(cards: readonly Note[], groups: readonly BoardGroup[]): Note[] {
+  const groupIds = new Set(groups.map((group) => group.id))
+  return cards.map((card) =>
+    card.groupId && !groupIds.has(card.groupId) ? { ...card, groupId: undefined } : card,
+  )
+}

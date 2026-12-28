@@ -25,6 +25,7 @@ import {
   cardsForGroup,
   createDisplayGroups,
   groupIdForDrop,
+  ungroupStrayCards,
   visibleBoardGroups,
 } from './boardGroupDisplay'
 import { BoardCard } from './BoardCard'
@@ -257,15 +258,25 @@ export function NotesPage({
     [notes, query, showTrash, collectionId, collectionNames],
   )
   const activeBoard = boards.find((item) => item.id === activeBoardId)
+  const activeGroups = useMemo(
+    () =>
+      visibleBoardGroups(boardGroups.filter((group) => group.boardId === activeBoardId)).sort(
+        (a, b) => a.order - b.order,
+      ),
+    [boardGroups, activeBoardId],
+  )
   const allBoardCards = useMemo(
     () =>
-      notes.filter(
-        (note) =>
-          !note.deletedAt &&
-          (!note.isWidget || !note.widgetHidden) &&
-          boardCardBoardId(note) === activeBoardId,
+      ungroupStrayCards(
+        notes.filter(
+          (note) =>
+            !note.deletedAt &&
+            (!note.isWidget || !note.widgetHidden) &&
+            boardCardBoardId(note) === activeBoardId,
+        ),
+        activeGroups,
       ),
-    [notes, activeBoardId],
+    [notes, activeBoardId, activeGroups],
   )
   const boardCards = useMemo(
     () =>
@@ -284,13 +295,6 @@ export function NotesPage({
   const boardNotes = boardCards.filter((note) => !note.isWidget)
   const noteWidgets = boardCards.filter((note) => note.isWidget)
   const pinnedNotes = noteWidgets.filter((note) => note.widgetPinned)
-  const activeGroups = useMemo(
-    () =>
-      visibleBoardGroups(boardGroups.filter((group) => group.boardId === activeBoardId)).sort(
-        (a, b) => a.order - b.order,
-      ),
-    [boardGroups, activeBoardId],
-  )
   const { noGroupId, groups: displayGroups } = useMemo(
     () => createDisplayGroups(activeGroups),
     [activeGroups],
