@@ -72,6 +72,13 @@ export function validateBackupPayload(value: unknown): BackupPayload {
   notes.forEach((item, index) => {
     assert(isRecord(item) && isId(item.id) && typeof item.title === 'string', `Note ${index + 1} is invalid.`)
     assert(isRecord(item.content) && item.content.type === 'document' && Array.isArray(item.content.blocks), `Note ${index + 1} has invalid document content.`)
+    const contentBlocks = item.content.blocks as unknown[]
+    contentBlocks.forEach((block, blockIndex) => {
+      if (!isRecord(block)) return
+      if (block.type === 'counter') assert(isId(block.id) && typeof block.label === 'string' && Number.isSafeInteger(block.count) && (block.count as number) >= 0 && typeof block.caption === 'string', `Note ${index + 1} has an invalid counter block ${blockIndex + 1}.`)
+      if (block.type === 'countdown') assert(isId(block.id) && typeof block.label === 'string' && block.target === 'friday', `Note ${index + 1} has an invalid countdown block ${blockIndex + 1}.`)
+      if (block.type === 'lifeAdaptation') assert(isId(block.id) && ['when', 'wisdom', 'response', 'result'].every((key) => typeof block[key] === 'string'), `Note ${index + 1} has an invalid life adaptation block ${blockIndex + 1}.`)
+    })
     assert(isTimestamp(item.createdAt) && isTimestamp(item.updatedAt) && isOptionalTimestamp(item.deletedAt), `Note ${index + 1} has invalid timestamps.`)
     assert(item.collectionId === undefined || isId(item.collectionId), `Note ${index + 1} has an invalid collection.`)
     assert(item.boardId === undefined || isId(item.boardId), `Note ${index + 1} has an invalid board.`)

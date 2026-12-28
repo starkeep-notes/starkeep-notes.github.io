@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { plainContent } from './editorDraft'
-import { createTemplateValues, renderWidgetTemplate } from './widgetTemplates'
+import { createTemplateValues, renderWidgetTemplate, widgetPresets } from './widgetTemplates'
+import { parseWidgetDocument } from './widgetDocument'
 import type { Note } from './types'
 
 const makeNote = (overrides: Partial<Note> = {}): Note => {
@@ -14,6 +15,14 @@ const makeNote = (overrides: Partial<Note> = {}): Note => {
     ...overrides,
   }
 }
+
+describe('novelty widget presets', () => {
+  it('provides counter, Friday, and form presets as safe document syntax', () => {
+    const presets = widgetPresets.filter((preset) => ['counter', 'friday-countdown', 'life-adaptation'].includes(preset.id))
+    expect(presets).toHaveLength(3)
+    expect(presets.map((preset) => parseWidgetDocument(preset.template).blocks[0]?.type)).toEqual(['counter', 'countdown', 'lifeAdaptation'])
+  })
+})
 
 describe('widget template values', () => {
   it('calculates live note statistics and excludes deleted notes and widgets', () => {

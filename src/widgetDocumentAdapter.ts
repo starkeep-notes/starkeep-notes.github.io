@@ -16,13 +16,16 @@ export function documentToTiptap(document: DocumentAst): JSONContent {
     if (block.type === 'metric') return { type: 'widgetMetric', attrs: { label: block.label, value: block.value, source: block.source ?? '' } }
     if (block.type === 'progress') return { type: 'widgetProgress', attrs: { label: block.label, value: block.value, maximum: block.maximum, source: block.source ?? '' } }
     if (block.type === 'image') return { type: 'widgetImage', attrs: { src: block.src, alt: block.alt, title: block.title ?? '', pageUrl: block.pageUrl ?? '', creator: block.creator ?? '', creatorUrl: block.creatorUrl ?? '', license: block.license ?? '', licenseUrl: block.licenseUrl ?? '' } }
+    if (block.type === 'counter') return { type: 'widgetCounter', attrs: { label: block.label, count: block.count, caption: block.caption } }
+    if (block.type === 'countdown') return { type: 'widgetCountdown', attrs: { label: block.label, target: block.target } }
+    if (block.type === 'lifeAdaptation') return { type: 'widgetLifeAdaptation', attrs: { when: block.when, wisdom: block.wisdom, response: block.response, result: block.result } }
     return { type: 'paragraph', content: inlineContent(block.parts) }
   }) }
 }
 
 type TiptapMark = { type?: InlineMark['type']; attrs?: { href?: string } }
 type TiptapPart = { type?: string; text?: string; attrs?: { key?: string; source?: string }; marks?: TiptapMark[]; content?: TiptapPart[] }
-type TiptapBlock = { type?: string; attrs?: { level?: number; label?: string; value?: string; maximum?: string; source?: string; src?: string; alt?: string; title?: string; pageUrl?: string; creator?: string; creatorUrl?: string; license?: string; licenseUrl?: string }; content?: TiptapPart[] }
+type TiptapBlock = { type?: string; attrs?: { level?: number; label?: string; value?: string; maximum?: string; source?: string; src?: string; alt?: string; title?: string; pageUrl?: string; creator?: string; creatorUrl?: string; license?: string; licenseUrl?: string; count?: number; caption?: string; target?: 'friday'; when?: string; wisdom?: string; response?: string; result?: string }; content?: TiptapPart[] }
 const inlinePart = (part: TiptapPart): InlinePart => {
   const marks: InlineMark[] | undefined = part.marks?.map((mark) => mark.type === 'link' ? { type: 'link', href: mark.attrs?.href } : { type: mark.type ?? 'bold' })
   return part.type === 'widgetToken'
@@ -37,6 +40,9 @@ export function tiptapToDocument(json: { content?: TiptapBlock[] }): DocumentAst
     if (block.type === 'widgetMetric') return { type: 'metric' as const, id, label: block.attrs?.label ?? '', value: block.attrs?.value ?? '', source: block.attrs?.source || undefined }
     if (block.type === 'widgetProgress') return { type: 'progress' as const, id, label: block.attrs?.label ?? '', value: block.attrs?.value ?? '', maximum: block.attrs?.maximum ?? '100', source: block.attrs?.source || undefined }
     if (block.type === 'widgetImage') return { type: 'image' as const, id, src: block.attrs?.src ?? '', alt: block.attrs?.alt ?? '', title: block.attrs?.title || undefined, pageUrl: block.attrs?.pageUrl || undefined, creator: block.attrs?.creator || undefined, creatorUrl: block.attrs?.creatorUrl || undefined, license: block.attrs?.license || undefined, licenseUrl: block.attrs?.licenseUrl || undefined }
+    if (block.type === 'widgetCounter') return { type: 'counter' as const, id, label: block.attrs?.label ?? 'Clouds spotted', count: Number(block.attrs?.count) || 0, caption: block.attrs?.caption ?? 'Keep looking up' }
+    if (block.type === 'widgetCountdown') return { type: 'countdown' as const, id, label: block.attrs?.label ?? 'Days until Friday', target: 'friday' as const }
+    if (block.type === 'widgetLifeAdaptation') return { type: 'lifeAdaptation' as const, id, when: block.attrs?.when ?? 'lemons', wisdom: block.attrs?.wisdom ?? 'make lemonade', response: block.attrs?.response ?? 'sell it as a subscription', result: block.attrs?.result ?? '' }
     return { type: 'text' as const, id, parts: (block.content ?? []).map(inlinePart) }
   }) }
 }

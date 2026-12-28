@@ -29,6 +29,15 @@ describe('Tiptap widget document adapter', () => {
     expect(serializeWidgetDocument(tiptapToDocument(json as never))).toBe(source)
   })
 
+  it('maps interactive novelty block configuration and persisted state to Tiptap', () => {
+    const syntax = '[counter: "Clouds spotted" | 8 | "Keep looking up"]\n[countdown: "Days until Friday" | friday]\n[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it","result":"Saved result"}]'
+    const document = parseWidgetDocument(syntax)
+    const json = documentToTiptap(document)
+    expect(json.content?.map((block) => block.type)).toEqual(['widgetCounter', 'widgetCountdown', 'widgetLifeAdaptation'])
+    expect(json.content?.[0]).toMatchObject({ attrs: { label: 'Clouds spotted', count: 8, caption: 'Keep looking up' } })
+    expect(serializeWidgetDocument(tiptapToDocument(json as never))).toBe(syntax)
+  })
+
   it('round-trips locally stored widget image blocks and attribution', () => {
     const imageSource = 'data:image/webp;base64,AAAA'
     const syntax = `![Cat](${imageSource} "${encodeURIComponent(JSON.stringify({ creator: 'Photographer', license: 'CC BY 4.0', pageUrl: 'https://example.com/photo' }))}")`

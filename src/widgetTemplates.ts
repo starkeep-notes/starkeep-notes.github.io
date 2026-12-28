@@ -15,7 +15,9 @@ export type WidgetTemplate = {
 
 export const widgetPresets: WidgetTemplate[] = [
   { id: 'quote', name: 'Daily quote', category: 'Editorial', description: 'A quiet moment of inspiration.', template: '“The secret of getting ahead is getting started.”\n\n— Mark Twain\n\nQuote of the day', accent: 'cream' },
-  { id: 'counter', name: 'Counter', category: 'Progress', description: 'Show a number and its momentum.', template: '# {{notes.total}}\n\nIdeas collected\n\n↑ {{notes.created_today}} this week', accent: 'yellow' },
+  { id: 'counter', name: 'Clouds spotted', category: 'Novelty', description: 'Keep a local tally of sky-gazing.', template: '[counter: "Clouds spotted" | 0 | "A little sky-gazing adds up"]', accent: 'yellow' },
+  { id: 'friday-countdown', name: 'Days until Friday', category: 'Novelty', description: 'A local-calendar countdown to Friday.', template: '[countdown: "Days until Friday" | friday]', accent: 'blue' },
+  { id: 'life-adaptation', name: 'Life Adaptation Engine', category: 'Novelty', description: 'Turn your own inputs into a questionable plan.', template: '[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it as a subscription","result":""}]', accent: 'green' },
   { id: 'welcome', name: 'Welcome message', category: 'Personal', description: 'A friendly hello for your notebook.', template: '# Hello, {{date.greeting}}\n\nYou have **{{notes.total}} notes** in your notebook.', accent: 'blue' },
   { id: 'goal', name: 'Daily goal', category: 'Progress', description: 'Make a little progress visible.', template: '## Daily goal\n\n{{notes.updated_week}} notes updated\n\n62% of 400 goal', accent: 'green' },
   { id: 'custom', name: 'Custom text', category: 'Custom', description: 'Start with a blank canvas.', template: 'Your idea starts here.', accent: 'ink' },

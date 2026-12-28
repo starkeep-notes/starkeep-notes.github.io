@@ -46,6 +46,14 @@ describe('structured widget documents', () => {
     expect(serializeWidgetDocument(document)).toBe(source)
   })
 
+  it('round-trips novelty widget syntax and keeps malformed directives recoverable', () => {
+    const source = '[counter: "Clouds | spotted" | 4 | "Since Monday"]\n[countdown: "Days until Friday" | friday]\n[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it as a subscription","result":"A plan"}]'
+    const document = parseWidgetDocument(source)
+    expect(document.blocks.map((block) => block.type)).toEqual(['counter', 'countdown', 'lifeAdaptation'])
+    expect(serializeWidgetDocument(document)).toBe(source)
+    expect(parseWidgetDocument('[life-adaptation: {broken]').blocks[0]?.type).toBe('text')
+  })
+
   it('round-trips locally stored images with safe attribution metadata', () => {
     const dataUrl = 'data:image/webp;base64,AAAA'
     const metadata = encodeURIComponent(JSON.stringify({ title: 'A cat', pageUrl: 'https://commons.wikimedia.org/wiki/File:Cat.jpg', creator: 'A creator', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' }))

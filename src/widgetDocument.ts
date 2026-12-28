@@ -8,7 +8,10 @@ export type ListBlock = { type: 'list'; id: string; ordered: boolean; items: Inl
 export type MetricBlock = { type: 'metric'; id: string; label: string; value: string; source?: string }
 export type ProgressBlock = { type: 'progress'; id: string; label: string; value: string; maximum: string; source?: string }
 export type ImageBlock = { type: 'image'; id: string; src: string; alt: string; title?: string; pageUrl?: string; creator?: string; creatorUrl?: string; license?: string; licenseUrl?: string }
-export type DocumentBlock = TextBlock | HeadingBlock | ListBlock | MetricBlock | ProgressBlock | ImageBlock
+export type CounterBlock = { type: 'counter'; id: string; label: string; count: number; caption: string }
+export type CountdownBlock = { type: 'countdown'; id: string; label: string; target: 'friday' }
+export type LifeAdaptationBlock = { type: 'lifeAdaptation'; id: string; when: string; wisdom: string; response: string; result: string }
+export type DocumentBlock = TextBlock | HeadingBlock | ListBlock | MetricBlock | ProgressBlock | ImageBlock | CounterBlock | CountdownBlock | LifeAdaptationBlock
 /** Canonical, editor-neutral document AST persisted for every note and widget. */
 export type DocumentAst = { type: 'document'; blocks: DocumentBlock[] }
 
@@ -95,6 +98,9 @@ export function parseWidgetDocument(template: string): DocumentAst {
     const heading = line.match(/^(#{1,3})\s+(.*)$/)
     const metric = line.match(/^\[metric:\s*(.*?)\s*\|\s*(.*?)\]$/i)
     const progress = line.match(/^\[progress:\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\]$/i)
+    const counter = line.match(/^\[counter:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(\d+)\s*\|\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\]$/i)
+    const countdown = line.match(/^\[countdown:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(friday)\s*\]$/i)
+    const adaptation = line.match(/^\[life-adaptation:\s*(\{.*\})\s*\]$/i)
     const bullet = line.match(/^\s*[-*]\s+(.*)$/)
     const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/)
     if (bullet || numbered) {
@@ -110,7 +116,25 @@ export function parseWidgetDocument(template: string): DocumentAst {
       continue
     }
     if (heading) blocks.push({ type: 'heading', id: `heading-${index}`, level: heading[1].length as 1 | 2 | 3, parts: parseInlineParts(heading[2]) })
-    else if (metric) blocks.push({ type: 'metric', id: `metric-${index}`, label: metric[1], value: metric[2], source: line })
+    else if (counter || countdown || adaptation) {
+      try {
+        if (counter) {
+          const parseField = (field: string) => field.startsWith('"') ? String(JSON.parse(field)) : field.trim()
+          const count = Number(counter[2])
+          if (Number.isSafeInteger(count)) blocks.push({ type: 'counter', id: `counter-${index}`, label: parseField(counter[1]), count, caption: parseField(counter[3]) })
+          else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
+        } else if (countdown) {
+          const label = countdown[1].startsWith('"') ? String(JSON.parse(countdown[1])) : countdown[1].trim()
+          blocks.push({ type: 'countdown', id: `countdown-${index}`, label, target: 'friday' })
+        } else if (adaptation) {
+          const fields: unknown = JSON.parse(adaptation[1])
+          if (typeof fields === 'object' && fields !== null && ['when', 'wisdom', 'response', 'result'].every((key) => typeof (fields as Record<string, unknown>)[key] === 'string')) {
+            const values = fields as Record<'when' | 'wisdom' | 'response' | 'result', string>
+            blocks.push({ type: 'lifeAdaptation', id: `life-adaptation-${index}`, ...values })
+          } else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
+        }
+      } catch { blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) }) }
+    } else if (metric) blocks.push({ type: 'metric', id: `metric-${index}`, label: metric[1], value: metric[2], source: line })
     else if (progress) blocks.push({ type: 'progress', id: `progress-${index}`, label: progress[1], value: progress[2], maximum: progress[3], source: line })
     else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
   }
@@ -142,6 +166,9 @@ export function serializeWidgetDocument(document: DocumentAst): string {
     if (block.type === 'list') return block.items.map((parts, index) => `${block.ordered ? `${index + 1}.` : '-'} ${serializeInlineParts(parts)}`).join('\n')
     if (block.type === 'metric') return block.source ?? `[metric: ${block.label} | ${block.value}]`
     if (block.type === 'progress') return block.source ?? `[progress: ${block.label} | ${block.value} | ${block.maximum}]`
+    if (block.type === 'counter') return `[counter: ${JSON.stringify(block.label)} | ${block.count} | ${JSON.stringify(block.caption)}]`
+    if (block.type === 'countdown') return `[countdown: ${JSON.stringify(block.label)} | friday]`
+    if (block.type === 'lifeAdaptation') return `[life-adaptation: ${JSON.stringify({ when: block.when, wisdom: block.wisdom, response: block.response, result: block.result })}]`
     const metadata = encodeURIComponent(JSON.stringify({ title: block.title, pageUrl: block.pageUrl, creator: block.creator, creatorUrl: block.creatorUrl, license: block.license, licenseUrl: block.licenseUrl }))
     return `![${encodeURIComponent(block.alt)}](${block.src} "${metadata}")`
   }).join('\n')

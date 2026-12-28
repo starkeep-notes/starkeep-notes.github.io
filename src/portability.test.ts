@@ -27,6 +27,20 @@ describe('backup layout compatibility', () => {
     expect(payload.notes[0]).toMatchObject({ boardSize: 'step-6', boardHeight: 'step-5', widgetSize: 'step-8', widgetHeight: 'step-4' })
   })
 
+  it('preserves novelty widget config and interactive state through backup validation', () => {
+    const content = { type: 'document', blocks: [
+      { type: 'counter', id: 'counter-1', label: 'Clouds spotted', count: 5, caption: 'Look up' },
+      { type: 'countdown', id: 'countdown-1', label: 'Days until Friday', target: 'friday' },
+      { type: 'lifeAdaptation', id: 'adaptation-1', when: 'lemons', wisdom: 'make lemonade', response: 'sell it', result: 'Saved locally' },
+    ] }
+    const payload = backup(BACKUP_VERSION)
+    Object.assign(payload.notes[0], { content })
+    expect(validateBackupPayload(payload).notes[0].content).toEqual(content)
+    const invalidBlocks = payload.notes[0].content.blocks as unknown[]
+    invalidBlocks[0] = { type: 'counter', id: 'counter-1', label: 'Clouds', count: -1, caption: 'Invalid' }
+    expect(() => validateBackupPayload(payload)).toThrow('invalid counter block')
+  })
+
   it('rejects finer size values outside each field range', () => {
     expect(() => validateBackupPayload(backup(BACKUP_VERSION, { boardSize: 'step-7' }))).toThrow('invalid board note width')
     expect(() => validateBackupPayload(backup(BACKUP_VERSION, { widgetHeight: 'step-6' }))).toThrow('invalid widget height')
