@@ -18,7 +18,7 @@
   - `src/document/widgetDocument.ts`: canonical document AST plus syntax parsing/serialization; `src/editor/widgetDocumentAdapter.ts` maps the AST to Tiptap JSON.
   - `src/data/types.ts`, `src/data/db.ts`, `src/data/notesRepository.ts`: domain records, Dexie schema and note persistence.
   - `src/data/portability.ts`: backup validation, export and import/merge behavior.
-  - `src/styles/Notebook.css`, `src/styles/Widgets.css`, `src/styles/BoardGroups.css`, `src/styles/App.css`: UI styling by surface.
+  - `src/styles/`: one stylesheet per area, each with a header saying what it covers. `index.css` sets the order; colours and sizes live in `tokens.css`; `themes/` holds the two themes with their own stylesheet.
   - `src/**/*.test.ts`: Vitest unit tests next to the domain/editor modules.
 - Treat `references/` as design/reference material, not application runtime code.
 - Notes and widgets share the canonical editor-neutral document AST; Tiptap visual editing and the syntax editor are views over that document. Keep dynamic tokens and formatting marks structured in storage and serialize them only at the syntax/export boundary.

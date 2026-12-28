@@ -1,24 +1,18 @@
-:root {
-  font-synthesis: weight;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-html,
-body,
-#root {
-  min-width: 320px;
-  min-height: 100%;
-}
-#root {
-  min-height: 100vh;
-}
-.app-error-fallback {
-  max-width: 32rem;
-  margin: 12vh auto;
-  padding: 2rem;
-  font-family: system-ui, sans-serif;
-}
-.app-error-fallback button {
-  padding: 0.65rem 1rem;
-  cursor: pointer;
-}
+/* Order matters: a later file wins over an earlier one when two rules are equally specific. */
+@import './tokens.css';
+@import './base.css';
+@import './shell.css';
+@import './command-menu.css';
+@import './notes-list.css';
+@import './editor.css';
+@import './board.css';
+@import './board-cards.css';
+@import './pages.css';
+@import './widget-builder.css';
+@import './image-picker.css';
+@import './syntax-editor.css';
+@import './widget-content.css';
+@import './motion.css';
+
+@import './themes/sealed-desk.css';
+@import './themes/tailored.css';

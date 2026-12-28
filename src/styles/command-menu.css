@@ -1,0 +1,92 @@
+/* The Ctrl+K menu. */
+
+.command-menu {
+  width: min(560px, calc(100vw - 24px));
+  max-height: none;
+  margin: 12vh auto auto;
+  padding: 0;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--board-card-shadow);
+}
+
+.command-menu::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.command-menu-body {
+  padding: 12px;
+}
+
+.command-menu input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.command-menu input::placeholder {
+  color: var(--muted);
+}
+
+.command-menu-results {
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+}
+
+.command-menu ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.command-menu-group {
+  padding: 4px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.command-menu [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.command-menu [role='option'] span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-menu [role='option'] small {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.command-menu [aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent, var(--ink));
+}
+
+.command-menu-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.command-menu-status:not(:empty) {
+  padding: 16px 12px 8px;
+}
