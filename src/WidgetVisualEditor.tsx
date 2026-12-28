@@ -6,6 +6,7 @@ import StarterKit from '@tiptap/starter-kit'
 import './RichTextEditor.css'
 import { parseWidgetDocument, serializeWidgetDocument } from './widgetDocument'
 import { documentToTiptap, tiptapToDocument } from './widgetDocumentAdapter'
+import { FlatListItem } from './flatListItem'
 import type { EmbeddedImage } from './imageSearch'
 import { NoveltyWidget } from './NoveltyWidgets'
 
@@ -433,7 +434,8 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
   }, [onChange])
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ blockquote: false, codeBlock: false, horizontalRule: false }),
+      StarterKit.configure({ blockquote: false, codeBlock: false, horizontalRule: false, listItem: false }),
+      FlatListItem,
       WidgetToken,
       WidgetMetric,
       WidgetProgress,

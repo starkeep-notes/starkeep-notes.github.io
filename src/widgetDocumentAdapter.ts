@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/core'
-import type { InlineMark, InlinePart, DocumentAst } from './widgetDocument'
+import type { DocumentAst, DocumentBlock, InlineMark, InlinePart } from './widgetDocument'
 
 const tokenSource = (key: string) => `{{${key}}}`
 
@@ -126,24 +126,47 @@ const inlinePart = (part: TiptapPart): InlinePart => {
       }
     : { type: 'text', text: part.text ?? '', marks }
 }
+/** The AST stores one line per block, so a hard break starts a new line. */
+function inlineLines(content: TiptapPart[] = []): InlinePart[][] {
+  const lines: InlinePart[][] = [[]]
+  for (const part of content) {
+    if (part.type === 'hardBreak') lines.push([])
+    else lines.at(-1)!.push(inlinePart(part))
+  }
+  return lines
+}
+
+/** Collect every line in a list item, flattening nested lists rather than dropping them. */
+const listItemLines = (item: TiptapPart): InlinePart[][] =>
+  (item.content ?? []).flatMap((child) =>
+    child.type === 'bulletList' || child.type === 'orderedList'
+      ? (child.content ?? []).flatMap(listItemLines)
+      : inlineLines(child.content),
+  )
+
 export function tiptapToDocument(json: { content?: TiptapBlock[] }): DocumentAst {
   return {
     type: 'document',
-    blocks: (json.content ?? []).map((block, index) => {
+    blocks: (json.content ?? []).flatMap((block, index): DocumentBlock | DocumentBlock[] => {
       const id = `${block.type ?? 'text'}-${index}`
-      if (block.type === 'heading')
-        return {
-          type: 'heading' as const,
-          id,
-          level: Math.min(3, Math.max(1, block.attrs?.level ?? 1)) as 1 | 2 | 3,
-          parts: (block.content ?? []).map(inlinePart),
-        }
+      if (block.type === 'heading') {
+        const [firstLine, ...otherLines] = inlineLines(block.content)
+        return [
+          {
+            type: 'heading' as const,
+            id,
+            level: Math.min(3, Math.max(1, block.attrs?.level ?? 1)) as 1 | 2 | 3,
+            parts: firstLine,
+          },
+          ...otherLines.map((parts, line) => ({ type: 'text' as const, id: `${id}-${line + 1}`, parts })),
+        ]
+      }
       if (block.type === 'bulletList' || block.type === 'orderedList')
         return {
           type: 'list' as const,
           id,
           ordered: block.type === 'orderedList',
-          items: (block.content ?? []).map((item) => (item.content?.[0]?.content ?? []).map(inlinePart)),
+          items: (block.content ?? []).flatMap(listItemLines),
         }
       if (block.type === 'widgetMetric')
         return {
@@ -199,7 +222,11 @@ export function tiptapToDocument(json: { content?: TiptapBlock[] }): DocumentAst
           response: block.attrs?.response ?? 'sell it as a subscription',
           result: block.attrs?.result ?? '',
         }
-      return { type: 'text' as const, id, parts: (block.content ?? []).map(inlinePart) }
+      return inlineLines(block.content).map((parts, line) => ({
+        type: 'text' as const,
+        id: line ? `${id}-${line}` : id,
+        parts,
+      }))
     }),
   }
 }

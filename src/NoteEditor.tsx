@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { plainText } from './editorDraft'
+import { draftPatch, plainText } from './editorDraft'
 import type { Board, Collection, Note } from './types'
 import { database } from './db'
 import { notesRepository } from './notesRepository'
@@ -200,20 +200,20 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
       // Skip superseded requests; a debounce or newer queued write owns that draft.
       if (revision !== revisionRef.current) return
       const savingRevision = revision
-      const selectedBoardId = boardIdRef.current || undefined
-      const updated: Note = {
-        ...noteRef.current,
-        title: titleRef.current.trim() || 'Untitled note',
-        collectionId: collectionIdRef.current || undefined,
-        boardId: modeRef.current ? noteRef.current.boardId : selectedBoardId,
-        isWidget: modeRef.current,
-        widgetStyle: modeRef.current ? widgetStyleRef.current : undefined,
-        widgetBoardId: modeRef.current ? (selectedBoardId ?? boards[0]?.id) : noteRef.current.widgetBoardId,
-        content: contentRef.current,
-        updatedAt: Date.now(),
-      }
+      const patch = draftPatch(
+        noteRef.current,
+        {
+          title: titleRef.current,
+          collectionId: collectionIdRef.current,
+          boardId: boardIdRef.current || (modeRef.current ? boards[0]?.id : undefined),
+          isWidget: modeRef.current,
+          widgetStyle: widgetStyleRef.current,
+          content: contentRef.current,
+        },
+        Date.now(),
+      )
       try {
-        await notesRepository.save(updated)
+        const updated = await notesRepository.update(noteRef.current.id, patch)
         noteRef.current = updated
         onSavedRef.current(updated)
         if (mountedRef.current)
@@ -230,13 +230,17 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
       }
     })
   }
+  const queueSaveRef = useRef(queueSave)
+  useEffect(() => {
+    queueSaveRef.current = queueSave
+  })
   function changed(immediate = false) {
     revisionRef.current++
     setSaveState('Unsaved changes')
     if (immediate) queueSave()
     else {
       if (timerRef.current) clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(queueSave, 500)
+      timerRef.current = setTimeout(() => queueSaveRef.current(), 500)
     }
   }
 
@@ -252,7 +256,7 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
     mountedRef.current = true
     return () => {
       mountedRef.current = false
-      if (timerRef.current) queueSave()
+      if (timerRef.current) queueSaveRef.current()
     }
   }, [])
 

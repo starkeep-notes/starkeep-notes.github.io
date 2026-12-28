@@ -1,4 +1,7 @@
+import { getSchema } from '@tiptap/core'
+import StarterKit from '@tiptap/starter-kit'
 import { describe, expect, it } from 'vitest'
+import { FlatListItem } from './flatListItem'
 import { documentToTiptap, tiptapToDocument } from './widgetDocumentAdapter'
 import { parseWidgetDocument, serializeWidgetDocument } from './widgetDocument'
 
@@ -47,6 +50,48 @@ describe('Tiptap widget document adapter', () => {
     const json = documentToTiptap(parseWidgetDocument(source))
     expect(json.content?.map((block) => block.type)).toEqual(['bulletList', 'orderedList'])
     expect(serializeWidgetDocument(tiptapToDocument(json as never))).toBe(source)
+  })
+
+  const text = (value: string) => ({ type: 'text', text: value })
+  const paragraph = (value: string) => ({ type: 'paragraph', content: [text(value)] })
+  const nestedList = {
+    type: 'bulletList',
+    content: [
+      {
+        type: 'listItem',
+        content: [
+          paragraph('parent'),
+          { type: 'orderedList', content: [{ type: 'listItem', content: [paragraph('child')] }] },
+        ],
+      },
+      { type: 'listItem', content: [paragraph('sibling')] },
+    ],
+  }
+
+  it('keeps the text of nested list items', () => {
+    expect(serializeWidgetDocument(tiptapToDocument({ content: [nestedList] }))).toBe(
+      '- parent\n- child\n- sibling',
+    )
+  })
+
+  it('does not let the editor hold nested lists it cannot save', () => {
+    const schema = getSchema([StarterKit.configure({ listItem: false }), FlatListItem])
+    expect(() => schema.nodeFromJSON({ type: 'doc', content: [nestedList] }).check()).toThrow()
+    const flat = documentToTiptap(parseWidgetDocument('- one\n- two'))
+    expect(() => schema.nodeFromJSON(flat).check()).not.toThrow()
+  })
+
+  it('keeps hard breaks as separate lines', () => {
+    const lines = [text('one'), { type: 'hardBreak' }, text('two')]
+    const content = [
+      { type: 'heading', attrs: { level: 2 }, content: lines },
+      { type: 'paragraph', content: lines },
+      {
+        type: 'bulletList',
+        content: [{ type: 'listItem', content: [{ type: 'paragraph', content: lines }] }],
+      },
+    ]
+    expect(serializeWidgetDocument(tiptapToDocument({ content }))).toBe('## one\ntwo\none\ntwo\n- one\n- two')
   })
 
   it('maps interactive novelty block configuration and persisted state to Tiptap', () => {

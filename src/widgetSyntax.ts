@@ -7,9 +7,9 @@ export const validateWidgetSyntax = (content: string): SyntaxIssue[] =>
     const closes = (line.match(/\}\}/g) ?? []).length
     if (opens !== closes)
       issues.push({ line: index + 1, message: 'Dynamic values must have matching {{ and }}.' })
-    if (/\[metric:/i.test(line) && !/^\s*\[metric:\s*[^|]+\|[^]]+\]\s*$/i.test(line))
+    if (/\[metric:/i.test(line) && !/^\s*\[metric:[^|]*\|.*\]\s*$/i.test(line))
       issues.push({ line: index + 1, message: 'Metric blocks need [metric: Label | value].' })
-    if (/\[progress:/i.test(line) && !/^\s*\[progress:\s*[^|]+\|[^|]+\|[^]]+\]\s*$/i.test(line))
+    if (/\[progress:/i.test(line) && !/^\s*\[progress:[^|]*\|[^|]*\|.*\]\s*$/i.test(line))
       issues.push({ line: index + 1, message: 'Progress blocks need [progress: Label | value | maximum].' })
     if (/\[counter:/i.test(line)) {
       const counterMatch = line.match(

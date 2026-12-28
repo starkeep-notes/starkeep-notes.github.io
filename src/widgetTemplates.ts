@@ -142,9 +142,15 @@ export function renderWidgetTemplate(template: string, values = templateValues) 
   )
 }
 
+const TEMPLATES_KEY = 'starkeep-widget-templates'
+
+export function storeTemplates(templates: WidgetTemplate[]): void {
+  localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates))
+}
+
 export function loadSavedTemplates(): WidgetTemplate[] {
   try {
-    return JSON.parse(localStorage.getItem('starkeep-widget-templates') ?? '[]') as WidgetTemplate[]
+    return JSON.parse(localStorage.getItem(TEMPLATES_KEY) ?? '[]') as WidgetTemplate[]
   } catch {
     return []
   }

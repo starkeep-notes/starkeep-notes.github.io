@@ -94,6 +94,19 @@ function parseImageLine(line: string, id: string): ImageBlock | undefined {
   }
 }
 
+const isWordCharacter = (character: string | undefined) =>
+  character !== undefined && /[\p{L}\p{N}_]/u.test(character)
+
+/** Find an unescaped closing delimiter; an underscore inside a word never closes emphasis. */
+function findClosingDelimiter(text: string, closing: string, from: number): number {
+  for (let index = from; index <= text.length - closing.length; index++) {
+    if (text[index] === '\\') index++
+    else if (text.startsWith(closing, index) && !(closing === '_' && isWordCharacter(text[index + 1])))
+      return index
+  }
+  return -1
+}
+
 export function parseInlineParts(template: string, marks: InlineMark[] = []): InlinePart[] {
   const parts: InlinePart[] = []
   const appendText = (text: string) => {
@@ -106,6 +119,12 @@ export function parseInlineParts(template: string, marks: InlineMark[] = []): In
   let cursor = 0
   while (cursor < template.length) {
     const rest = template.slice(cursor)
+    const escaped = rest.match(/^\\([\\*_`~+<])/)
+    if (escaped) {
+      appendText(escaped[1])
+      cursor += escaped[0].length
+      continue
+    }
     const token = rest.match(/^\{\{\s*([\w.]+)(?:\s*\|[^}]+)?\s*\}\}/)
     if (token) {
       const key = token[1]
@@ -120,9 +139,10 @@ export function parseInlineParts(template: string, marks: InlineMark[] = []): In
       continue
     }
     const delimiter = ['**', '~~', '*', '_', '`', '++', '<u>'].find((item) => rest.startsWith(item))
-    if (delimiter) {
+    const insideWord = delimiter === '_' && isWordCharacter(template[cursor - 1])
+    if (delimiter && !insideWord) {
       const closing = delimiter === '<u>' ? '</u>' : delimiter
-      let closingIndex = rest.indexOf(closing, delimiter.length)
+      let closingIndex = findClosingDelimiter(rest, closing, delimiter.length)
       if (delimiter === '**' && rest[closingIndex + 2] === '*') closingIndex++
       if (closingIndex > delimiter.length) {
         const mark: InlineMark = {
@@ -142,7 +162,7 @@ export function parseInlineParts(template: string, marks: InlineMark[] = []): In
         continue
       }
     }
-    const special = rest.search(/{{|\[|\*\*|~~|\*|_|`|\+\+|<u>/)
+    const special = rest.search(/\\|{{|\[|\*\*|~~|\*|_|`|\+\+|<u>/)
     const length = special < 0 ? rest.length : Math.max(1, special)
     appendText(rest.slice(0, length))
     cursor += length
@@ -161,14 +181,15 @@ export function parseWidgetDocument(template: string): DocumentAst {
       blocks.push(image)
       continue
     }
+    const directive = line.trim()
     const heading = line.match(/^(#{1,3})\s+(.*)$/)
-    const metric = line.match(/^\[metric:\s*(.*?)\s*\|\s*(.*?)\]$/i)
-    const progress = line.match(/^\[progress:\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\]$/i)
-    const counter = line.match(
+    const metric = directive.match(/^\[metric:\s*(.*?)\s*\|\s*(.*?)\]$/i)
+    const progress = directive.match(/^\[progress:\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\]$/i)
+    const counter = directive.match(
       /^\[counter:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(\d+)\s*\|\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\]$/i,
     )
-    const countdown = line.match(/^\[countdown:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(friday)\s*\]$/i)
-    const adaptation = line.match(/^\[life-adaptation:\s*(\{.*\})\s*\]$/i)
+    const countdown = directive.match(/^\[countdown:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(friday)\s*\]$/i)
+    const adaptation = directive.match(/^\[life-adaptation:\s*(\{.*\})\s*\]$/i)
     const bullet = line.match(/^\s*[-*]\s+(.*)$/)
     const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/)
     if (bullet || numbered) {
@@ -222,15 +243,28 @@ export function parseWidgetDocument(template: string): DocumentAst {
               (key) => typeof (fields as Record<string, unknown>)[key] === 'string',
             )
           ) {
-            const values = fields as Record<'when' | 'wisdom' | 'response' | 'result', string>
-            blocks.push({ type: 'lifeAdaptation', id: `life-adaptation-${index}`, ...values })
+            const { when, wisdom, response, result } = fields as Record<string, string>
+            blocks.push({
+              type: 'lifeAdaptation',
+              id: `life-adaptation-${index}`,
+              when,
+              wisdom,
+              response,
+              result,
+            })
           } else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
         }
       } catch {
         blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
       }
     } else if (metric)
-      blocks.push({ type: 'metric', id: `metric-${index}`, label: metric[1], value: metric[2], source: line })
+      blocks.push({
+        type: 'metric',
+        id: `metric-${index}`,
+        label: metric[1],
+        value: metric[2],
+        source: directive,
+      })
     else if (progress)
       blocks.push({
         type: 'progress',
@@ -238,21 +272,59 @@ export function parseWidgetDocument(template: string): DocumentAst {
         label: progress[1],
         value: progress[2],
         maximum: progress[3],
-        source: line,
+        source: directive,
       })
     else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
   }
   return { type: 'document', blocks }
 }
 
+const escapeInlineText = (text: string) =>
+  text.replace(/[\\*_`]|~~|\+\+|<u>/g, (match) => (match === '<u>' ? '\\<u>' : match.replace(/./g, '\\$&')))
+
+/** Describe what a reader sees: each character with its formatting. Typed links may become real links. */
+function visibleFormatting(parts: InlinePart[]): string {
+  return JSON.stringify(
+    parts.flatMap((part) => {
+      const text =
+        part.type === 'token'
+          ? (part.source ?? `{{${part.key}}}`)
+          : part.text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1')
+      const marks = (part.marks ?? []).map((mark) => mark.type).filter((type) => type !== 'link')
+      const formatting = [...new Set(marks)].sort().join()
+      return [...text].map((character) => [character, formatting])
+    }),
+  )
+}
+
+/**
+ * Serialize to the most readable syntax that parses back to the same content. Literal markup is only
+ * escaped when leaving it alone would change the text.
+ */
 export function serializeInlineParts(parts: InlinePart[]): string {
+  const plain = writeInlineParts(parts, '*', false)
+  if (!/[\\*_`~+<]/.test(plain)) return plain
+  const expected = visibleFormatting(parts)
+  const candidates = [
+    plain,
+    writeInlineParts(parts, '_', false),
+    writeInlineParts(parts, '*', true),
+    writeInlineParts(parts, '_', true),
+  ]
+  return (
+    candidates.find((candidate) => visibleFormatting(parseInlineParts(candidate)) === expected) ??
+    candidates[2]
+  )
+}
+
+function writeInlineParts(parts: InlinePart[], italic: '*' | '_', escapeText: boolean): string {
   const openMark = (mark: InlineMark) =>
     mark.type === 'link'
       ? '['
       : mark.type === 'bold'
         ? '**'
         : mark.type === 'italic'
-          ? '*'
+          ? italic
           : mark.type === 'underline'
             ? '<u>'
             : mark.type === 'strike'
@@ -260,11 +332,11 @@ export function serializeInlineParts(parts: InlinePart[]): string {
               : '`'
   const closeMark = (mark: InlineMark) =>
     mark.type === 'link'
-      ? `](${mark.href ?? ''})`
+      ? `](${(mark.href ?? '').replace(/\(/g, '%28').replace(/\)/g, '%29')})`
       : mark.type === 'bold'
         ? '**'
         : mark.type === 'italic'
-          ? '*'
+          ? italic
           : mark.type === 'underline'
             ? '</u>'
             : mark.type === 'strike'
@@ -284,7 +356,12 @@ export function serializeInlineParts(parts: InlinePart[]): string {
       common++
     for (let index = previous.length - 1; index >= common; index--) output += closeMark(previous[index])
     for (let index = common; index < current.length; index++) output += openMark(current[index])
-    output += part.type === 'token' ? (part.source ?? `{{${part.key}}}`) : part.text
+    output +=
+      part.type === 'token'
+        ? (part.source ?? `{{${part.key}}}`)
+        : escapeText
+          ? escapeInlineText(part.text)
+          : part.text
     previous = current
   }
   for (let index = previous.length - 1; index >= 0; index--) output += closeMark(previous[index])

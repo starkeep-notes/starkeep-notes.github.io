@@ -4,6 +4,7 @@ import {
   mergeWidgetBlocks,
   parseInlineParts,
   parseWidgetDocument,
+  serializeInlineParts,
   serializeWidgetDocument,
   splitTextBlock,
   updateTextPart,
@@ -41,6 +42,52 @@ describe('structured widget documents', () => {
     })
   })
 
+  it.each([
+    'snake_case_name',
+    '__init__',
+    'an *asterisk* and _underscore_',
+    '2 * 3 * 4',
+    'C++ and D++',
+    'a `tick` b `tick`',
+    '~~not struck~~',
+    '<u>not underlined</u>',
+    'C:\\*\\_temp_',
+    'trailing \\',
+  ])('keeps literal text unformatted: %s', (text) => {
+    const syntax = serializeInlineParts([{ type: 'text', text }])
+    expect(parseInlineParts(syntax)).toEqual([{ type: 'text', text }])
+  })
+
+  it('escapes literal markup only when it would otherwise be formatted', () => {
+    expect(serializeInlineParts([{ type: 'text', text: 'snake_case_name costs 2 * 3' }])).toBe(
+      'snake_case_name costs 2 * 3',
+    )
+    expect(serializeInlineParts([{ type: 'text', text: '*literal*' }])).toBe('\\*literal\\*')
+  })
+
+  it('keeps bold text nested inside italic text', () => {
+    const italic = { type: 'italic' as const }
+    const bold = { type: 'bold' as const }
+    const parts = [
+      { type: 'text' as const, text: 'a ', marks: [italic] },
+      { type: 'text' as const, text: 'b', marks: [bold, italic] },
+      { type: 'text' as const, text: ' c', marks: [italic] },
+    ]
+    expect(parseInlineParts(serializeInlineParts(parts))).toEqual(parts)
+  })
+
+  it('keeps links whose address contains parentheses', () => {
+    const href = 'https://en.wikipedia.org/wiki/Star_(disambiguation)'
+    const syntax = serializeInlineParts([{ type: 'text', text: 'Star', marks: [{ type: 'link', href }] }])
+    expect(parseInlineParts(syntax)).toEqual([
+      {
+        type: 'text',
+        text: 'Star',
+        marks: [{ type: 'link', href: 'https://en.wikipedia.org/wiki/Star_%28disambiguation%29' }],
+      },
+    ])
+  })
+
   it('splits and merges blocks without losing inline parts', () => {
     const document = parseWidgetDocument('Hello world')
     const split = splitTextBlock(document, 0, 0, 5)
@@ -62,6 +109,14 @@ describe('structured widget documents', () => {
     expect(document.blocks.map((block) => block.type)).toEqual(['counter', 'countdown', 'lifeAdaptation'])
     expect(serializeWidgetDocument(document)).toBe(source)
     expect(parseWidgetDocument('[life-adaptation: {broken]').blocks[0]?.type).toBe('text')
+  })
+
+  it('ignores unknown life adaptation fields that could change the block', () => {
+    const fields = { when: 'a', wisdom: 'b', response: 'c', result: '' }
+    const source = `[life-adaptation: ${JSON.stringify({ ...fields, type: 'heading', id: 'x' })}]`
+    expect(parseWidgetDocument(source).blocks).toEqual([
+      { type: 'lifeAdaptation', id: 'life-adaptation-0', ...fields },
+    ])
   })
 
   it('round-trips locally stored images with safe attribution metadata', () => {

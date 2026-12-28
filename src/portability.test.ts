@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BACKUP_FORMAT, BACKUP_VERSION, validateBackupPayload } from './portability'
+import { parseWidgetDocument } from './widgetDocument'
+import { BACKUP_FORMAT, BACKUP_VERSION, mergeTemplates, validateBackupPayload } from './portability'
 
 const backup = (version: number, noteLayout: Record<string, string> = {}) => ({
   format: BACKUP_FORMAT,
@@ -67,6 +68,28 @@ describe('backup layout compatibility', () => {
     expect(() => validateBackupPayload(payload)).toThrow('invalid counter block')
   })
 
+  it('accepts every block the editor can produce', () => {
+    const source =
+      '# Title\n**Bold** {{notes.total}} [link](https://example.com)\n\n- one\n- two\n[metric: A | 1]\n[progress: B | 1 | 2]\n![Cat](data:image/webp;base64,AAAA)'
+    const payload = backup(BACKUP_VERSION)
+    Object.assign(payload.notes[0], { content: parseWidgetDocument(source) })
+    // Backups are stored as JSON, so check the shape that survives serialization.
+    expect(() => validateBackupPayload(JSON.parse(JSON.stringify(payload)))).not.toThrow()
+  })
+
+  it.each([
+    [null, 'invalid unknown block'],
+    [{ type: 'text', id: 'a' }, 'invalid text block'],
+    [{ type: 'text', id: 'a', parts: [{ type: 'text' }] }, 'invalid text block'],
+    [{ type: 'heading', id: 'a', level: 9, parts: [] }, 'invalid heading block'],
+    [{ type: 'list', id: 'a', items: [null] }, 'invalid list block'],
+    [{ type: 'mystery', id: 'a' }, 'invalid mystery block'],
+  ])('rejects a block that cannot be rendered: %j', (block, message) => {
+    const payload = backup(BACKUP_VERSION)
+    Object.assign(payload.notes[0], { content: { type: 'document', blocks: [block] } })
+    expect(() => validateBackupPayload(payload)).toThrow(message)
+  })
+
   it('rejects finer size values outside each field range', () => {
     expect(() => validateBackupPayload(backup(BACKUP_VERSION, { boardSize: 'step-7' }))).toThrow(
       'invalid board note width',
@@ -74,5 +97,32 @@ describe('backup layout compatibility', () => {
     expect(() => validateBackupPayload(backup(BACKUP_VERSION, { widgetHeight: 'step-6' }))).toThrow(
       'invalid widget height',
     )
+  })
+})
+
+describe('widget templates in backups', () => {
+  const template = {
+    id: 'template-1',
+    name: 'Mine',
+    category: 'Custom',
+    description: '',
+    template: 'Hello',
+    accent: 'cream' as const,
+  }
+
+  it('validates templates and accepts backups without them', () => {
+    const withTemplates = { ...backup(BACKUP_VERSION), widgetTemplates: [template] }
+    expect(validateBackupPayload(withTemplates).widgetTemplates).toEqual([template])
+    expect(validateBackupPayload(backup(BACKUP_VERSION))).not.toHaveProperty('widgetTemplates')
+    expect(() => validateBackupPayload({ ...withTemplates, widgetTemplates: [{ id: 'x' }] })).toThrow(
+      'invalid widget template',
+    )
+  })
+
+  it('keeps both versions when a merged template clashes with a local one', () => {
+    expect(mergeTemplates([template], [template])).toEqual([template])
+    const merged = mergeTemplates([template], [{ ...template, template: 'Different' }])
+    expect(merged.map((item) => item.template)).toEqual(['Hello', 'Different'])
+    expect(new Set(merged.map((item) => item.id)).size).toBe(2)
   })
 })

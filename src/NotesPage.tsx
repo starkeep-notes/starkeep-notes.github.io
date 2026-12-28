@@ -25,6 +25,7 @@ import {
   cardsForGroup,
   createDisplayGroups,
   groupIdForDrop,
+  ungroupStrayCards,
   visibleBoardGroups,
 } from './boardGroupDisplay'
 import { BoardCard } from './BoardCard'
@@ -123,21 +124,25 @@ export function NotesPage({
       return remaining
     })
   const resizeValue = (key: string, fallback: number) => resizePreview[key] ?? fallback
+  const cardEdits = useRef(0)
   useEffect(() => {
-    const refresh = () =>
+    const refresh = () => {
+      const editsAtStart = cardEdits.current
       void Promise.all([
         notesRepository.list(),
         database.collections.toArray(),
         database.boards.toArray(),
         database.boardGroups.toArray(),
       ]).then(([loadedNotes, loadedCollections, loadedBoards, loadedGroups]) => {
-        setNotes(loadedNotes)
+        // A card edited while loading makes these notes stale; saving that edit triggers another refresh.
+        if (cardEdits.current === editsAtStart) setNotes(loadedNotes)
         setCollections(loadedCollections)
         setBoardGroups(loadedGroups.sort((a, b) => a.order - b.order))
         setBoards(loadedBoards.sort((a, b) => a.createdAt - b.createdAt))
         setBoardsLoaded(true)
         setActiveBoardId((current) => current || loadedBoards[0]?.id || '')
       })
+    }
     refresh()
     window.addEventListener('starkeep-notes-changed', refresh)
     return () => window.removeEventListener('starkeep-notes-changed', refresh)
@@ -257,15 +262,25 @@ export function NotesPage({
     [notes, query, showTrash, collectionId, collectionNames],
   )
   const activeBoard = boards.find((item) => item.id === activeBoardId)
+  const activeGroups = useMemo(
+    () =>
+      visibleBoardGroups(boardGroups.filter((group) => group.boardId === activeBoardId)).sort(
+        (a, b) => a.order - b.order,
+      ),
+    [boardGroups, activeBoardId],
+  )
   const allBoardCards = useMemo(
     () =>
-      notes.filter(
-        (note) =>
-          !note.deletedAt &&
-          (!note.isWidget || !note.widgetHidden) &&
-          boardCardBoardId(note) === activeBoardId,
+      ungroupStrayCards(
+        notes.filter(
+          (note) =>
+            !note.deletedAt &&
+            (!note.isWidget || !note.widgetHidden) &&
+            boardCardBoardId(note) === activeBoardId,
+        ),
+        activeGroups,
       ),
-    [notes, activeBoardId],
+    [notes, activeBoardId, activeGroups],
   )
   const boardCards = useMemo(
     () =>
@@ -281,16 +296,13 @@ export function NotesPage({
         ),
     [allBoardCards, query],
   )
+  const hiddenWidgets = notes.filter(
+    (note) =>
+      !note.deletedAt && note.isWidget && note.widgetHidden && boardCardBoardId(note) === activeBoardId,
+  )
   const boardNotes = boardCards.filter((note) => !note.isWidget)
   const noteWidgets = boardCards.filter((note) => note.isWidget)
   const pinnedNotes = noteWidgets.filter((note) => note.widgetPinned)
-  const activeGroups = useMemo(
-    () =>
-      visibleBoardGroups(boardGroups.filter((group) => group.boardId === activeBoardId)).sort(
-        (a, b) => a.order - b.order,
-      ),
-    [boardGroups, activeBoardId],
-  )
   const { noGroupId, groups: displayGroups } = useMemo(
     () => createDisplayGroups(activeGroups),
     [activeGroups],
@@ -326,6 +338,7 @@ export function NotesPage({
         }
       }
       const updated = { ...note, ...cardPatch, updatedAt: now() }
+      cardEdits.current++
       setNotes((current) => current.map((item) => (item.id === note.id ? updated : item)))
       await notesRepository.save(updated)
     },
@@ -391,15 +404,7 @@ export function NotesPage({
     await database.boardGroups.put(updated)
   }
   const deleteGroup = async (group: BoardGroup) => {
-    const replacement = activeGroups.find((item) => item.id !== group.id)
-    if (
-      !window.confirm(
-        replacement
-          ? `Delete “${group.name}”? Its cards will move to “${replacement.name}”.`
-          : `Delete “${group.name}”? Its cards will move to “No group”.`,
-      )
-    )
-      return
+    if (!window.confirm(`Delete “${group.name}”? Its cards will move to “No group”.`)) return
     const movedCards = groupCards(group.id)
     const orderById = new Map(movedCards.map((card, index) => [card.id, index]))
     const updatedAt = now()
@@ -602,11 +607,7 @@ export function NotesPage({
   useEffect(() => {
     if (!board || !selectedCardId) return
     const onLayoutKeyDown = (event: KeyboardEvent) => {
-      if (
-        !(event.metaKey || event.ctrlKey || event.shiftKey) &&
-        !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)
-      )
-        return
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
       if (
         event.target instanceof HTMLElement &&
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)
@@ -901,6 +902,28 @@ export function NotesPage({
                         {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
                       </span>
                     </div>
+                    {hiddenWidgets.length > 0 && (
+                      <details className="hidden-widgets">
+                        <summary>
+                          {hiddenWidgets.length} hidden {hiddenWidgets.length === 1 ? 'widget' : 'widgets'}
+                        </summary>
+                        <ul>
+                          {hiddenWidgets.map((widget) => (
+                            <li key={widget.id}>
+                              <span>{widget.title}</span>
+                              <button
+                                className="text-button"
+                                type="button"
+                                aria-label={`Show ${widget.title}`}
+                                onClick={() => void updateBoardCard(widget, { widgetHidden: false })}
+                              >
+                                Show
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                     <form
                       className="group-create"
                       onSubmit={(event) => {

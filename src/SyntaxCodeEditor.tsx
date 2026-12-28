@@ -72,7 +72,7 @@ export function SyntaxCodeEditor({ value, issues, onChange }: Props) {
   return (
     <CodeMirror
       value={value}
-      onChange={onChange}
+      onChange={(next) => onChange(next)}
       onCreateEditor={(view) => {
         viewRef.current = view
       }}

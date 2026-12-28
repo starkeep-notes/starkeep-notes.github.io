@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { plainContent, plainText } from './editorDraft'
+import { draftPatch, plainContent, plainText } from './editorDraft'
+import type { Note } from './types'
 
 describe('note/widget draft conversion', () => {
   it('parses raw markdown-like syntax into structured marks and tokens', () => {
@@ -30,5 +31,35 @@ describe('note/widget draft conversion', () => {
     expect(content.blocks).toHaveLength(3)
     expect(plainText(content)).toBe('# Heading\n{{ notes.total }}\n')
     expect(plainText(plainContent(''))).toBe('')
+  })
+})
+
+describe('editor draft patches', () => {
+  const content = plainContent('Body')
+  const note: Note = {
+    id: 'note-1',
+    title: 'Old',
+    content,
+    boardId: 'board-a',
+    groupId: 'group-a',
+    createdAt: 1,
+    updatedAt: 1,
+  }
+  const draft = { title: 'New', collectionId: '', boardId: 'board-a', content, isWidget: false }
+
+  it('leaves the group alone when the board is unchanged', () => {
+    const patch = draftPatch(note, draft, 2)
+    expect(patch).toMatchObject({ title: 'New', boardId: 'board-a', updatedAt: 2 })
+    expect(patch).not.toHaveProperty('groupId')
+  })
+
+  it('clears the group when the note moves to another board', () => {
+    const patch = draftPatch(note, { ...draft, boardId: 'board-b' }, 2)
+    expect(patch).toMatchObject({ boardId: 'board-b' })
+    expect(patch).toHaveProperty('groupId', undefined)
+  })
+
+  it('never touches trash state', () => {
+    expect(draftPatch({ ...note, deletedAt: 5 }, draft, 2)).not.toHaveProperty('deletedAt')
   })
 })

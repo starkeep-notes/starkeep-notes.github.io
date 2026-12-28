@@ -171,3 +171,24 @@
     grid-column: auto;
   }
 }
+
+.hidden-widgets {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hidden-widgets summary {
+  cursor: pointer;
+}
+.hidden-widgets ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hidden-widgets li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

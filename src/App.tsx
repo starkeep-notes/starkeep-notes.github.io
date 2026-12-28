@@ -10,6 +10,7 @@ import { exportBackup, importBackup } from './portability'
 import { notesRepository } from './notesRepository'
 import {
   loadSavedTemplates,
+  storeTemplates,
   renderWidgetTemplate,
   createTemplateValues,
   widgetPresets,
@@ -133,7 +134,7 @@ function PortabilityPage() {
       const payload = JSON.parse(await file.text()) as unknown
       const result = await importBackup(payload, mode)
       setStatus(
-        `Imported ${result.notes} notes, ${result.collections} collections, ${result.webReferences} references, and ${result.boards} boards.`,
+        `Imported ${result.notes} notes, ${result.collections} collections, ${result.webReferences} references, ${result.boards} boards, and ${result.widgetTemplates} widget templates.`,
       )
       setError('')
     } catch (cause) {
@@ -205,13 +206,16 @@ function renderPreviewLine(line: string) {
 }
 
 function WidgetsPage() {
-  const [selectedId, setSelectedId] = useState('quote')
   const [widgetId, setWidgetId] = useState(
     () => localStorage.getItem('starkeep-template-edit') ?? crypto.randomUUID(),
   )
-  const [template, setTemplate] = useState(widgetPresets[0].template)
-  const [style, setStyle] = useState<WidgetStyle>('cream')
   const [savedTemplates, setSavedTemplates] = useState(() => loadSavedTemplates())
+  const [lastEdited] = useState(() => savedTemplates.find((item) => item.id === widgetId))
+  const [selectedId, setSelectedId] = useState(() =>
+    lastEdited ? (widgetPresets.find((preset) => preset.name === lastEdited.name)?.id ?? 'custom') : 'quote',
+  )
+  const [template, setTemplate] = useState(lastEdited?.template ?? widgetPresets[0].template)
+  const [style, setStyle] = useState<WidgetStyle>(lastEdited?.accent ?? 'cream')
   const [saved, setSaved] = useState(false)
   const [notes, setNotes] = useState<Note[]>([])
   const [showGuide, setShowGuide] = useState(false)
@@ -224,20 +228,6 @@ function WidgetsPage() {
     window.addEventListener('starkeep-notes-changed', refresh)
     return () => window.removeEventListener('starkeep-notes-changed', refresh)
   }, [])
-  useEffect(() => {
-    const stored = loadSavedTemplates()
-    setSavedTemplates(stored)
-    const existing = stored.find((item) => item.id === widgetId)
-    if (existing) {
-      setTemplate(existing.template)
-      setStyle(existing.accent)
-      setSelectedId(
-        widgetPresets.some((preset) => preset.name === existing.name)
-          ? (widgetPresets.find((preset) => preset.name === existing.name)?.id ?? 'custom')
-          : 'custom',
-      )
-    }
-  }, [widgetId])
   const values = createTemplateValues(notes)
   const choosePreset = (preset: (typeof widgetPresets)[number]) => {
     setWidgetId(crypto.randomUUID())
@@ -273,7 +263,7 @@ function WidgetsPage() {
       updatedAt: Date.now(),
     }
     const next = [...current.filter((item) => item.id !== widgetId), widget]
-    localStorage.setItem('starkeep-widget-templates', JSON.stringify(next))
+    storeTemplates(next)
     setSavedTemplates(next)
     localStorage.setItem('starkeep-template-edit', widgetId)
     setSaved(true)
@@ -283,7 +273,7 @@ function WidgetsPage() {
     const name = window.prompt('Template name', savedTemplates.find((item) => item.id === widgetId)?.name)
     if (!name?.trim()) return
     const next = savedTemplates.map((item) => (item.id === widgetId ? { ...item, name: name.trim() } : item))
-    localStorage.setItem('starkeep-widget-templates', JSON.stringify(next))
+    storeTemplates(next)
     setSavedTemplates(next)
   }
   const duplicateTemplate = () => {
@@ -298,7 +288,7 @@ function WidgetsPage() {
       updatedAt: Date.now(),
     }
     const next = [...savedTemplates, copy]
-    localStorage.setItem('starkeep-widget-templates', JSON.stringify(next))
+    storeTemplates(next)
     setSavedTemplates(next)
     setWidgetId(copy.id)
     setSelectedId('custom')
@@ -355,9 +345,11 @@ function WidgetsPage() {
             className="template-link"
             type="button"
             onClick={() => {
+              setWidgetId(crypto.randomUUID())
               setSelectedId('custom')
               setTemplate('')
               setStyle('ink')
+              setSaved(false)
             }}
           >
             ＋ Start from blank
