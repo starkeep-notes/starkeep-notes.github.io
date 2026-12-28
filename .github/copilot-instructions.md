@@ -11,6 +11,7 @@
   - `src/QuickCapture.tsx`, `src/captureCard.ts`: the board's capture box and how typed text becomes a card.
   - `src/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
   - `src/WidgetPreview.tsx`, `src/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.
+  - `src/blockControls.ts`: moving, duplicating and deleting blocks in the visual editor.
   - `src/WidgetVisualEditor.tsx`: shared Tiptap canvas and formatting toolbar; `src/SyntaxCodeEditor.tsx` is the raw syntax view.
   - `src/widgetDocument.ts`: canonical document AST plus syntax parsing/serialization; `src/widgetDocumentAdapter.ts` maps the AST to Tiptap JSON.
   - `src/types.ts`, `src/db.ts`, `src/notesRepository.ts`: domain records, Dexie schema and note persistence.

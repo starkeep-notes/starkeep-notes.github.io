@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react'
-import { Node, mergeAttributes } from '@tiptap/core'
+import { Node, mergeAttributes, type Editor } from '@tiptap/core'
 import { NodeViewWrapper, ReactNodeViewRenderer, useEditor, EditorContent } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -7,6 +7,7 @@ import './RichTextEditor.css'
 import { parseWidgetDocument, serializeWidgetDocument } from './widgetDocument'
 import { documentToTiptap, tiptapToDocument } from './widgetDocumentAdapter'
 import { FlatListItem } from './flatListItem'
+import { BlockControls, canRunBlockAction, type BlockAction } from './blockControls'
 import type { EmbeddedImage } from './imageSearch'
 import { NoveltyWidget } from './NoveltyWidgets'
 
@@ -429,13 +430,37 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
   const valueRef = useRef(value)
   const onChangeRef = useRef(onChange)
   const [selectionVersion, setSelectionVersion] = useState(0)
+  // Until someone picks a block, Delete would silently act on the first one.
+  const [blockPicked, setBlockPicked] = useState(false)
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
+  const reportSelection = (current: Editor) => {
+    setSelectionVersion((version) => version + 1)
+    const selection = current.state.selection
+    const node = ('node' in selection && selection.node ? selection.node : selection.$from.parent) as {
+      type: { name: string }
+      attrs: Record<string, unknown>
+    }
+    const supported = [
+      'heading',
+      'paragraph',
+      'widgetMetric',
+      'widgetProgress',
+      'widgetImage',
+      'widgetCounter',
+      'widgetCountdown',
+      'widgetLifeAdaptation',
+    ].includes(node.type.name)
+    onSelectionChange?.(
+      supported ? { type: node.type.name as WidgetBlockSelection['type'], attrs: { ...node.attrs } } : null,
+    )
+  }
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ blockquote: false, codeBlock: false, horizontalRule: false, listItem: false }),
       FlatListItem,
+      BlockControls,
       WidgetToken,
       WidgetMetric,
       WidgetProgress,
@@ -451,27 +476,12 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
         valueRef.current = next
         onChangeRef.current(next)
       }
+      // The selection can stay put while the selected block's own values change.
+      reportSelection(current)
     },
+    onFocus: () => setBlockPicked(true),
     onSelectionUpdate: ({ editor: current }) => {
-      setSelectionVersion((version) => version + 1)
-      const selection = current.state.selection
-      const node = ('node' in selection && selection.node ? selection.node : selection.$from.parent) as {
-        type: { name: string }
-        attrs: Record<string, unknown>
-      }
-      const supported = [
-        'heading',
-        'paragraph',
-        'widgetMetric',
-        'widgetProgress',
-        'widgetImage',
-        'widgetCounter',
-        'widgetCountdown',
-        'widgetLifeAdaptation',
-      ].includes(node.type.name)
-      onSelectionChange?.(
-        supported ? { type: node.type.name as WidgetBlockSelection['type'], attrs: { ...node.attrs } } : null,
-      )
+      reportSelection(current)
     },
     editorProps: { attributes: { class: 'widget-tiptap-content', 'aria-label': 'Your text' } },
   })
@@ -479,6 +489,7 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
     if (editor && value !== valueRef.current) {
       valueRef.current = value
       editor.commands.setContent(documentToTiptap(parseWidgetDocument(value)), { emitUpdate: false })
+      setBlockPicked(false)
     }
   }, [editor, value])
   useImperativeHandle(
@@ -487,6 +498,7 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
       setValue: (next) => {
         valueRef.current = next
         editor?.commands.setContent(documentToTiptap(parseWidgetDocument(next)), { emitUpdate: false })
+        setBlockPicked(false)
       },
       insertToken: (key) => {
         if (!editor) return
@@ -562,6 +574,31 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
       <span aria-hidden="true">{icon}</span>
     </button>
   )
+  const selectBlockAround = (target: EventTarget) => {
+    if (!editor || !(target instanceof HTMLElement)) return
+    editor.state.doc.forEach((node, offset) => {
+      if (!node.isAtom || !editor.view.nodeDOM(offset)?.contains(target)) return
+      setBlockPicked(true)
+      editor.commands.setNodeSelection(offset)
+    })
+  }
+  const blockButton = (action: BlockAction, label: string, icon: ReactNode) => {
+    const enabled = Boolean(editor && blockPicked && canRunBlockAction(editor.state, action))
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-disabled={!enabled}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => enabled && editor?.commands.runBlockAction(action)}
+      >
+        <svg viewBox="0 0 20 20" focusable="false" aria-hidden="true">
+          {icon}
+        </svg>
+      </button>
+    )
+  }
   const insertLink = () => {
     if (!editor) return
     const current = editor.getAttributes('link').href as string | undefined
@@ -637,8 +674,22 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
             insertLink,
           )}
         </div>
+        <span className="rich-format-separator" aria-hidden="true" />
+        <div className="rich-format-group" role="group" aria-label="Selected block">
+          {blockButton('moveUp', 'Move block up (Alt+↑)', <path d="M10 16V4M5 9l5-5 5 5" />)}
+          {blockButton('moveDown', 'Move block down (Alt+↓)', <path d="M10 4v12M5 11l5 5 5-5" />)}
+          {blockButton('duplicate', 'Duplicate block', <path d="M7 7h9v9H7zM4 13V4h9" />)}
+          {blockButton('delete', 'Delete block', <path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" />)}
+        </div>
       </div>
-      <EditorContent editor={editor} />
+      {/* Fields inside a block do not move the editor's own selection, so follow them here. */}
+      <div
+        onFocus={(event) => selectBlockAround(event.target)}
+        onClick={(event) => selectBlockAround(event.target)}
+        onChange={(event) => selectBlockAround(event.target)}
+      >
+        <EditorContent editor={editor} />
+      </div>
     </div>
   )
 })

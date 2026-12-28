@@ -27,7 +27,7 @@ The product question is **“What do you want to keep close?”** rather than **
 - [x] Add persisted flexible dashboard editing with dnd-kit: drag-handle ordering, visibility, duplication, and small/medium/large widget sizing.
 - [x] Add structured widget blocks: headings, metrics, progress bars, and inline dynamic values.
 - [x] Add board switching, widget groups, and persisted horizontal/vertical widget resizing.
-- [ ] Add widget block reordering, duplication, and deletion controls.
+- [x] Add widget block reordering, duplication, and deletion controls.
 - [ ] Add callout, divider, list, and chart blocks with block-level validation.
 - [ ] Rework widget editing into a three-pane workspace with a left insert sidebar and contextual right properties sidebar:
   - **Left sidebar — Add:** searchable template cards; block categories for text, callouts, metrics, progress, lists, dividers, and charts; dynamic-value picker grouped by notes, collections, dates, and board values; picture/image-library picker with upload, recent images, tags, attribution, and empty states.
