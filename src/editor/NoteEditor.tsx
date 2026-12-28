@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { draftPatch, plainText } from './editorDraft'
+import { plainText } from './editorDraft'
+import { useAutosave } from './useAutosave'
+import { InsertPanel, type InsertCategory, type TemplateOption } from './InsertPanel'
+import { BlockProperties } from './BlockProperties'
 import type { Board, Collection, Note } from '../data/types'
 import { database } from '../data/db'
 import { notesRepository } from '../data/notesRepository'
@@ -28,18 +31,11 @@ type Props = { note: Note; onSaved: (note: Note) => void; onClose: () => void; b
 
 export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: Props) {
   const widgetEditorRef = useRef<WidgetVisualEditorHandle>(null)
-  const noteRef = useRef(note)
   const titleRef = useRef(note.title)
   const collectionIdRef = useRef(note.collectionId ?? '')
   const boardIdRef = useRef(boardCardBoardId(note) ?? '')
   const modeRef = useRef(note.isWidget ?? false)
   const widgetStyleRef = useRef(note.widgetStyle ?? 'cream')
-  const onSavedRef = useRef(onSaved)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
-  const revisionRef = useRef(0)
-  const queuedRef = useRef(0)
-  const mountedRef = useRef(true)
   const contentRef = useRef(note.content)
   const [title, setTitle] = useState(note.title)
   const [collectionId, setCollectionId] = useState(note.collectionId ?? '')
@@ -57,86 +53,24 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
   const previewTextRef = useRef(initialWidgetText)
   const [collections, setCollections] = useState<Collection[]>([])
   const [allNotes, setAllNotes] = useState<Note[]>([note])
-  const [saveState, setSaveState] = useState('Saved locally')
   const [selectedBlock, setSelectedBlock] = useState<WidgetBlockSelection | null>(null)
-  const [openInsertCategory, setOpenInsertCategory] = useState<'templates' | 'elements' | 'pictures' | null>(
-    'elements',
-  )
+  const [openInsertCategory, setOpenInsertCategory] = useState<InsertCategory | null>('elements')
   const [imagePickerOpen, setImagePickerOpen] = useState(false)
 
-  function queueSave() {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = undefined
-    }
-    const revision = revisionRef.current
-    if (queuedRef.current === revision) return
-    queuedRef.current = revision
-    if (mountedRef.current) setSaveState('Saving…')
-    saveQueueRef.current = saveQueueRef.current.then(async () => {
-      // Skip superseded requests; a debounce or newer queued write owns that draft.
-      if (revision !== revisionRef.current) return
-      const savingRevision = revision
-      const patch = draftPatch(
-        noteRef.current,
-        {
-          title: titleRef.current,
-          collectionId: collectionIdRef.current,
-          boardId: boardIdRef.current || (modeRef.current ? boards[0]?.id : undefined),
-          isWidget: modeRef.current,
-          widgetStyle: widgetStyleRef.current,
-          content: contentRef.current,
-        },
-        Date.now(),
-      )
-      try {
-        const updated = await notesRepository.update(noteRef.current.id, patch)
-        noteRef.current = updated
-        onSavedRef.current(updated)
-        if (mountedRef.current)
-          setSaveState(
-            savingRevision === revisionRef.current
-              ? 'Saved locally'
-              : queuedRef.current === revisionRef.current
-                ? 'Saving…'
-                : 'Unsaved changes',
-          )
-      } catch {
-        if (mountedRef.current && savingRevision === revisionRef.current)
-          setSaveState('Save failed — retrying on next change')
-      }
-    })
-  }
-  const queueSaveRef = useRef(queueSave)
-  useEffect(() => {
-    queueSaveRef.current = queueSave
-  })
-  function changed(immediate = false) {
-    revisionRef.current++
-    setSaveState('Unsaved changes')
-    if (immediate) queueSave()
-    else {
-      if (timerRef.current) clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(() => queueSaveRef.current(), 500)
-    }
-  }
+  const { saveState, queueSave, changed } = useAutosave(note, onSaved, () => ({
+    title: titleRef.current,
+    collectionId: collectionIdRef.current,
+    boardId: boardIdRef.current || (modeRef.current ? boards[0]?.id : undefined),
+    isWidget: modeRef.current,
+    widgetStyle: widgetStyleRef.current,
+    content: contentRef.current,
+  }))
 
-  useEffect(() => {
-    onSavedRef.current = onSaved
-  }, [onSaved])
   useEffect(() => {
     void database.collections.toArray().then(setCollections)
     void database.boards.toArray().then((items) => setBoards(items.sort((a, b) => a.createdAt - b.createdAt)))
     void notesRepository.list().then(setAllNotes)
   }, [])
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-      if (timerRef.current) queueSaveRef.current()
-    }
-  }, [])
-
   const saveTitle = () => queueSave()
   const changeMode = (next: boolean) => {
     if (next === modeRef.current) return
@@ -155,7 +89,7 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
     widgetStyleRef.current = next
     changed(true)
   }
-  const templateOptions = [
+  const templateOptions: TemplateOption[] = [
     ...widgetPresets.map((item) => ({ ...item, source: 'Built-in' })),
     ...savedTemplates
       .filter((item) => !widgetPresets.some((preset) => preset.id === item.id))
@@ -253,184 +187,19 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
             </div>
             {editorMode === 'builder' && (
               <div className="builder-panel">
-                <aside className="builder-insert-sidebar" aria-label="Insert into widget">
-                  <h3>Insert</h3>
-                  <section className="builder-insert-category">
-                    <button
-                      type="button"
-                      className="builder-insert-category-toggle"
-                      aria-expanded={openInsertCategory === 'templates'}
-                      aria-controls="widget-insert-templates"
-                      onClick={() =>
-                        setOpenInsertCategory((category) => (category === 'templates' ? null : 'templates'))
-                      }
-                    >
-                      <span>Templates</span>
-                      <span aria-hidden="true">{openInsertCategory === 'templates' ? '▾' : '▸'}</span>
-                    </button>
-                    {openInsertCategory === 'templates' && (
-                      <div className="builder-insert-category-content" id="widget-insert-templates">
-                        <div className="preset-list">
-                          {templateOptions.map((item) => (
-                            <button
-                              type="button"
-                              key={`${item.source}-${item.id}`}
-                              className={`preset-card ${templateChoice === item.id ? 'selected' : ''}`}
-                              onClick={() => {
-                                setTemplateChoice(item.id)
-                                applyTemplate(item.template, item.accent)
-                              }}
-                            >
-                              <span className={`preset-swatch swatch-${item.accent}`} />
-                              <span>
-                                <strong>{item.name}</strong>
-                                <small>{item.source}</small>
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </section>
-                  <section className="builder-insert-category">
-                    <button
-                      type="button"
-                      className="builder-insert-category-toggle"
-                      aria-expanded={openInsertCategory === 'elements'}
-                      aria-controls="widget-insert-elements"
-                      onClick={() =>
-                        setOpenInsertCategory((category) => (category === 'elements' ? null : 'elements'))
-                      }
-                    >
-                      <span>Elements</span>
-                      <span aria-hidden="true">{openInsertCategory === 'elements' ? '▾' : '▸'}</span>
-                    </button>
-                    {openInsertCategory === 'elements' && (
-                      <div className="builder-insert-category-content" id="widget-insert-elements">
-                        <section className="builder-insert-subcategory">
-                          <h4>Blocks</h4>
-                          <div
-                            className="builder-insert-options"
-                            role="group"
-                            aria-label="Insert widget block"
-                          >
-                            <button
-                              type="button"
-                              className="builder-insert-option"
-                              aria-label="Insert heading block"
-                              onClick={() => widgetEditorRef.current?.insertBlock('heading')}
-                            >
-                              <span
-                                className="insert-option-preview insert-option-preview-heading"
-                                aria-hidden="true"
-                              >
-                                <i />
-                                <i className="insert-preview-medium" />
-                                <i className="insert-preview-short" />
-                              </span>
-                              <span>Heading</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="builder-insert-option"
-                              aria-label="Insert metric block"
-                              onClick={() => widgetEditorRef.current?.insertBlock('metric')}
-                            >
-                              <span
-                                className="insert-option-preview insert-option-preview-metric"
-                                aria-hidden="true"
-                              >
-                                <i />
-                                <i />
-                              </span>
-                              <span>Metric</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="builder-insert-option"
-                              aria-label="Insert progress block"
-                              onClick={() => widgetEditorRef.current?.insertBlock('progress')}
-                            >
-                              <span
-                                className="insert-option-preview insert-option-preview-progress"
-                                aria-hidden="true"
-                              >
-                                <i />
-                                <i />
-                              </span>
-                              <span>Progress</span>
-                            </button>
-                          </div>
-                        </section>
-                        <section className="builder-insert-subcategory">
-                          <h4>Dynamic values</h4>
-                          <div className="builder-insert-options">
-                            {['notes.total', 'notes.latest_title', 'date.today'].map((key) => (
-                              <button
-                                type="button"
-                                className="builder-insert-option"
-                                key={key}
-                                aria-label={`Insert ${key} dynamic value`}
-                                onClick={() => widgetEditorRef.current?.insertToken(key)}
-                              >
-                                <span
-                                  className={`insert-option-preview ${key === 'notes.total' ? 'insert-option-preview-token' : key === 'notes.latest_title' ? 'insert-option-preview-title' : 'insert-option-preview-date'}`}
-                                  aria-hidden="true"
-                                >
-                                  {key === 'notes.total' ? (
-                                    '12'
-                                  ) : key === 'notes.latest_title' ? (
-                                    <>
-                                      <i className="insert-preview-long" />
-                                      <i className="insert-preview-medium" />
-                                    </>
-                                  ) : (
-                                    <>
-                                      <i />
-                                      <i />
-                                      <i />
-                                      <i />
-                                      <i />
-                                    </>
-                                  )}
-                                </span>
-                                <span>{key}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </section>
-                      </div>
-                    )}
-                  </section>
-                  <section className="builder-insert-category">
-                    <button
-                      type="button"
-                      className="builder-insert-category-toggle"
-                      aria-expanded={openInsertCategory === 'pictures'}
-                      aria-controls="widget-insert-pictures"
-                      onClick={() =>
-                        setOpenInsertCategory((category) => (category === 'pictures' ? null : 'pictures'))
-                      }
-                    >
-                      <span>Pictures</span>
-                      <span aria-hidden="true">{openInsertCategory === 'pictures' ? '▾' : '▸'}</span>
-                    </button>
-                    {openInsertCategory === 'pictures' && (
-                      <div className="builder-insert-category-content" id="widget-insert-pictures">
-                        <button
-                          type="button"
-                          className="builder-entry"
-                          onClick={() => setImagePickerOpen(true)}
-                        >
-                          ＋ Search or upload image
-                        </button>
-                        <small className="builder-muted builder-picture-note">
-                          Images are stored with this widget for offline use.
-                        </small>
-                      </div>
-                    )}
-                  </section>
-                </aside>
+                <InsertPanel
+                  openCategory={openInsertCategory}
+                  onOpenCategoryChange={setOpenInsertCategory}
+                  templates={templateOptions}
+                  templateChoice={templateChoice}
+                  onPickTemplate={(item) => {
+                    setTemplateChoice(item.id)
+                    applyTemplate(item.template, item.accent)
+                  }}
+                  onInsertBlock={(type) => widgetEditorRef.current?.insertBlock(type)}
+                  onInsertToken={(key) => widgetEditorRef.current?.insertToken(key)}
+                  onPickImage={() => setImagePickerOpen(true)}
+                />
                 <div className="builder-canvas">
                   <span className="tool-label">Your text</span>
                   <WidgetVisualEditor
@@ -443,102 +212,7 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
                     Type directly in this area. Select a block to edit its properties.
                   </p>
                 </div>
-                <aside className="builder-properties" aria-label="Selected block properties">
-                  <h3>Properties</h3>
-                  {selectedBlock ? (
-                    selectedBlock.type === 'heading' ? (
-                      <label>
-                        Level
-                        <select
-                          value={String(selectedBlock.attrs.level ?? 2)}
-                          onChange={(event) => updateSelectedBlock({ level: Number(event.target.value) })}
-                        >
-                          <option value="1">Heading 1</option>
-                          <option value="2">Heading 2</option>
-                          <option value="3">Heading 3</option>
-                        </select>
-                      </label>
-                    ) : selectedBlock.type === 'widgetMetric' ? (
-                      <>
-                        <label>
-                          Label
-                          <input
-                            value={String(selectedBlock.attrs.label ?? '')}
-                            onChange={(event) =>
-                              updateSelectedBlock({
-                                label: event.target.value,
-                                source: `[metric: ${event.target.value} | ${String(selectedBlock.attrs.value ?? '')}]`,
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Value
-                          <input
-                            value={String(selectedBlock.attrs.value ?? '')}
-                            onChange={(event) =>
-                              updateSelectedBlock({
-                                value: event.target.value,
-                                source: `[metric: ${String(selectedBlock.attrs.label ?? '')} | ${event.target.value}]`,
-                              })
-                            }
-                          />
-                        </label>
-                      </>
-                    ) : selectedBlock.type === 'widgetProgress' ? (
-                      <>
-                        <label>
-                          Label
-                          <input
-                            value={String(selectedBlock.attrs.label ?? '')}
-                            onChange={(event) =>
-                              updateSelectedBlock({
-                                label: event.target.value,
-                                source: `[progress: ${event.target.value} | ${String(selectedBlock.attrs.value ?? '')} | ${String(selectedBlock.attrs.maximum ?? '')}]`,
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Value
-                          <input
-                            value={String(selectedBlock.attrs.value ?? '')}
-                            onChange={(event) =>
-                              updateSelectedBlock({
-                                value: event.target.value,
-                                source: `[progress: ${String(selectedBlock.attrs.label ?? '')} | ${event.target.value} | ${String(selectedBlock.attrs.maximum ?? '')}]`,
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Maximum
-                          <input
-                            value={String(selectedBlock.attrs.maximum ?? '')}
-                            onChange={(event) =>
-                              updateSelectedBlock({
-                                maximum: event.target.value,
-                                source: `[progress: ${String(selectedBlock.attrs.label ?? '')} | ${String(selectedBlock.attrs.value ?? '')} | ${event.target.value}]`,
-                              })
-                            }
-                          />
-                        </label>
-                      </>
-                    ) : selectedBlock.type === 'widgetImage' ? (
-                      <label>
-                        Alt text
-                        <input
-                          value={String(selectedBlock.attrs.alt ?? '')}
-                          onChange={(event) => updateSelectedBlock({ alt: event.target.value })}
-                        />
-                      </label>
-                    ) : (
-                      <p className="builder-muted">Text block selected. Type in the canvas to edit it.</p>
-                    )
-                  ) : (
-                    <p className="builder-muted">Select a block in the canvas to edit its properties.</p>
-                  )}
-                </aside>
+                <BlockProperties selectedBlock={selectedBlock} onUpdate={updateSelectedBlock} />
                 <div className={`builder-live-preview preview-${widgetStyle}`}>
                   <span>LIVE PREVIEW · Updates as you type</span>
                   <WidgetPreview
