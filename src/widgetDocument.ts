@@ -242,8 +242,15 @@ export function parseWidgetDocument(template: string): DocumentAst {
               (key) => typeof (fields as Record<string, unknown>)[key] === 'string',
             )
           ) {
-            const values = fields as Record<'when' | 'wisdom' | 'response' | 'result', string>
-            blocks.push({ type: 'lifeAdaptation', id: `life-adaptation-${index}`, ...values })
+            const { when, wisdom, response, result } = fields as Record<string, string>
+            blocks.push({
+              type: 'lifeAdaptation',
+              id: `life-adaptation-${index}`,
+              when,
+              wisdom,
+              response,
+              result,
+            })
           } else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
         }
       } catch {

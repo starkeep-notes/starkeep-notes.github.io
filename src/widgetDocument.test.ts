@@ -111,6 +111,14 @@ describe('structured widget documents', () => {
     expect(parseWidgetDocument('[life-adaptation: {broken]').blocks[0]?.type).toBe('text')
   })
 
+  it('ignores unknown life adaptation fields that could change the block', () => {
+    const fields = { when: 'a', wisdom: 'b', response: 'c', result: '' }
+    const source = `[life-adaptation: ${JSON.stringify({ ...fields, type: 'heading', id: 'x' })}]`
+    expect(parseWidgetDocument(source).blocks).toEqual([
+      { type: 'lifeAdaptation', id: 'life-adaptation-0', ...fields },
+    ])
+  })
+
   it('round-trips locally stored images with safe attribution metadata', () => {
     const dataUrl = 'data:image/webp;base64,AAAA'
     const metadata = encodeURIComponent(
