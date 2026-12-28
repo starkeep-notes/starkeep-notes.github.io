@@ -26,6 +26,8 @@ pnpm build
 
 Notes and widgets are the same note record with one canonical document AST; the selected mode controls editor tools and board rendering, not note identity. Tiptap visual editing and the syntax editor are views over that document. Formatting marks and dynamic tokens remain structured in storage, while syntax mode exposes Markdown-like formatting and widget block syntax. Changes are saved locally in this browser.
 
+The last buttons in the formatting toolbar move, duplicate or delete the selected block; Alt+↑ and Alt+↓ also move it. A list counts as one block.
+
 Lists are one level deep, and a line break inside a block becomes a new line in the document. In syntax mode, put a backslash before `*`, `_`, `` ` ``, `~` or `+` to keep it as literal text.
 
 ## Boards

@@ -41,14 +41,19 @@
     transform 120ms ease;
 }
 
-.rich-format-toolbar button:hover,
+.rich-format-toolbar button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rich-format-toolbar button:not([aria-disabled='true']):hover,
 .rich-format-toolbar button.active {
   border-color: var(--ink);
   background: var(--accent);
   color: var(--on-accent, var(--ink));
 }
 
-.rich-format-toolbar button:active {
+.rich-format-toolbar button:not([aria-disabled='true']):active {
   transform: translateY(1px);
 }
 
@@ -101,6 +106,12 @@
 .widget-tiptap-content ol {
   margin-block: 0.6em;
   line-height: 1.45;
+}
+
+.widget-tiptap-content .ProseMirror-selectednode {
+  border-radius: 8px;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .widget-tiptap-content a {
