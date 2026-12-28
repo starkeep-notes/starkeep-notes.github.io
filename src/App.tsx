@@ -8,9 +8,10 @@ import './themes/tailored.css'
 import { CollectionsPage } from './CollectionsPage'
 import { CommandMenu, type Command } from './CommandMenu'
 import { database } from './db'
-import { NotesPage, type CreateRequest } from './NotesPage'
+import { NotebookPage } from './NotebookPage'
 import { PortabilityPage } from './PortabilityPage'
 import { isBusy, shortcutFor } from './shortcuts'
+import type { CreateRequest } from './useCreateNote'
 import { WidgetsPage } from './WidgetsPage'
 
 const navigation = [
@@ -99,8 +100,12 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
   useEffect(() => {
     localStorage.setItem('starkeep-sidebar-expanded', String(sidebarExpanded))
   }, [sidebarExpanded])
-  const boardPage = <NotesPage board createRequest={createRequest} onCreateHandled={onCreateHandled} />
-  const notesPage = <NotesPage createRequest={createRequest} onCreateHandled={onCreateHandled} />
+  const boardPage = (
+    <NotebookPage view="board" createRequest={createRequest} onCreateHandled={onCreateHandled} />
+  )
+  const notesPage = (
+    <NotebookPage view="notes" createRequest={createRequest} onCreateHandled={onCreateHandled} />
+  )
   return (
     <div className={`app-shell theme-${theme} ${sidebarExpanded ? 'sidebar-expanded' : ''}`}>
       {menuOpen && <CommandMenu commands={commands} onOpenCard={openCard} onClose={closeMenu} />}
@@ -218,8 +223,8 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
           />
           <Route path="/board" element={boardPage} />
           <Route path="/board/notes/:noteId" element={boardPage} />
-          <Route path="/trash" element={<NotesPage showTrash />} />
-          <Route path="/trash/notes/:noteId" element={<NotesPage showTrash />} />
+          <Route path="/trash" element={<NotebookPage view="trash" />} />
+          <Route path="/trash/notes/:noteId" element={<NotebookPage view="trash" />} />
         </Routes>
       </main>
     </div>
