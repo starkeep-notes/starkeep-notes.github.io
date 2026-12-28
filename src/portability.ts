@@ -1,5 +1,6 @@
 import { database } from './db'
 import type { Board, BoardGroup, Collection, Note, WebReference } from './types'
+import { loadSavedTemplates, storeTemplates, type WidgetTemplate } from './widgetTemplates'
 
 export const BACKUP_FORMAT = 'starkeep-notebook'
 export const BACKUP_VERSION = 7
@@ -13,6 +14,8 @@ type BackupPayload = {
   webReferences: WebReference[]
   boards: Board[]
   boardGroups: BoardGroup[]
+  /** Missing from backups made before templates were included. */
+  widgetTemplates?: WidgetTemplate[]
 }
 
 export type ImportMode = 'merge' | 'replace'
@@ -22,6 +25,7 @@ export type ImportSummary = {
   webReferences: number
   boards: number
   boardGroups: number
+  widgetTemplates: number
   mode: ImportMode
 }
 
@@ -73,6 +77,12 @@ const hasStrings = (value: Record<string, unknown>, keys: string[]) =>
   keys.every((key) => typeof value[key] === 'string')
 const hasOptionalStrings = (value: Record<string, unknown>, keys: string[]) =>
   keys.every((key) => value[key] === undefined || typeof value[key] === 'string')
+const isTemplate = (value: unknown) =>
+  isRecord(value) &&
+  isId(value.id) &&
+  hasStrings(value, ['name', 'category', 'description', 'template']) &&
+  value.accent !== undefined &&
+  isOptionalWidgetStyle(value.accent)
 const isMark = (value: unknown) =>
   isRecord(value) && hasStrings(value, ['type']) && hasOptionalStrings(value, ['href'])
 const isInlinePart = (value: unknown) =>
@@ -144,6 +154,11 @@ export function validateBackupPayload(value: unknown): BackupPayload {
   assert(
     value.boardGroups === undefined || Array.isArray(value.boardGroups),
     'Board groups must be an array.',
+  )
+  assert(
+    value.widgetTemplates === undefined ||
+      (Array.isArray(value.widgetTemplates) && value.widgetTemplates.every(isTemplate)),
+    'The backup contains an invalid widget template.',
   )
   const collections = value.collections as unknown[]
   const notes = value.notes as unknown[]
@@ -310,6 +325,7 @@ export function validateBackupPayload(value: unknown): BackupPayload {
     webReferences: webReferences as WebReference[],
     boards: boards as Board[],
     boardGroups: boardGroups as BoardGroup[],
+    ...(value.widgetTemplates ? { widgetTemplates: value.widgetTemplates as WidgetTemplate[] } : {}),
   }
 }
 
@@ -330,7 +346,20 @@ export async function exportBackup(): Promise<BackupPayload> {
     webReferences,
     boards,
     boardGroups,
+    widgetTemplates: loadSavedTemplates(),
   }
+}
+
+/** Add imported templates without overwriting a different local template that shares an ID. */
+export function mergeTemplates(current: WidgetTemplate[], imported: WidgetTemplate[]): WidgetTemplate[] {
+  const merged = [...current]
+  for (const template of imported) {
+    const existing = merged.find((item) => item.id === template.id)
+    if (!existing) merged.push(template)
+    else if (existing.template !== template.template || existing.name !== template.name)
+      merged.push({ ...template, id: crypto.randomUUID() })
+  }
+  return merged
 }
 
 const nextId = (used: Set<string>) => {
@@ -450,6 +479,12 @@ export async function importBackup(input: unknown, mode: ImportMode): Promise<Im
       await database.boardGroups.bulkPut(boardGroups)
     },
   )
+  if (payload.widgetTemplates)
+    storeTemplates(
+      mode === 'replace'
+        ? payload.widgetTemplates
+        : mergeTemplates(loadSavedTemplates(), payload.widgetTemplates),
+    )
   window.dispatchEvent(new Event('starkeep-notes-changed'))
   return {
     notes: notes.length,
@@ -457,6 +492,7 @@ export async function importBackup(input: unknown, mode: ImportMode): Promise<Im
     webReferences: webReferences.length,
     boards: boards.length,
     boardGroups: boardGroups.length,
+    widgetTemplates: payload.widgetTemplates?.length ?? 0,
     mode,
   }
 }

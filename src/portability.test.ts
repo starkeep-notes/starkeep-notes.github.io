@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseWidgetDocument } from './widgetDocument'
-import { BACKUP_FORMAT, BACKUP_VERSION, validateBackupPayload } from './portability'
+import { BACKUP_FORMAT, BACKUP_VERSION, mergeTemplates, validateBackupPayload } from './portability'
 
 const backup = (version: number, noteLayout: Record<string, string> = {}) => ({
   format: BACKUP_FORMAT,
@@ -97,5 +97,32 @@ describe('backup layout compatibility', () => {
     expect(() => validateBackupPayload(backup(BACKUP_VERSION, { widgetHeight: 'step-6' }))).toThrow(
       'invalid widget height',
     )
+  })
+})
+
+describe('widget templates in backups', () => {
+  const template = {
+    id: 'template-1',
+    name: 'Mine',
+    category: 'Custom',
+    description: '',
+    template: 'Hello',
+    accent: 'cream' as const,
+  }
+
+  it('validates templates and accepts backups without them', () => {
+    const withTemplates = { ...backup(BACKUP_VERSION), widgetTemplates: [template] }
+    expect(validateBackupPayload(withTemplates).widgetTemplates).toEqual([template])
+    expect(validateBackupPayload(backup(BACKUP_VERSION))).not.toHaveProperty('widgetTemplates')
+    expect(() => validateBackupPayload({ ...withTemplates, widgetTemplates: [{ id: 'x' }] })).toThrow(
+      'invalid widget template',
+    )
+  })
+
+  it('keeps both versions when a merged template clashes with a local one', () => {
+    expect(mergeTemplates([template], [template])).toEqual([template])
+    const merged = mergeTemplates([template], [{ ...template, template: 'Different' }])
+    expect(merged.map((item) => item.template)).toEqual(['Hello', 'Different'])
+    expect(new Set(merged.map((item) => item.id)).size).toBe(2)
   })
 })

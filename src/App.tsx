@@ -10,6 +10,7 @@ import { exportBackup, importBackup } from './portability'
 import { notesRepository } from './notesRepository'
 import {
   loadSavedTemplates,
+  storeTemplates,
   renderWidgetTemplate,
   createTemplateValues,
   widgetPresets,
@@ -133,7 +134,7 @@ function PortabilityPage() {
       const payload = JSON.parse(await file.text()) as unknown
       const result = await importBackup(payload, mode)
       setStatus(
-        `Imported ${result.notes} notes, ${result.collections} collections, ${result.webReferences} references, and ${result.boards} boards.`,
+        `Imported ${result.notes} notes, ${result.collections} collections, ${result.webReferences} references, ${result.boards} boards, and ${result.widgetTemplates} widget templates.`,
       )
       setError('')
     } catch (cause) {
@@ -262,7 +263,7 @@ function WidgetsPage() {
       updatedAt: Date.now(),
     }
     const next = [...current.filter((item) => item.id !== widgetId), widget]
-    localStorage.setItem('starkeep-widget-templates', JSON.stringify(next))
+    storeTemplates(next)
     setSavedTemplates(next)
     localStorage.setItem('starkeep-template-edit', widgetId)
     setSaved(true)
@@ -272,7 +273,7 @@ function WidgetsPage() {
     const name = window.prompt('Template name', savedTemplates.find((item) => item.id === widgetId)?.name)
     if (!name?.trim()) return
     const next = savedTemplates.map((item) => (item.id === widgetId ? { ...item, name: name.trim() } : item))
-    localStorage.setItem('starkeep-widget-templates', JSON.stringify(next))
+    storeTemplates(next)
     setSavedTemplates(next)
   }
   const duplicateTemplate = () => {
@@ -287,7 +288,7 @@ function WidgetsPage() {
       updatedAt: Date.now(),
     }
     const next = [...savedTemplates, copy]
-    localStorage.setItem('starkeep-widget-templates', JSON.stringify(next))
+    storeTemplates(next)
     setSavedTemplates(next)
     setWidgetId(copy.id)
     setSelectedId('custom')
