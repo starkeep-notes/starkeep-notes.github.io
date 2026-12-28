@@ -400,15 +400,7 @@ export function NotesPage({
     await database.boardGroups.put(updated)
   }
   const deleteGroup = async (group: BoardGroup) => {
-    const replacement = activeGroups.find((item) => item.id !== group.id)
-    if (
-      !window.confirm(
-        replacement
-          ? `Delete “${group.name}”? Its cards will move to “${replacement.name}”.`
-          : `Delete “${group.name}”? Its cards will move to “No group”.`,
-      )
-    )
-      return
+    if (!window.confirm(`Delete “${group.name}”? Its cards will move to “No group”.`)) return
     const movedCards = groupCards(group.id)
     const orderById = new Map(movedCards.map((card, index) => [card.id, index]))
     const updatedAt = now()
