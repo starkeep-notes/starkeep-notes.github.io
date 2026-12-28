@@ -181,14 +181,15 @@ export function parseWidgetDocument(template: string): DocumentAst {
       blocks.push(image)
       continue
     }
+    const directive = line.trim()
     const heading = line.match(/^(#{1,3})\s+(.*)$/)
-    const metric = line.match(/^\[metric:\s*(.*?)\s*\|\s*(.*?)\]$/i)
-    const progress = line.match(/^\[progress:\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\]$/i)
-    const counter = line.match(
+    const metric = directive.match(/^\[metric:\s*(.*?)\s*\|\s*(.*?)\]$/i)
+    const progress = directive.match(/^\[progress:\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\]$/i)
+    const counter = directive.match(
       /^\[counter:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(\d+)\s*\|\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\]$/i,
     )
-    const countdown = line.match(/^\[countdown:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(friday)\s*\]$/i)
-    const adaptation = line.match(/^\[life-adaptation:\s*(\{.*\})\s*\]$/i)
+    const countdown = directive.match(/^\[countdown:\s*("(?:\\.|[^"\\])*"|[^|]+)\s*\|\s*(friday)\s*\]$/i)
+    const adaptation = directive.match(/^\[life-adaptation:\s*(\{.*\})\s*\]$/i)
     const bullet = line.match(/^\s*[-*]\s+(.*)$/)
     const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/)
     if (bullet || numbered) {
@@ -257,7 +258,13 @@ export function parseWidgetDocument(template: string): DocumentAst {
         blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
       }
     } else if (metric)
-      blocks.push({ type: 'metric', id: `metric-${index}`, label: metric[1], value: metric[2], source: line })
+      blocks.push({
+        type: 'metric',
+        id: `metric-${index}`,
+        label: metric[1],
+        value: metric[2],
+        source: directive,
+      })
     else if (progress)
       blocks.push({
         type: 'progress',
@@ -265,7 +272,7 @@ export function parseWidgetDocument(template: string): DocumentAst {
         label: progress[1],
         value: progress[2],
         maximum: progress[3],
-        source: line,
+        source: directive,
       })
     else blocks.push({ type: 'text', id: `text-${index}`, parts: parseInlineParts(line) })
   }
