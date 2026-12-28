@@ -802,6 +802,61 @@ select:focus-visible {
   color: var(--muted);
   font-size: 13px;
 }
+.quick-capture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: start;
+  margin-top: 28px;
+}
+.quick-capture textarea {
+  field-sizing: content;
+  width: 100%;
+  min-height: 48px;
+  max-height: 220px;
+  border: var(--border-width) solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+}
+.quick-capture textarea::placeholder {
+  color: var(--muted);
+}
+.quick-capture textarea:focus-visible {
+  outline: 3px solid #e8a900;
+  outline-offset: 2px;
+}
+.quick-capture-actions {
+  display: flex;
+  gap: 10px;
+}
+.quick-capture-actions button {
+  min-height: 48px;
+  margin-top: 0;
+}
+.quick-capture-footer {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 4px 12px;
+  align-items: baseline;
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.quick-capture-footer .text-button {
+  margin: 0;
+}
+.quick-capture-footer [role='status'] {
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .board-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1827,6 +1882,9 @@ select:focus-visible {
   }
   .board-search input {
     width: 100%;
+  }
+  .quick-capture {
+    grid-template-columns: minmax(0, 1fr);
   }
   .board-grid {
     gap: 20px;
