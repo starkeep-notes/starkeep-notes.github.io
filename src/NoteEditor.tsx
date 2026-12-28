@@ -200,23 +200,20 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
       // Skip superseded requests; a debounce or newer queued write owns that draft.
       if (revision !== revisionRef.current) return
       const savingRevision = revision
-      const updated: Note = {
-        ...noteRef.current,
-        ...draftPatch(
-          noteRef.current,
-          {
-            title: titleRef.current,
-            collectionId: collectionIdRef.current,
-            boardId: boardIdRef.current || (modeRef.current ? boards[0]?.id : undefined),
-            isWidget: modeRef.current,
-            widgetStyle: widgetStyleRef.current,
-            content: contentRef.current,
-          },
-          Date.now(),
-        ),
-      }
+      const patch = draftPatch(
+        noteRef.current,
+        {
+          title: titleRef.current,
+          collectionId: collectionIdRef.current,
+          boardId: boardIdRef.current || (modeRef.current ? boards[0]?.id : undefined),
+          isWidget: modeRef.current,
+          widgetStyle: widgetStyleRef.current,
+          content: contentRef.current,
+        },
+        Date.now(),
+      )
       try {
-        await notesRepository.save(updated)
+        const updated = await notesRepository.update(noteRef.current.id, patch)
         noteRef.current = updated
         onSavedRef.current(updated)
         if (mountedRef.current)
