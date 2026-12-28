@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './App.css'
 import './Notebook.css'
@@ -6,9 +6,11 @@ import './Widgets.css'
 import './themes/sealed-desk.css'
 import './themes/tailored.css'
 import { CollectionsPage } from './CollectionsPage'
+import { CommandMenu, type Command } from './CommandMenu'
 import { database } from './db'
-import { NotesPage } from './NotesPage'
+import { NotesPage, type CreateRequest } from './NotesPage'
 import { PortabilityPage } from './PortabilityPage'
+import { isBusy, shortcutFor } from './shortcuts'
 import { WidgetsPage } from './WidgetsPage'
 
 const navigation = [
@@ -43,16 +45,65 @@ function PlaceholderPage({ title, description }: { title: string; description: s
 function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => void }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [newNoteRequest, setNewNoteRequest] = useState(0)
+  const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [sidebarExpanded, setSidebarExpanded] = useState(
     () => localStorage.getItem('starkeep-sidebar-expanded') === 'true',
   )
-  const onNewNoteHandled = useCallback(() => setNewNoteRequest(0), [])
+  const onCreateHandled = useCallback(() => setCreateRequest(null), [])
+  const onBoard = location.pathname === '/' || location.pathname.startsWith('/board')
+  const create = useCallback(
+    (asWidget: boolean) => {
+      if (!onBoard) navigate(asWidget ? '/' : '/notes')
+      setCreateRequest({ asWidget })
+    },
+    [navigate, onBoard],
+  )
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const openCard = useCallback((id: string) => navigate(`/board/notes/${id}`), [navigate])
+  const commands = useMemo<Command[]>(
+    () => [
+      { id: 'new-note', group: 'Create', label: 'New note', hint: 'N', run: () => create(false) },
+      { id: 'new-widget', group: 'Create', label: 'New widget', hint: 'W', run: () => create(true) },
+      ...navigation.map((item) => ({
+        id: `go-${item.path}`,
+        group: 'Go to',
+        label: item.label,
+        run: () => void navigate(item.path),
+      })),
+      ...themes.map((item) => ({
+        id: `theme-${item}`,
+        group: 'Theme',
+        label: themeLabels[item],
+        hint: item === theme ? 'Current' : undefined,
+        run: () => setTheme(item),
+      })),
+    ],
+    [create, navigate, theme, setTheme],
+  )
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const action = shortcutFor(event, isBusy(event.target))
+      if (!action) return
+      event.preventDefault()
+      if (action === 'menu') setMenuOpen((open) => !open)
+      else if (action === 'search') {
+        const pageSearch = document.querySelector<HTMLInputElement>('[data-page-search]')
+        if (pageSearch) pageSearch.focus()
+        else setMenuOpen(true)
+      } else create(action === 'newWidget')
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [create])
   useEffect(() => {
     localStorage.setItem('starkeep-sidebar-expanded', String(sidebarExpanded))
   }, [sidebarExpanded])
+  const boardPage = <NotesPage board createRequest={createRequest} onCreateHandled={onCreateHandled} />
+  const notesPage = <NotesPage createRequest={createRequest} onCreateHandled={onCreateHandled} />
   return (
     <div className={`app-shell theme-${theme} ${sidebarExpanded ? 'sidebar-expanded' : ''}`}>
+      {menuOpen && <CommandMenu commands={commands} onOpenCard={openCard} onClose={closeMenu} />}
       <aside className="sidebar">
         <div className="brand" aria-label="Starkeep">
           <span className="brand-mark">✦</span>
@@ -73,13 +124,23 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
           className="rail-new"
           type="button"
           aria-label="New note"
-          title="New note"
-          onClick={() => {
-            navigate('/notes')
-            setNewNoteRequest((value) => value + 1)
-          }}
+          title="New note (N)"
+          onClick={() => create(false)}
         >
           ＋
+        </button>
+        <button
+          className="rail-search"
+          type="button"
+          aria-label="Search and commands"
+          title="Search and commands (Ctrl+K)"
+          onClick={() => setMenuOpen(true)}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="m13 13 4 4" />
+          </svg>
+          <span className="nav-label">Search</span>
         </button>
         <nav className="sidebar-nav-primary" aria-label="Primary navigation">
           {navigation.slice(0, 4).map((item) => (
@@ -140,15 +201,9 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
       </aside>
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<NotesPage board />} />
-          <Route
-            path="/notes"
-            element={<NotesPage newNoteRequest={newNoteRequest} onNewNoteHandled={onNewNoteHandled} />}
-          />
-          <Route
-            path="/notes/:noteId"
-            element={<NotesPage newNoteRequest={newNoteRequest} onNewNoteHandled={onNewNoteHandled} />}
-          />
+          <Route path="/" element={boardPage} />
+          <Route path="/notes" element={notesPage} />
+          <Route path="/notes/:noteId" element={notesPage} />
           <Route path="/widgets" element={<WidgetsPage />} />
           <Route path="/collections" element={<CollectionsPage />} />
           <Route path="/backup" element={<PortabilityPage />} />
@@ -161,8 +216,8 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
               />
             }
           />
-          <Route path="/board" element={<NotesPage board />} />
-          <Route path="/board/notes/:noteId" element={<NotesPage board />} />
+          <Route path="/board" element={boardPage} />
+          <Route path="/board/notes/:noteId" element={boardPage} />
           <Route path="/trash" element={<NotesPage showTrash />} />
           <Route path="/trash/notes/:noteId" element={<NotesPage showTrash />} />
         </Routes>
