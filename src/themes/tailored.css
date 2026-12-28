@@ -1,0 +1,698 @@
+@font-face {
+  font-family: Newsreader;
+  src: url('/newsreader-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('/newsreader-italic-latin.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+:root[data-theme='tailored'] {
+  color-scheme: dark;
+  --paper: #15181d;
+  --surface: #1d2128;
+  --surface-soft: #20252d;
+  --ink: #ece6d8;
+  --muted: #b5b1a6;
+  --line: #3b3f48;
+  --accent: #c98a52;
+  --accent-soft: #2d2a29;
+  --accent-ink: #e6b98a; /* links */
+  --sidebar: #15181d;
+  --shadow: none;
+  --border-width: 1px;
+  --rail-width: 76px;
+  --list-width: 290px;
+  --card-radius: 6px;
+  --board-card-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  --board-highlight: transparent;
+
+  /* Only used by this theme */
+  --on-accent: #15181d;
+  --tape: #e8d9b5;
+  --on-tape: #15181d;
+  --field: #15181d;
+  --field-line: #6f7480;
+  --focus: #e6b98a;
+  --danger: #ec9a8b;
+  --display: Newsreader, Georgia, serif;
+  --card: #20252d;
+  --monogram: rgb(236 230 216 / 0.06);
+  --trim: none;
+
+  --stitch: repeating-linear-gradient(var(--accent) 0 6px, transparent 6px 10px);
+  --airmail: repeating-linear-gradient(
+    135deg,
+    #b83a3a 0 10px,
+    #ece6d8 10px 14px,
+    #2f4f86 14px 24px,
+    #ece6d8 24px 28px
+  );
+  --dots: radial-gradient(rgb(236 230 216 / 0.8) 1.2px, transparent 1.7px) 0 0 / 9px 9px, #5a2330;
+  --tweed: repeating-linear-gradient(45deg, #a08254 0 3px, #6b5436 3px 6px), #6b5436;
+  --pinstripe: repeating-linear-gradient(90deg, transparent 0 7px, rgb(236 230 216 / 0.55) 7px 8px), #1c2a44;
+  --glen:
+    repeating-linear-gradient(90deg, rgb(236 230 216 / 0.35) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(0deg, rgb(201 138 82 / 0.5) 0 2px, transparent 2px 14px), #2d4a3c;
+  --check: repeating-conic-gradient(#ece6d8 0 25%, #23262c 0 50%) 0 0 / 14px 14px;
+  --herringbone:
+    repeating-linear-gradient(45deg, #8b909b 0 2px, transparent 2px 6px) 0 0 / 17px 100%,
+    repeating-linear-gradient(-45deg, #8b909b 0 2px, #474c57 2px 6px);
+  --fabric: var(--herringbone);
+
+  /* Widget colours: one fabric each. The tokens are redeclared where they are used,
+     so everything inside a card follows its cloth. */
+  .preview-cream,
+  .preview-yellow,
+  .preview-blue,
+  .preview-green,
+  .preview-ink {
+    --accent: #c98a52;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .preview-yellow {
+    --fabric: var(--tweed);
+  }
+  .preview-blue {
+    --fabric: var(--pinstripe);
+    --trim: var(--airmail);
+  }
+  .preview-green {
+    --fabric: var(--glen);
+  }
+  .preview-ink {
+    --fabric: var(--check);
+  }
+  /* Writing paper */
+  .preview-cream {
+    color-scheme: light;
+    --fabric: var(--dots);
+    --card: #efe8d8;
+    --surface: #f8f3e7;
+    --surface-soft: #e6dcc6;
+    --ink: #1d2128;
+    --muted: #57534a;
+    --line: #b9ad95;
+    --accent: #8a4f22;
+    --accent-ink: #7a431a;
+    --on-accent: #fffaf0;
+    --field: #fffaf0;
+    --field-line: #7d7362;
+    --focus: #8a4f22;
+    --danger: #8d352d;
+    --monogram: rgb(138 79 34 / 0.12);
+    --stitch: repeating-linear-gradient(var(--accent) 0 6px, transparent 6px 10px);
+  }
+  .swatch-cream,
+  .dot-cream {
+    background: #efe8d8;
+  }
+  .swatch-yellow,
+  .dot-yellow {
+    background: var(--tweed);
+  }
+  .swatch-blue,
+  .dot-blue {
+    background: var(--pinstripe);
+  }
+  .swatch-green,
+  .dot-green {
+    background: var(--glen);
+  }
+  .swatch-ink,
+  .dot-ink {
+    background: var(--check);
+  }
+  .preset-swatch {
+    border-radius: 2px;
+  }
+  .style-dot {
+    border-color: var(--field-line);
+  }
+  .style-dot.active {
+    border-color: var(--paper);
+  }
+
+  /* Type */
+  :is(h1, h2, h3),
+  .title-input,
+  .summary-number,
+  .summary-note-link strong,
+  .board-card-open strong,
+  .novelty-count,
+  .document-preview-metric strong,
+  .syntax-preview-heading,
+  .preview-content .preview-lead,
+  .widget-card-content .widget-card-lead,
+  .widget-inline-preview p:first-of-type,
+  .builder-live-preview p:first-of-type,
+  .syntax-preview-card .preview-content p:first-child {
+    font-family: var(--display);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  h1 {
+    font-weight: 400;
+    line-height: 1.05;
+  }
+  :is(.board-heading, .widgets-heading, .welcome-panel, .page) h1 {
+    font-size: clamp(38px, 4.4vw, 52px);
+  }
+  .title-input {
+    font-size: clamp(34px, 4.4vw, 50px);
+  }
+  :is(.board-section-heading, .notes-list-header, .editor-card-heading, .library-header, .board-empty) h2,
+  .image-picker-header h2,
+  .template-guide-card h2 {
+    font-size: 28px;
+  }
+  :is(.summary-welcome, .summary-latest, .board-settings) h2,
+  .widget-group-heading h3,
+  .summary-note-link strong,
+  .board-card-open strong {
+    font-size: 25px;
+    line-height: 1.15;
+  }
+  .summary-note-link strong {
+    font-size: 21px;
+  }
+  .summary-card h2 {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  :is(.builder-insert-sidebar, .builder-properties) h3,
+  .syntax-preview-heading {
+    font-size: 23px;
+  }
+  .document-preview h1 {
+    font-size: 28px;
+  }
+  .document-preview h2 {
+    font-size: 23px;
+  }
+  .document-preview h3 {
+    font-size: 19px;
+  }
+  .document-preview :is(ul, ol) {
+    padding-left: 20px;
+  }
+  li::marker {
+    color: var(--accent);
+  }
+
+  /* Controls */
+  :is(button, a, input, select, textarea, summary, article):focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  :is(button:not(.style-dot, .board-resize-edge), select, input, textarea) {
+    border-radius: 4px;
+  }
+  :is(input, select, textarea):not(.title-input, .builder-text-part) {
+    border-color: var(--field-line);
+  }
+  :is(input, textarea)::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .group-create input {
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid var(--field-line);
+    background: var(--field);
+    color: var(--ink);
+  }
+  .group-create label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .group-create .text-button {
+    min-height: 38px;
+  }
+  .file-picker input::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--field-line);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font: inherit;
+  }
+  :is(.primary-button, .rail-new, .novelty-counter button, .novelty-adaptation button) {
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: none;
+    font-weight: 600;
+  }
+  :is(.collection-form, .portability-card) .primary-button {
+    margin-top: 0;
+  }
+  :is(
+    .board-layout-button,
+    .builder-switch,
+    .summary-card .summary-action,
+    .board-settings-actions .text-button,
+    .editor-close
+  ) {
+    border: 1px solid var(--field-line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: none;
+    font-weight: 600;
+  }
+  .board-picker select {
+    border-color: var(--field-line);
+    font-weight: 500;
+  }
+  :is(
+    .board-layout-button,
+    .builder-switch,
+    .summary-card .summary-action,
+    .board-settings-actions .text-button,
+    .editor-close,
+    .variable-picker button
+  ):hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: none;
+  }
+  :is(.text-button, .board-settings-actions .text-button).danger,
+  :is(.save-failed, .error-message, .image-picker-error),
+  :is(.note-list-action.danger, .board-card-footer button):hover {
+    color: var(--danger);
+  }
+  .board-settings-actions .text-button.danger {
+    border-color: var(--danger);
+  }
+  .success-message {
+    color: #9ccba4;
+  }
+  /* Copper fills need dark text; the base styles put --ink on them. */
+  :is(
+    .rich-format-toolbar button:is(:hover, .active),
+    .language-tip > span:first-child,
+    .group-drop-target.is-over,
+    .widget-card-content p mark,
+    .board-resize-edge:not(:hover, :focus-visible)
+  ) {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .builder-token,
+  .insert-option-preview-token {
+    border-color: var(--tape);
+    background: var(--tape);
+    color: var(--on-tape);
+  }
+
+  /* Sidebar */
+  .brand-mark {
+    -webkit-text-stroke: 0;
+  }
+  .sidebar-expanded .brand-name {
+    font: 500 28px/1 var(--display);
+    letter-spacing: 0;
+  }
+  .sidebar nav a {
+    border-radius: 4px;
+    color: var(--muted);
+  }
+  .sidebar nav a:hover {
+    border-color: transparent;
+    background: var(--surface-soft);
+    color: var(--ink);
+  }
+  .sidebar nav a.active {
+    border-color: transparent;
+    background: #ece6d8;
+    color: #15181d;
+    box-shadow: none;
+  }
+  .sidebar nav a.active::before {
+    display: none;
+  }
+  .sidebar-nav-secondary {
+    border-top-color: var(--accent);
+    border-top-style: dashed;
+  }
+
+  /* Board */
+  @media (min-width: 761px) {
+    .page {
+      padding-top: 48px;
+    }
+  }
+  /* The base layout keeps two builder columns here with only one in use. */
+  @media (max-width: 800px) {
+    .widget-mode .builder-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* The base layout squeezes the search box to nothing on phones. */
+  @media (max-width: 580px) {
+    .board-search {
+      flex: 1 1 180px;
+    }
+  }
+  .board-star,
+  .welcome-star {
+    -webkit-text-stroke: 0;
+  }
+  .summary-card,
+  .board-widget-card,
+  .board-note-card:nth-child(n),
+  .widget-preview,
+  .builder-live-preview,
+  .syntax-preview-card,
+  .widget-inline-preview {
+    --inset: clamp(22px, 10%, 32px);
+    padding-left: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    background:
+      var(--trim) 0 0 / 100% 7px no-repeat,
+      var(--stitch) clamp(9px, 5%, 14px) 20px / 2px calc(100% - 36px) no-repeat,
+      var(--card);
+    box-shadow: var(--board-card-shadow);
+  }
+  .summary-badge {
+    border: 0;
+    border-radius: 2px;
+    background: var(--tape);
+    color: var(--on-tape);
+    font-weight: 600;
+  }
+  .summary-number {
+    padding-top: 12px;
+  }
+  .summary-welcome p {
+    color: var(--muted);
+  }
+  .board-widget-card,
+  .board-note-card {
+    container: card / inline-size;
+    isolation: isolate; /* keeps the monogram above the cloth and below the text */
+    padding-top: 26px;
+  }
+  .board-note-card:nth-child(n) {
+    transform: none;
+  }
+  .board-note-card:nth-child(n):is(:hover, :focus-within) {
+    transform: translateY(-3px);
+  }
+  .board-widget-card.selected {
+    box-shadow: var(--board-card-shadow);
+  }
+  .board-widget-card.selected .board-widget-actions {
+    background: var(--surface);
+  }
+  .board-widget-card.layout-editing::after {
+    color: var(--muted);
+    opacity: 1;
+  }
+  :is(.widget-card-label, .preview-topline, .preview-footer),
+  :is(.widget-inline-preview, .builder-live-preview) > span {
+    color: var(--accent);
+    opacity: 1;
+  }
+  .widget-card-label {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 18px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .widget-size-picker,
+  .note-size-picker,
+  .group-size-picker {
+    border-radius: 4px;
+  }
+  @container card (max-width: 229px) {
+    :is(.widget-size-picker, .note-size-picker, .widget-group-picker),
+    :is(.widget-size-picker, .note-size-picker, .widget-group-picker) select {
+      max-width: 100%;
+    }
+    :is(.widget-size-picker, .note-size-picker) {
+      flex-wrap: wrap;
+    }
+  }
+
+  /* Swatch, monogram tag and faint monogram, only on cards with room for them. */
+  @container card (min-width: 230px) {
+    .widget-card-label::before,
+    .board-card-open::before {
+      content: '';
+      flex: none;
+      width: 58px;
+      height: 58px;
+      border-radius: 3px;
+      outline: 1px dashed rgb(236 230 216 / 0.7);
+      outline-offset: -5px;
+      background:
+        radial-gradient(circle at 9px 9px, #d99a62 4px, #15181d 4.5px 5px, transparent 5.5px), var(--fabric);
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+    }
+    .board-card-open::before {
+      margin-bottom: 10px;
+    }
+    /* The actions panel pushes a selected widget's swatch down, so its tag is dropped. */
+    .board-note-card::before,
+    .board-widget-card:not(.selected)::before {
+      content: attr(data-monogram);
+      position: absolute;
+      z-index: 1;
+      top: 60px;
+      left: calc(var(--inset) + 42px);
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 32px;
+      border: 2px dotted var(--card);
+      background: #f3eddd;
+      color: #15181d;
+      font: 500 17px/1 var(--display);
+      pointer-events: none;
+    }
+    .board-note-card::after,
+    .board-widget-card:not(.layout-editing)::after {
+      content: attr(data-monogram);
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding-right: 14px;
+      color: var(--monogram);
+      font: italic 500 150px/0.8 var(--display);
+      pointer-events: none;
+    }
+    /* The date becomes the tape label beside the swatch. */
+    .board-card-footer small {
+      position: absolute;
+      top: 44px;
+      left: calc(var(--inset) + 80px);
+      padding: 2px 9px;
+      border-radius: 2px;
+      background: var(--tape);
+      color: var(--on-tape);
+      font-weight: 600;
+    }
+    .board-note-card:not(.selected) .board-card-footer {
+      margin: 0;
+    }
+  }
+  .board-widget-card.preview-cream::before {
+    border: 1px solid var(--accent);
+  }
+  .board-widget-card.preview-cream .document-preview > p:first-child {
+    font: italic 400 clamp(20px, 9cqi, 34px) / 1.15 var(--display);
+  }
+
+  .board-widget-group {
+    padding: 18px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .group-drop-target {
+    margin-inline: 0;
+    border-radius: 4px;
+    opacity: 1;
+  }
+
+  /* Data blocks */
+  :is(.document-preview-metric, .document-preview-progress) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+  }
+  .document-preview-metric strong {
+    font-size: 44px;
+    line-height: 1;
+  }
+  .document-preview-progress strong {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  /* Tape measure: fifty short marks, ten long ones, and a slider at the value. */
+  .document-preview-progress-track {
+    flex: 0 0 100%;
+    height: 32px;
+    margin: 8px 0 6px;
+    overflow: visible;
+    border: 0;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, var(--on-tape) 0 1px, transparent 1px 10%) bottom / 100% 17px no-repeat,
+      repeating-linear-gradient(90deg, var(--on-tape) 0 1px, transparent 1px 2%) bottom / 100% 8px no-repeat,
+      var(--tape);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  }
+  .document-preview-progress-track i {
+    position: relative;
+    background: rgb(201 138 82 / 0.35);
+  }
+  .document-preview-progress-track i::after {
+    content: '';
+    position: absolute;
+    inset: -4px -8px -4px auto;
+    width: 16px;
+    border: 3px solid #a9602a;
+    border-radius: 3px;
+  }
+
+  .novelty-counter,
+  .novelty-countdown,
+  .novelty-adaptation {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  :is(.novelty-counter, .novelty-countdown, .novelty-adaptation) h3 {
+    font-size: 23px;
+    line-height: 1.15;
+  }
+  .novelty-count {
+    font-size: 68px;
+    font-weight: 400;
+    line-height: 0.95;
+  }
+  :is(.novelty-counter, .novelty-countdown) p,
+  .novelty-adaptation label {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  /* Undoes the "first paragraph is a title" preview styles. */
+  .preview-content .document-preview-novelty :is(.novelty-counter, .novelty-countdown) p:first-of-type {
+    font:
+      400 12px/1.45 Inter,
+      system-ui,
+      sans-serif;
+  }
+  .novelty-adaptation input {
+    min-height: 42px;
+    border-color: var(--field-line);
+    background: var(--field);
+    font: 400 17px var(--display);
+  }
+  .novelty-result {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+  }
+  .novelty-adaptation button {
+    justify-self: start;
+  }
+  :is(.novelty-counter, .novelty-adaptation) :is(button, input):focus-visible {
+    outline-color: var(--focus);
+  }
+  @container card (min-width: 620px) {
+    .novelty-adaptation {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .novelty-adaptation > :not(label) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Notes list, editor, templates and dialogs */
+  .note-list-item.selected {
+    border-color: var(--accent);
+  }
+  .editor-modal,
+  .template-guide,
+  .image-picker-backdrop {
+    background: rgb(8 9 12 / 0.72);
+  }
+  .editor-panel,
+  .template-guide-card,
+  .image-picker,
+  .token-popover {
+    border: 1px solid var(--field-line);
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+  }
+  :is(.board-settings, .editor-card, .board-empty, .empty-state, .portability-card),
+  :is(.builder-insert-sidebar, .builder-properties, .rich-format-toolbar, .board-widget-actions),
+  .widget-mode .builder-panel > :is(.builder-insert-sidebar, .builder-properties),
+  .board-widget-card.selected .board-widget-actions {
+    border-radius: 6px;
+  }
+  .editor-mode-toggle,
+  .editor-mode-label,
+  .syntax-badge {
+    border-radius: 4px;
+  }
+  .builder-text,
+  .syntax-editor-panel,
+  .syntax-cheat-sheet {
+    border: 1px solid var(--field-line);
+    border-radius: 6px;
+    box-shadow: none;
+  }
+  .note-visual-editor .builder-text {
+    border: 0;
+  }
+  .preset-card:is(:hover, .selected),
+  .builder-insert-option:is(:hover, :focus-visible),
+  .builder-token:is(:hover, :focus) {
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+  .syntax-editor-panel {
+    background: var(--field);
+  }
+  .syntax-editor-heading {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+  .syntax-hint {
+    background: var(--surface-soft);
+    color: var(--muted);
+  }
+  .syntax-status.has-errors {
+    color: var(--danger);
+  }
+  .syntax-issues {
+    background: #3a2323;
+    color: #f3b7ab;
+  }
+}
