@@ -188,6 +188,7 @@ export function BoardCard({
   return (
     <article
       ref={setCardRef}
+      data-monogram={[...note.title.trim()][0]?.toUpperCase() ?? ''}
       data-board-card-id={note.id}
       style={style}
       tabIndex={0}
