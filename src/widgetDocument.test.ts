@@ -4,6 +4,7 @@ import {
   mergeWidgetBlocks,
   parseInlineParts,
   parseWidgetDocument,
+  serializeInlineParts,
   serializeWidgetDocument,
   splitTextBlock,
   updateTextPart,
@@ -39,6 +40,52 @@ describe('structured widget documents', () => {
         { type: 'token', key: 'notes.total', source: '{{notes.total}}', marks: [{ type: 'bold' }] },
       ]),
     })
+  })
+
+  it.each([
+    'snake_case_name',
+    '__init__',
+    'an *asterisk* and _underscore_',
+    '2 * 3 * 4',
+    'C++ and D++',
+    'a `tick` b `tick`',
+    '~~not struck~~',
+    '<u>not underlined</u>',
+    'C:\\*\\_temp_',
+    'trailing \\',
+  ])('keeps literal text unformatted: %s', (text) => {
+    const syntax = serializeInlineParts([{ type: 'text', text }])
+    expect(parseInlineParts(syntax)).toEqual([{ type: 'text', text }])
+  })
+
+  it('escapes literal markup only when it would otherwise be formatted', () => {
+    expect(serializeInlineParts([{ type: 'text', text: 'snake_case_name costs 2 * 3' }])).toBe(
+      'snake_case_name costs 2 * 3',
+    )
+    expect(serializeInlineParts([{ type: 'text', text: '*literal*' }])).toBe('\\*literal\\*')
+  })
+
+  it('keeps bold text nested inside italic text', () => {
+    const italic = { type: 'italic' as const }
+    const bold = { type: 'bold' as const }
+    const parts = [
+      { type: 'text' as const, text: 'a ', marks: [italic] },
+      { type: 'text' as const, text: 'b', marks: [bold, italic] },
+      { type: 'text' as const, text: ' c', marks: [italic] },
+    ]
+    expect(parseInlineParts(serializeInlineParts(parts))).toEqual(parts)
+  })
+
+  it('keeps links whose address contains parentheses', () => {
+    const href = 'https://en.wikipedia.org/wiki/Star_(disambiguation)'
+    const syntax = serializeInlineParts([{ type: 'text', text: 'Star', marks: [{ type: 'link', href }] }])
+    expect(parseInlineParts(syntax)).toEqual([
+      {
+        type: 'text',
+        text: 'Star',
+        marks: [{ type: 'link', href: 'https://en.wikipedia.org/wiki/Star_%28disambiguation%29' }],
+      },
+    ])
   })
 
   it('splits and merges blocks without losing inline parts', () => {
