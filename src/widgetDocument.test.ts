@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { insertTokenAfterBlock, mergeWidgetBlocks, parseInlineParts, parseWidgetDocument, serializeWidgetDocument, splitTextBlock, updateTextPart } from './widgetDocument'
+import {
+  insertTokenAfterBlock,
+  mergeWidgetBlocks,
+  parseInlineParts,
+  parseWidgetDocument,
+  serializeWidgetDocument,
+  splitTextBlock,
+  updateTextPart,
+} from './widgetDocument'
 
 describe('structured widget documents', () => {
   it('round-trips text, tokens, and blocks to template syntax', () => {
@@ -16,7 +24,8 @@ describe('structured widget documents', () => {
   })
 
   it('round-trips inline formatting syntax and dynamic tokens', () => {
-    const source = '**Bold *and italic***, ~~removed~~, <u>underlined</u>, [link](https://example.com), and **{{notes.total}}**'
+    const source =
+      '**Bold *and italic***, ~~removed~~, <u>underlined</u>, [link](https://example.com), and **{{notes.total}}**'
     const document = parseWidgetDocument(source)
     expect(serializeWidgetDocument(document)).toBe(source)
     expect(document.blocks[0]).toMatchObject({
@@ -47,7 +56,8 @@ describe('structured widget documents', () => {
   })
 
   it('round-trips novelty widget syntax and keeps malformed directives recoverable', () => {
-    const source = '[counter: "Clouds | spotted" | 4 | "Since Monday"]\n[countdown: "Days until Friday" | friday]\n[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it as a subscription","result":"A plan"}]'
+    const source =
+      '[counter: "Clouds | spotted" | 4 | "Since Monday"]\n[countdown: "Days until Friday" | friday]\n[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it as a subscription","result":"A plan"}]'
     const document = parseWidgetDocument(source)
     expect(document.blocks.map((block) => block.type)).toEqual(['counter', 'countdown', 'lifeAdaptation'])
     expect(serializeWidgetDocument(document)).toBe(source)
@@ -56,25 +66,37 @@ describe('structured widget documents', () => {
 
   it('round-trips locally stored images with safe attribution metadata', () => {
     const dataUrl = 'data:image/webp;base64,AAAA'
-    const metadata = encodeURIComponent(JSON.stringify({ title: 'A cat', pageUrl: 'https://commons.wikimedia.org/wiki/File:Cat.jpg', creator: 'A creator', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' }))
+    const metadata = encodeURIComponent(
+      JSON.stringify({
+        title: 'A cat',
+        pageUrl: 'https://commons.wikimedia.org/wiki/File:Cat.jpg',
+        creator: 'A creator',
+        license: 'CC BY 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      }),
+    )
     const source = `![${encodeURIComponent('A [cat]')}](${dataUrl} "${metadata}")`
     const document = parseWidgetDocument(source)
-    expect(document.blocks).toEqual([{
-      type: 'image',
-      id: 'image-0',
-      src: dataUrl,
-      alt: 'A [cat]',
-      title: 'A cat',
-      pageUrl: 'https://commons.wikimedia.org/wiki/File:Cat.jpg',
-      creator: 'A creator',
-      license: 'CC BY 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-    }])
+    expect(document.blocks).toEqual([
+      {
+        type: 'image',
+        id: 'image-0',
+        src: dataUrl,
+        alt: 'A [cat]',
+        title: 'A cat',
+        pageUrl: 'https://commons.wikimedia.org/wiki/File:Cat.jpg',
+        creator: 'A creator',
+        license: 'CC BY 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      },
+    ])
     expect(serializeWidgetDocument(document)).toBe(source)
   })
 
   it('rejects non-HTTP image attribution links', () => {
-    const metadata = encodeURIComponent(JSON.stringify({ pageUrl: 'javascript:alert(1)', creatorUrl: 'data:text/html,unsafe' }))
+    const metadata = encodeURIComponent(
+      JSON.stringify({ pageUrl: 'javascript:alert(1)', creatorUrl: 'data:text/html,unsafe' }),
+    )
     const document = parseWidgetDocument(`![cat](data:image/webp;base64,AAAA "${metadata}")`)
     expect(document.blocks[0]).toMatchObject({ type: 'image', pageUrl: undefined, creatorUrl: undefined })
   })

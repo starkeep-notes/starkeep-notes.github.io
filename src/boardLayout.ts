@@ -42,5 +42,7 @@ export function widgetHeightStep(size: Note['widgetHeight']): number {
 }
 
 export const fineSizeValue = (step: number) => `step-${step}` as FineSizeStep
-export const boardWidthValue = (step: number): NonNullable<Note['boardSize']> => fineSizeValue(step) as NonNullable<Note['boardSize']>
-export const heightSizeValue = (step: number): NonNullable<Note['boardHeight']> => fineSizeValue(step) as NonNullable<Note['boardHeight']>
+export const boardWidthValue = (step: number): NonNullable<Note['boardSize']> =>
+  fineSizeValue(step) as NonNullable<Note['boardSize']>
+export const heightSizeValue = (step: number): NonNullable<Note['boardHeight']> =>
+  fineSizeValue(step) as NonNullable<Note['boardHeight']>

@@ -4,12 +4,15 @@ import { plainContent, plainText } from './editorDraft'
 describe('note/widget draft conversion', () => {
   it('parses raw markdown-like syntax into structured marks and tokens', () => {
     const note = plainContent('Hello **bold** and {{ notes.total }}')
-    expect(note.blocks[0]).toMatchObject({ type: 'text', parts: [
-      { type: 'text', text: 'Hello ' },
-      { type: 'text', text: 'bold', marks: [{ type: 'bold' }] },
-      { type: 'text', text: ' and ' },
-      { type: 'token', key: 'notes.total', source: '{{ notes.total }}' },
-    ] })
+    expect(note.blocks[0]).toMatchObject({
+      type: 'text',
+      parts: [
+        { type: 'text', text: 'Hello ' },
+        { type: 'text', text: 'bold', marks: [{ type: 'bold' }] },
+        { type: 'text', text: ' and ' },
+        { type: 'token', key: 'notes.total', source: '{{ notes.total }}' },
+      ],
+    })
     expect(plainText(note)).toBe('Hello **bold** and {{ notes.total }}')
   })
 

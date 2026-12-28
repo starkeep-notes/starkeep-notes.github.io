@@ -1,12 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { boardNoteWidthStep, fineSizeValue, heightStep, widgetHeightStep, widgetWidthStep } from './boardLayout'
-import { boardCardBoardId, boardCardBoardMovePatch, boardCardLayout, boardCardLayoutPatch, boardCardMode, boardCardOrder, boardCardOrderPatch, nextBoardCardOrder } from './boardPlacement'
+import {
+  boardNoteWidthStep,
+  fineSizeValue,
+  heightStep,
+  widgetHeightStep,
+  widgetWidthStep,
+} from './boardLayout'
+import {
+  boardCardBoardId,
+  boardCardBoardMovePatch,
+  boardCardLayout,
+  boardCardLayoutPatch,
+  boardCardMode,
+  boardCardOrder,
+  boardCardOrderPatch,
+  nextBoardCardOrder,
+} from './boardPlacement'
 import type { Note } from './types'
 
 describe('board layout resize steps', () => {
   it('maps legacy note and widget widths to equivalent steps', () => {
-    expect(['tiny', 'small', 'medium', 'large'].map((size) => boardNoteWidthStep(size as 'tiny' | 'small' | 'medium' | 'large'))).toEqual([2, 2, 4, 6])
-    expect(['small', 'medium', 'large', 'wide'].map((size) => widgetWidthStep(size as 'small' | 'medium' | 'large' | 'wide'))).toEqual([2, 4, 6, 6])
+    expect(
+      ['tiny', 'small', 'medium', 'large'].map((size) =>
+        boardNoteWidthStep(size as 'tiny' | 'small' | 'medium' | 'large'),
+      ),
+    ).toEqual([2, 2, 4, 6])
+    expect(
+      ['small', 'medium', 'large', 'wide'].map((size) =>
+        widgetWidthStep(size as 'small' | 'medium' | 'large' | 'wide'),
+      ),
+    ).toEqual([2, 4, 6, 6])
   })
 
   it('keeps legacy heights and exposes finer five-step sizing', () => {
@@ -26,21 +49,47 @@ describe('board layout resize steps', () => {
   })
 
   it('reads and updates either legacy board layout shape through one card abstraction', () => {
-    const note: Note = { id: 'note', title: 'Note', content: { type: 'document', blocks: [] }, boardId: 'board-note', boardSize: 'medium', boardHeight: 'short', createdAt: 0, updatedAt: 0 }
-    const widget: Note = { ...note, isWidget: true, boardId: 'legacy-board', widgetBoardId: 'board-widget', widgetSize: 'large', widgetHeight: 'tall' }
+    const note: Note = {
+      id: 'note',
+      title: 'Note',
+      content: { type: 'document', blocks: [] },
+      boardId: 'board-note',
+      boardSize: 'medium',
+      boardHeight: 'short',
+      createdAt: 0,
+      updatedAt: 0,
+    }
+    const widget: Note = {
+      ...note,
+      isWidget: true,
+      boardId: 'legacy-board',
+      widgetBoardId: 'board-widget',
+      widgetSize: 'large',
+      widgetHeight: 'tall',
+    }
 
     expect(boardCardMode(note)).toBe('note')
     expect(boardCardLayout(note)).toEqual({ boardId: 'board-note', width: 4, height: 1 })
     expect(boardCardLayout(widget)).toEqual({ boardId: 'board-widget', width: 6, height: 5 })
-    expect(boardCardLayoutPatch(note, { boardId: 'next', width: 5, height: 2 })).toEqual({ boardId: 'next', boardSize: 'step-5', boardHeight: 'step-2' })
-    expect(boardCardLayoutPatch(widget, { boardId: 'next', width: 7, height: 4 })).toEqual({ widgetBoardId: 'next', widgetSize: 'step-7', widgetHeight: 'step-4' })
+    expect(boardCardLayoutPatch(note, { boardId: 'next', width: 5, height: 2 })).toEqual({
+      boardId: 'next',
+      boardSize: 'step-5',
+      boardHeight: 'step-2',
+    })
+    expect(boardCardLayoutPatch(widget, { boardId: 'next', width: 7, height: 4 })).toEqual({
+      widgetBoardId: 'next',
+      widgetSize: 'step-7',
+      widgetHeight: 'step-4',
+    })
     expect(boardCardBoardId({ ...widget, widgetBoardId: undefined })).toBe('legacy-board')
     expect(widget.boardId).toBe('legacy-board')
     expect(boardCardOrder(note)).toBe(note.createdAt)
     expect(boardCardOrder({ ...widget, widgetOrder: 4 })).toBe(4)
     expect(boardCardOrderPatch(2)).toEqual({ widgetOrder: 2 })
     expect(nextBoardCardOrder([note, { ...widget, widgetOrder: 7 }])).toBe(8)
-    expect(boardCardBoardMovePatch(widget, 'board-widget', 'replacement')).toEqual({ widgetBoardId: 'replacement' })
+    expect(boardCardBoardMovePatch(widget, 'board-widget', 'replacement')).toEqual({
+      widgetBoardId: 'replacement',
+    })
     expect(boardCardBoardMovePatch(widget, 'legacy-board', 'replacement')).toEqual({ boardId: 'replacement' })
   })
 })

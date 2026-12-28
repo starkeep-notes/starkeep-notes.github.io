@@ -8,6 +8,8 @@ export function incrementCounterCount(count: number): number {
   return Number.isSafeInteger(count) && count >= 0 && count < Number.MAX_SAFE_INTEGER ? count + 1 : count
 }
 
-export function generateAdaptationResult(fields: Pick<LifeAdaptationBlock, 'when' | 'wisdom' | 'response'>): string {
+export function generateAdaptationResult(
+  fields: Pick<LifeAdaptationBlock, 'when' | 'wisdom' | 'response'>,
+): string {
   return `When life gives you ${fields.when.trim()}, conventional wisdom says to ${fields.wisdom.trim()}. You decide to ${fields.response.trim()}.`
 }

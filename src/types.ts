@@ -1,6 +1,7 @@
 import type { DocumentAst } from './widgetDocument'
 
-export type FineSizeStep = 'step-1' | 'step-2' | 'step-3' | 'step-4' | 'step-5' | 'step-6' | 'step-7' | 'step-8'
+export type FineSizeStep =
+  'step-1' | 'step-2' | 'step-3' | 'step-4' | 'step-5' | 'step-6' | 'step-7' | 'step-8'
 
 /** Notes and widgets share one canonical JSON document AST in storage. */
 export type NoteContent = DocumentAst

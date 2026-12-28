@@ -18,13 +18,31 @@ describe('novelty widgets', () => {
   })
 
   it('generates a local adaptation response from current inputs', () => {
-    expect(generateAdaptationResult({ when: 'lemons', wisdom: 'make lemonade', response: 'sell it as a subscription' })).toBe('When life gives you lemons, conventional wisdom says to make lemonade. You decide to sell it as a subscription.')
+    expect(
+      generateAdaptationResult({
+        when: 'lemons',
+        wisdom: 'make lemonade',
+        response: 'sell it as a subscription',
+      }),
+    ).toBe(
+      'When life gives you lemons, conventional wisdom says to make lemonade. You decide to sell it as a subscription.',
+    )
   })
 
   it('keeps counter and form interaction state in serializable canonical content', () => {
-    const source = '[counter: "Clouds spotted" | 0 | "Look up"]\n[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it","result":""}]'
+    const source =
+      '[counter: "Clouds spotted" | 0 | "Look up"]\n[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it","result":""}]'
     const document = parseWidgetDocument(source)
-    const changed = { ...document, blocks: document.blocks.map((block) => block.type === 'counter' ? { ...block, count: block.count + 1 } : block.type === 'lifeAdaptation' ? { ...block, response: 'sell it as a subscription', result: 'Generated locally' } : block) }
+    const changed = {
+      ...document,
+      blocks: document.blocks.map((block) =>
+        block.type === 'counter'
+          ? { ...block, count: block.count + 1 }
+          : block.type === 'lifeAdaptation'
+            ? { ...block, response: 'sell it as a subscription', result: 'Generated locally' }
+            : block,
+      ),
+    }
     expect(parseWidgetDocument(serializeWidgetDocument(changed)).blocks).toMatchObject([
       { type: 'counter', count: 1 },
       { type: 'lifeAdaptation', response: 'sell it as a subscription', result: 'Generated locally' },

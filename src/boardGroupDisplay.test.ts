@@ -29,9 +29,13 @@ describe('board group display', () => {
 
     expect(visibleBoardGroups([placeholder, realEmptyGroup])).toEqual([realEmptyGroup])
     expect(visibleBoardGroups([placeholder])).toEqual([])
-    expect(visibleBoardGroups([{ ...placeholder, name: 'Projects' }])).toEqual([{ ...placeholder, name: 'Projects' }])
+    expect(visibleBoardGroups([{ ...placeholder, name: 'Projects' }])).toEqual([
+      { ...placeholder, name: 'Projects' },
+    ])
     const { noGroupId } = createDisplayGroups([placeholder])
-    expect(cardsForGroup([widget('legacy-unassigned', placeholder.id)], noGroupId, noGroupId)).toEqual([widget('legacy-unassigned', placeholder.id)])
+    expect(cardsForGroup([widget('legacy-unassigned', placeholder.id)], noGroupId, noGroupId)).toEqual([
+      widget('legacy-unassigned', placeholder.id),
+    ])
   })
 
   it('uses a no-group sentinel without rendering it as a group', () => {
@@ -64,7 +68,9 @@ describe('board group display', () => {
 
   it('assigns a drop to the real group represented by its target', () => {
     expect(groupIdForDrop('group:projects', undefined, 'synthetic-no-group')).toBe('projects')
-    expect(groupIdForDrop('target-card', widget('target-card', 'projects'), 'synthetic-no-group')).toBe('projects')
+    expect(groupIdForDrop('target-card', widget('target-card', 'projects'), 'synthetic-no-group')).toBe(
+      'projects',
+    )
     expect(groupIdForDrop('board:outside-groups', undefined, 'synthetic-no-group')).toBeUndefined()
   })
 
@@ -89,7 +95,10 @@ describe('board group display', () => {
 
     expect(cardsForGroup(cards, projects.id, noGroupId)).toEqual([note])
     expect(cardsForGroup(cards, noGroupId, noGroupId)).toEqual([ungroupedNote, ungroupedWidget])
-    const renderedCards = [...groups.flatMap((item) => cardsForGroup(cards, item.id, noGroupId)), ...cardsForGroup(cards, noGroupId, noGroupId)]
+    const renderedCards = [
+      ...groups.flatMap((item) => cardsForGroup(cards, item.id, noGroupId)),
+      ...cardsForGroup(cards, noGroupId, noGroupId),
+    ]
     expect(renderedCards).toHaveLength(cards.length)
     expect(groupIdForDrop('note', note, noGroupId)).toBe(projects.id)
   })
