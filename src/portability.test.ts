@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseWidgetDocument } from './widgetDocument'
 import { BACKUP_FORMAT, BACKUP_VERSION, validateBackupPayload } from './portability'
 
 const backup = (version: number, noteLayout: Record<string, string> = {}) => ({
@@ -65,6 +66,28 @@ describe('backup layout compatibility', () => {
     const invalidBlocks = payload.notes[0].content.blocks as unknown[]
     invalidBlocks[0] = { type: 'counter', id: 'counter-1', label: 'Clouds', count: -1, caption: 'Invalid' }
     expect(() => validateBackupPayload(payload)).toThrow('invalid counter block')
+  })
+
+  it('accepts every block the editor can produce', () => {
+    const source =
+      '# Title\n**Bold** {{notes.total}} [link](https://example.com)\n\n- one\n- two\n[metric: A | 1]\n[progress: B | 1 | 2]\n![Cat](data:image/webp;base64,AAAA)'
+    const payload = backup(BACKUP_VERSION)
+    Object.assign(payload.notes[0], { content: parseWidgetDocument(source) })
+    // Backups are stored as JSON, so check the shape that survives serialization.
+    expect(() => validateBackupPayload(JSON.parse(JSON.stringify(payload)))).not.toThrow()
+  })
+
+  it.each([
+    [null, 'invalid unknown block'],
+    [{ type: 'text', id: 'a' }, 'invalid text block'],
+    [{ type: 'text', id: 'a', parts: [{ type: 'text' }] }, 'invalid text block'],
+    [{ type: 'heading', id: 'a', level: 9, parts: [] }, 'invalid heading block'],
+    [{ type: 'list', id: 'a', items: [null] }, 'invalid list block'],
+    [{ type: 'mystery', id: 'a' }, 'invalid mystery block'],
+  ])('rejects a block that cannot be rendered: %j', (block, message) => {
+    const payload = backup(BACKUP_VERSION)
+    Object.assign(payload.notes[0], { content: { type: 'document', blocks: [block] } })
+    expect(() => validateBackupPayload(payload)).toThrow(message)
   })
 
   it('rejects finer size values outside each field range', () => {

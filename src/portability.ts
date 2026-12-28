@@ -69,6 +69,55 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message)
 }
 
+const hasStrings = (value: Record<string, unknown>, keys: string[]) =>
+  keys.every((key) => typeof value[key] === 'string')
+const hasOptionalStrings = (value: Record<string, unknown>, keys: string[]) =>
+  keys.every((key) => value[key] === undefined || typeof value[key] === 'string')
+const isMark = (value: unknown) =>
+  isRecord(value) && hasStrings(value, ['type']) && hasOptionalStrings(value, ['href'])
+const isInlinePart = (value: unknown) =>
+  isRecord(value) &&
+  (value.type === 'text'
+    ? hasStrings(value, ['text'])
+    : value.type === 'token' && hasStrings(value, ['key']) && hasOptionalStrings(value, ['source'])) &&
+  (value.marks === undefined || (Array.isArray(value.marks) && value.marks.every(isMark)))
+const isInlineParts = (value: unknown) => Array.isArray(value) && value.every(isInlinePart)
+
+/** Accept only blocks the preview and editor can render; anything else would crash the notebook. */
+function isValidBlock(block: unknown): boolean {
+  if (!isRecord(block)) return false
+  switch (block.type) {
+    case 'text':
+      return isInlineParts(block.parts)
+    case 'heading':
+      return [1, 2, 3].includes(block.level as number) && isInlineParts(block.parts)
+    case 'list':
+      return Array.isArray(block.items) && block.items.every(isInlineParts)
+    case 'metric':
+      return hasStrings(block, ['label', 'value']) && hasOptionalStrings(block, ['source'])
+    case 'progress':
+      return hasStrings(block, ['label', 'value', 'maximum']) && hasOptionalStrings(block, ['source'])
+    case 'image':
+      return (
+        hasStrings(block, ['src', 'alt']) &&
+        hasOptionalStrings(block, ['title', 'pageUrl', 'creator', 'creatorUrl', 'license', 'licenseUrl'])
+      )
+    case 'counter':
+      return (
+        isId(block.id) &&
+        hasStrings(block, ['label', 'caption']) &&
+        Number.isSafeInteger(block.count) &&
+        (block.count as number) >= 0
+      )
+    case 'countdown':
+      return isId(block.id) && hasStrings(block, ['label']) && block.target === 'friday'
+    case 'lifeAdaptation':
+      return isId(block.id) && hasStrings(block, ['when', 'wisdom', 'response', 'result'])
+    default:
+      return false
+  }
+}
+
 export function validateBackupPayload(value: unknown): BackupPayload {
   assert(isRecord(value), 'The backup must contain a JSON object.')
   assert(value.format === BACKUP_FORMAT, 'This file is not a Starkeep backup.')
@@ -161,27 +210,8 @@ export function validateBackupPayload(value: unknown): BackupPayload {
     )
     const contentBlocks = item.content.blocks as unknown[]
     contentBlocks.forEach((block, blockIndex) => {
-      if (!isRecord(block)) return
-      if (block.type === 'counter')
-        assert(
-          isId(block.id) &&
-            typeof block.label === 'string' &&
-            Number.isSafeInteger(block.count) &&
-            (block.count as number) >= 0 &&
-            typeof block.caption === 'string',
-          `Note ${index + 1} has an invalid counter block ${blockIndex + 1}.`,
-        )
-      if (block.type === 'countdown')
-        assert(
-          isId(block.id) && typeof block.label === 'string' && block.target === 'friday',
-          `Note ${index + 1} has an invalid countdown block ${blockIndex + 1}.`,
-        )
-      if (block.type === 'lifeAdaptation')
-        assert(
-          isId(block.id) &&
-            ['when', 'wisdom', 'response', 'result'].every((key) => typeof block[key] === 'string'),
-          `Note ${index + 1} has an invalid life adaptation block ${blockIndex + 1}.`,
-        )
+      const blockType = isRecord(block) ? String(block.type) : 'unknown'
+      assert(isValidBlock(block), `Note ${index + 1} has an invalid ${blockType} block ${blockIndex + 1}.`)
     })
     assert(
       isTimestamp(item.createdAt) && isTimestamp(item.updatedAt) && isOptionalTimestamp(item.deletedAt),
