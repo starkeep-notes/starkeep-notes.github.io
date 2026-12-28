@@ -110,10 +110,6 @@
   .board-collection-groups .board-widget-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .board-collection-groups .board-widget-card.widget-size-large,
-  .board-collection-groups .board-widget-card.widget-size-wide {
-    grid-column: span 2;
-  }
   .board-collection-groups .board-widget-card.widget-size-step-1,
   .board-collection-groups .board-widget-card.widget-size-step-2,
   .board-collection-groups .board-widget-card.widget-size-step-3,
@@ -150,10 +146,6 @@
   .board-collection-groups .board-widget-grid {
     grid-template-columns: 1fr;
   }
-  .board-collection-groups .board-widget-card.widget-size-small,
-  .board-collection-groups .board-widget-card.widget-size-medium,
-  .board-collection-groups .board-widget-card.widget-size-large,
-  .board-collection-groups .board-widget-card.widget-size-wide,
   .board-collection-groups .board-widget-card.widget-size-step-1,
   .board-collection-groups .board-widget-card.widget-size-step-2,
   .board-collection-groups .board-widget-card.widget-size-step-3,

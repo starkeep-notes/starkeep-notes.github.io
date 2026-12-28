@@ -154,7 +154,6 @@
   .document-preview-metric strong,
   .syntax-preview-heading,
   .preview-content .preview-lead,
-  .widget-card-content .widget-card-lead,
   .widget-inline-preview p:first-of-type,
   .builder-live-preview p:first-of-type,
   .syntax-preview-card .preview-content p:first-child {
@@ -219,7 +218,7 @@
   :is(button:not(.style-dot, .board-resize-edge), select, input, textarea) {
     border-radius: 4px;
   }
-  :is(input, select, textarea):not(.title-input, .builder-text-part) {
+  :is(input, select, textarea):not(.title-input) {
     border-color: var(--field-line);
   }
   :is(input, textarea)::placeholder {
@@ -637,7 +636,7 @@
     border-radius: 8px;
     box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
   }
-  :is(.board-settings, .editor-card, .board-empty, .empty-state, .portability-card),
+  :is(.board-settings, .editor-card, .board-empty, .portability-card),
   :is(.builder-insert-sidebar, .builder-properties, .rich-format-toolbar, .board-widget-actions),
   .widget-mode .builder-panel > :is(.builder-insert-sidebar, .builder-properties),
   .board-widget-card.selected .board-widget-actions {

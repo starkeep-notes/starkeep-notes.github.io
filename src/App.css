@@ -59,13 +59,6 @@ button {
   background: var(--accent);
   color: var(--paper);
 }
-.sidebar-label {
-  margin: 54px 10px 12px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
 nav {
   display: grid;
   gap: 2px;
@@ -129,12 +122,6 @@ nav a.active {
   width: min(100%, 956px);
   margin: 0 auto;
   padding: 48px 28px;
-}
-.page-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px;
 }
 .eyebrow {
   margin: 0 0 12px;
@@ -209,19 +196,6 @@ input:focus {
 .editor-collection {
   max-width: 280px;
 }
-.empty-state {
-  margin-top: 38px;
-  padding: 72px 24px;
-  border: 1px dashed var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  text-align: center;
-}
-.empty-state p {
-  max-width: 390px;
-  margin: 0 auto 24px;
-  color: var(--muted);
-}
 .empty-icon {
   display: inline-grid;
   place-items: center;
@@ -231,38 +205,6 @@ input:focus {
   background: var(--accent-soft);
   color: var(--link, var(--accent));
 }
-.note-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  margin-top: 28px;
-}
-.note-card {
-  min-height: 160px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-}
-.note-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-.note-card h2 {
-  margin-top: 0;
-  font-size: 18px;
-}
-.note-card p {
-  min-height: 44px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow: hidden;
-}
-.note-card small,
 .collection-row small {
   color: var(--muted);
   font-size: 11px;
@@ -400,9 +342,6 @@ input:focus {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
-  .sidebar-label {
-    margin: 22px 0 8px;
-  }
   nav {
     display: flex;
     overflow-x: auto;
@@ -422,10 +361,6 @@ input:focus {
   }
   .main-content {
     padding: 34px 20px 46px;
-  }
-  .page-heading {
-    align-items: start;
-    flex-direction: column;
   }
   .primary-button {
     align-self: start;
