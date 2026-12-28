@@ -230,13 +230,17 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
       }
     })
   }
+  const queueSaveRef = useRef(queueSave)
+  useEffect(() => {
+    queueSaveRef.current = queueSave
+  })
   function changed(immediate = false) {
     revisionRef.current++
     setSaveState('Unsaved changes')
     if (immediate) queueSave()
     else {
       if (timerRef.current) clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(queueSave, 500)
+      timerRef.current = setTimeout(() => queueSaveRef.current(), 500)
     }
   }
 
@@ -252,7 +256,7 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
     mountedRef.current = true
     return () => {
       mountedRef.current = false
-      if (timerRef.current) queueSave()
+      if (timerRef.current) queueSaveRef.current()
     }
   }, [])
 
