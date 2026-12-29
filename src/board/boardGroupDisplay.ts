@@ -1,6 +1,5 @@
 import type { BoardGroup, Note } from '../data/types'
 
-export const BOARD_OUTSIDE_DROP_ID = 'board:outside-groups'
 const RESERVED_NO_GROUP_ID = '__no-group__'
 
 export function visibleBoardGroups(activeGroups: readonly BoardGroup[]) {
@@ -19,20 +18,6 @@ export function cardsForGroup(cards: readonly Note[], groupId: string, noGroupId
   return cards.filter((note) =>
     groupId === noGroupId ? !note.groupId || note.groupId === noGroupId : note.groupId === groupId,
   )
-}
-
-export function groupIdForDrop(
-  overId: string | null,
-  target: Note | undefined,
-  noGroupId: string,
-): string | undefined {
-  if (!overId) return undefined
-  if (overId === BOARD_OUTSIDE_DROP_ID) return undefined
-  if (overId.startsWith('group:')) {
-    const groupId = overId.slice('group:'.length)
-    return groupId === noGroupId ? undefined : groupId
-  }
-  return target?.groupId || undefined
 }
 
 /** Show cards whose group is missing from this board as ungrouped, so they never disappear. */

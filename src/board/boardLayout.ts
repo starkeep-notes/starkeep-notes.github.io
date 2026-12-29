@@ -46,3 +46,8 @@ export const boardWidthValue = (step: number): NonNullable<Note['boardSize']> =>
   fineSizeValue(step) as NonNullable<Note['boardSize']>
 export const heightSizeValue = (step: number): NonNullable<Note['boardHeight']> =>
   fineSizeValue(step) as NonNullable<Note['boardHeight']>
+
+export const boardCardClasses = (note: Note, width: number, height: number) =>
+  note.isWidget
+    ? `board-widget-card widget-size-step-${width} widget-height-step-${height} preview-${note.widgetStyle ?? 'cream'}`
+    : `board-card board-note-card note-size-step-${width} note-height-step-${height}`

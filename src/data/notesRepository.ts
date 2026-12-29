@@ -24,6 +24,13 @@ export const notesRepository = {
     window.dispatchEvent(new Event('starkeep-notes-changed'))
     return updated
   },
+  /** Change several notes in one transaction, so either every change is saved or none is. */
+  async updateMany(patches: ReadonlyMap<string, Partial<Note>>): Promise<void> {
+    await database.transaction('rw', database.notes, () =>
+      Promise.all([...patches].map(([id, patch]) => database.notes.update(id, patch))),
+    )
+    window.dispatchEvent(new Event('starkeep-notes-changed'))
+  },
   async trash(id: string): Promise<void> {
     await database.notes.update(id, { deletedAt: Date.now() })
     window.dispatchEvent(new Event('starkeep-notes-changed'))

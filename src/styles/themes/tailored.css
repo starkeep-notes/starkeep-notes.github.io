@@ -306,7 +306,6 @@
   :is(
     .rich-format-toolbar button:is(:hover, .active),
     .language-tip > span:first-child,
-    .group-drop-target.is-over,
     .widget-card-content p mark,
     .board-resize-edge:not(:hover, :focus-visible)
   ) {
@@ -395,7 +394,7 @@
   .board-note-card:nth-child(n) {
     transform: none;
   }
-  .board-note-card:nth-child(n):is(:hover, :focus-within) {
+  .board-note-card:nth-child(n):is(:hover:not(:where(.is-card-dragging *)), :focus-within) {
     transform: translateY(-3px);
   }
   .board-widget-card.selected {
@@ -403,10 +402,6 @@
   }
   .board-widget-card.selected .board-widget-actions {
     background: var(--surface);
-  }
-  .board-widget-card.layout-editing::after {
-    color: var(--muted);
-    opacity: 1;
   }
   :is(.widget-card-label, .preview-topline, .preview-footer),
   :is(.widget-inline-preview, .builder-live-preview) > span {
@@ -515,10 +510,8 @@
     border-width: 1px 0 0;
     border-radius: 0;
   }
-  .group-drop-target {
-    margin-inline: 0;
+  .board-drop-hint {
     border-radius: 4px;
-    opacity: 1;
   }
 
   /* Data blocks */

@@ -500,13 +500,6 @@
     outline: 3px solid var(--accent);
     padding-bottom: 40px;
   }
-  .board-widget-card.layout-editing::after {
-    right: 18px;
-    bottom: 16px;
-    opacity: 1;
-    color: var(--muted);
-    font-size: 12px;
-  }
   .board-widget-card.selected,
   .board-note-card.selected {
     box-shadow: 0 10px 18px rgb(0 0 0 / 0.5);
@@ -627,10 +620,6 @@
     }
     :is(.board-widget-actions, .board-note-actions) :is(label, select) {
       max-width: 100%;
-    }
-    .board-widget-card.layout-editing::after {
-      right: 12px;
-      font-size: 11px;
     }
   }
 
@@ -772,12 +761,8 @@
     height: 1px;
     background: linear-gradient(90deg, var(--line), rgb(184 145 63 / 0.15));
   }
-  .group-drop-target {
+  .board-drop-hint {
     border-radius: 3px;
-    opacity: 1;
-  }
-  .group-drop-target.is-over {
-    color: #2b1d08;
   }
   .board-resize-edge {
     color: #2b1d08;

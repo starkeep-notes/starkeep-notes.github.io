@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { Board, BoardGroup, Note } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import type { BoardCardsView } from './useBoardCards'
+import { planCardMove, type CardDrop } from './cardOrder'
 import { database } from '../data/db'
 import { notesRepository } from '../data/notesRepository'
 import {
@@ -11,6 +12,9 @@ import {
   nextBoardCardOrder,
 } from './boardPlacement'
 
+/** Where a card went, and whether that was saved or undone again. */
+type MoveResult = { position: number; count: number; saved: boolean }
+
 /** Changes to cards, groups and boards: each one saves to the database and updates what is on screen. */
 export function useBoardActions(
   { notes, setNotes, setBoards, setBoardGroups, activeBoardId, setActiveBoardId, markCardEdit }: NotebookData,
@@ -19,45 +23,72 @@ export function useBoardActions(
   const updateBoardCard = useCallback(
     async (note: Note, patch: Partial<Note>) => {
       const changesBoard = 'boardId' in patch || 'widgetBoardId' in patch
-      const changesGroup = 'groupId' in patch && patch.groupId !== note.groupId
       let cardPatch = patch
-      if (changesBoard || changesGroup) {
+      if (changesBoard) {
         const updatedCard = { ...note, ...patch }
-        const destination = changesBoard
-          ? notes.filter(
-              (item) =>
-                item.id !== note.id &&
-                !item.deletedAt &&
-                (!item.isWidget || !item.widgetHidden) &&
-                boardCardBoardId(item) === boardCardBoardId(updatedCard),
-            )
-          : groupCards(patch.groupId).filter((item) => item.id !== note.id)
+        const destination = notes.filter(
+          (item) =>
+            item.id !== note.id &&
+            !item.deletedAt &&
+            (!item.isWidget || !item.widgetHidden) &&
+            boardCardBoardId(item) === boardCardBoardId(updatedCard),
+        )
         cardPatch = {
           ...patch,
-          ...(changesBoard ? { groupId: undefined } : {}),
+          groupId: undefined,
           ...boardCardOrderPatch(nextBoardCardOrder(destination)),
         }
       }
-      const updated = { ...note, ...cardPatch, updatedAt: Date.now() }
+      // Moving a card is not an edit, so it keeps its date.
+      const updated = { ...note, ...cardPatch, updatedAt: changesBoard ? note.updatedAt : Date.now() }
       markCardEdit()
       setNotes((current) => current.map((item) => (item.id === note.id ? updated : item)))
       await notesRepository.save(updated)
     },
-    [groupCards, notes, markCardEdit, setNotes],
+    [notes, markCardEdit, setNotes],
   )
-  const saveCardOrder = useCallback(
-    async (items: Note[], groupId: string | undefined) => {
-      const timestamp = Date.now()
-      const updated = items.map((item, index) => ({
-        ...item,
-        groupId,
-        ...boardCardOrderPatch(index),
-        updatedAt: timestamp,
-      }))
-      await Promise.all(updated.map((item) => notesRepository.save(item)))
-      setNotes((current) => current.map((item) => updated.find((changed) => changed.id === item.id) ?? item))
+  /**
+   * Moves a card on screen at once, then saves both groups together; a failed save puts the cards back.
+   * Returns null when the card is already there.
+   * `updatedAt` stays as it is, because moving a card is not an edit.
+   */
+  const moveCard = useCallback(
+    async (card: Note, drop: CardDrop): Promise<MoveResult | null> => {
+      const placements = planCardMove(card, drop, groupCards)
+      if (!placements.length) return null
+      const patches = new Map(
+        placements.map(({ id, groupId, order }) => [id, { groupId, ...boardCardOrderPatch(order) }]),
+      )
+      const destination = placements.filter(({ groupId }) => groupId === drop.groupId)
+      const result = {
+        position: destination.findIndex(({ id }) => id === card.id) + 1,
+        count: destination.length,
+      }
+      const previous = new Map(
+        notes.map(({ id, groupId, widgetOrder }) => [id, { groupId, widgetOrder }] as const),
+      )
+      markCardEdit()
+      setNotes((current) =>
+        current.map((item) => (patches.has(item.id) ? { ...item, ...patches.get(item.id) } : item)),
+      )
+      try {
+        await notesRepository.updateMany(patches)
+        return { ...result, saved: true }
+      } catch {
+        markCardEdit()
+        setNotes((current) =>
+          current.map((item) => {
+            const patch = patches.get(item.id)
+            // Leave a card alone if something else has moved it since.
+            return patch && item.groupId === patch.groupId && item.widgetOrder === patch.widgetOrder
+              ? { ...item, ...previous.get(item.id) }
+              : item
+          }),
+        )
+        return { ...result, saved: false }
+      }
     },
-    [setNotes],
+    [groupCards, notes, markCardEdit, setNotes],
   )
   const createGroup = async (name: string) => {
     const group: BoardGroup = {
@@ -80,7 +111,6 @@ export function useBoardActions(
   const deleteGroup = async (group: BoardGroup) => {
     const movedCards = groupCards(group.id)
     const orderById = new Map(movedCards.map((card, index) => [card.id, index]))
-    const updatedAt = Date.now()
     await database.transaction('rw', database.boardGroups, database.notes, async () => {
       await database.notes
         .where('groupId')
@@ -89,7 +119,6 @@ export function useBoardActions(
           const order = orderById.get(note.id)
           note.groupId = undefined
           if (order !== undefined) note.widgetOrder = order
-          note.updatedAt = updatedAt
         })
       await database.boardGroups.delete(group.id)
     })
@@ -101,7 +130,6 @@ export function useBoardActions(
           ...note,
           groupId: undefined,
           ...(order !== undefined ? boardCardOrderPatch(order) : {}),
-          updatedAt,
         }
       }),
     )
@@ -173,7 +201,7 @@ export function useBoardActions(
   }
   return {
     updateBoardCard,
-    saveCardOrder,
+    moveCard,
     createGroup,
     updateGroup,
     deleteGroup,
