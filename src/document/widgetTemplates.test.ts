@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { plainContent } from '../editor/editorDraft'
-import { createTemplateValues, renderWidgetTemplate, widgetPresets } from './widgetTemplates'
+import { createTemplateValues, hasOwnContent, renderWidgetTemplate, widgetPresets } from './widgetTemplates'
 import { parseWidgetDocument } from './widgetDocument'
 import { validateWidgetSyntax } from '../editor/widgetSyntax'
 import type { Note } from '../data/types'
@@ -39,6 +39,23 @@ describe('novelty widget presets', () => {
       })
     expect(blocks.map((block) => block.type)).toEqual(['pick', 'pick', 'pick', 'pick', 'pick', 'stocks'])
     expect(blocks.every((block) => block.type !== 'pick' || block.result === '')).toBe(true)
+  })
+})
+
+describe('replacing a widget with a template', () => {
+  const cookie = widgetPresets.find((preset) => preset.id === 'fortune-cookie')!.template
+
+  it('is safe for an empty widget or an unchanged template, even after picking', () => {
+    expect(hasOwnContent(' \n', widgetPresets)).toBe(false)
+    expect(hasOwnContent(cookie, widgetPresets)).toBe(false)
+    expect(hasOwnContent(cookie.replace('| ""', '| "Something picked"') + '\n', widgetPresets)).toBe(false)
+  })
+
+  it('would lose edited lines, counts and extra text', () => {
+    const counter = widgetPresets.find((preset) => preset.id === 'counter')!.template
+    expect(hasOwnContent(cookie.replace('| ""', '| "" | "Pizza night"'), widgetPresets)).toBe(true)
+    expect(hasOwnContent(counter.replace('| 0 |', '| 7 |'), widgetPresets)).toBe(true)
+    expect(hasOwnContent(`${cookie}\nMy own line`, widgetPresets)).toBe(true)
   })
 })
 

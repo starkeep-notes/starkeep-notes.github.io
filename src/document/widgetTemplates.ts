@@ -1,5 +1,5 @@
 import type { Note } from '../data/types'
-import { serializeInlineParts, serializeWidgetDocument } from './widgetDocument'
+import { parseWidgetDocument, serializeInlineParts, serializeWidgetDocument } from './widgetDocument'
 
 export type WidgetStyle = 'cream' | 'yellow' | 'blue' | 'green' | 'ink'
 
@@ -238,6 +238,19 @@ export function renderWidgetTemplate(template: string, values = templateValues) 
       return resolvedKey && values[resolvedKey] !== undefined ? values[resolvedKey] : match
     },
   )
+}
+
+/** The content without what pressing "Pick one" changes, since a pick is easy to repeat. */
+function withoutPicks(text: string): string {
+  const document = parseWidgetDocument(text)
+  const blocks = document.blocks.map((block) => (block.type === 'pick' ? { ...block, result: '' } : block))
+  return serializeWidgetDocument({ ...document, blocks }).trim()
+}
+
+/** Whether replacing this widget's content would lose something the user wrote. */
+export function hasOwnContent(text: string, templates: Pick<WidgetTemplate, 'template'>[]): boolean {
+  const content = withoutPicks(text)
+  return content !== '' && !templates.some((item) => withoutPicks(item.template) === content)
 }
 
 const TEMPLATES_KEY = 'starkeep-widget-templates'
