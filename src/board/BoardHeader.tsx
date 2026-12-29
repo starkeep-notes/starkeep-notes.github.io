@@ -69,7 +69,7 @@ export function BoardHeader({
             placeholder="Search cards"
           />
         </label>
-        <span className="board-layout-hint">Select a card to drag or resize it</span>
+        <span className="board-layout-hint">Drag a card to move it, or select it for more</span>
         <button
           ref={settingsTriggerRef}
           className="board-layout-button"

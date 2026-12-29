@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
-import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { BoardGroup, Note } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
@@ -13,16 +12,17 @@ import { useCardDrag } from './useCardDrag'
 import { useLayoutKeys } from './useLayoutKeys'
 import { notesRepository } from '../data/notesRepository'
 import { NoteEditor } from '../editor/NoteEditor'
-import { cardsForGroup } from './boardGroupDisplay'
-import { boardCardBoardId, boardCardLayout, boardCardOrder } from './boardPlacement'
+import type { CardDrop } from './cardOrder'
+import { boardCardBoardId, boardCardLayout } from './boardPlacement'
 import { BoardCard } from './BoardCard'
-import { BoardCardsSurface } from './BoardCardsSurface'
 import { BoardGroupSection } from './BoardGroupSection'
 import { BoardHeader } from './BoardHeader'
 import { BoardSettings } from './BoardSettings'
 import { BoardSummary } from './BoardSummary'
+import { CardDragLayer } from './CardDragLayer'
 import { HiddenWidgets } from './HiddenWidgets'
 import { QuickCapture } from './QuickCapture'
+import { UngroupedCards } from './UngroupedCards'
 
 export function BoardPage({
   data,
@@ -40,9 +40,10 @@ export function BoardPage({
   const { noteId } = useParams()
   const navigate = useNavigate()
   const { notes, setNotes, boards, boardsLoaded, activeBoardId } = data
-  const { activeGroups, boardCards, noGroupId, displayGroups } = cards
+  const { activeGroups, allBoardCards, boardCards, displayGroups, visibleGroupCards } = cards
   const [groupName, setGroupName] = useState('')
   const [groupStatus, setGroupStatus] = useState('')
+  const [moveStatus, setMoveStatus] = useState({ message: '', failed: false })
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const groupRefs = useRef(new Map<string, HTMLElement>())
   const boardSettingsTriggerRef = useRef<HTMLButtonElement>(null)
@@ -54,8 +55,34 @@ export function BoardPage({
     triggerRef: boardSettingsTriggerRef,
     onDeselectCard: selection.deselectCard,
   })
-  const drag = useCardDrag(cards, actions)
-  useLayoutKeys(selection.selectedCardId, cards, actions)
+  const { moveCard: saveMove } = actions
+  const moveCard = useCallback(
+    async (card: Note, drop: CardDrop) => {
+      const name = drop.groupId ? activeGroups.find((group) => group.id === drop.groupId)?.name : 'No group'
+      const hadFocus = cardRefs.current.get(card.id)?.contains(document.activeElement)
+      const preventScroll = !document.activeElement?.matches(':focus-visible')
+      const saving = saveMove(card, drop)
+      // Moving a card in the page takes the focus off it. A collapsed group stands in for its cards.
+      if (hadFocus)
+        requestAnimationFrame(() =>
+          (cardRefs.current.get(card.id) ?? groupRefs.current.get(drop.groupId ?? ''))?.focus({
+            preventScroll,
+          }),
+        )
+      const result = await saving
+      if (!result) return
+      setMoveStatus({
+        message: result.saved
+          ? `Moved ${card.title} to ${name}, position ${result.position} of ${result.count}.`
+          : `${card.title} could not be moved, so it is back where it was.`,
+        failed: !result.saved,
+      })
+    },
+    [activeGroups, saveMove],
+  )
+  const drag = useCardDrag(allBoardCards, moveCard)
+  const isDropTarget = (groupId?: string) => drag.target !== null && drag.target.drop.groupId === groupId
+  useLayoutKeys(selection.selectedCardId, cards, actions, moveCard)
   const selected = notes.find((note) => note.id === noteId && !note.deletedAt) ?? null
   const { activeBoard } = settings
   const hiddenWidgets = notes.filter(
@@ -97,12 +124,16 @@ export function BoardPage({
         resizing={selection.resizeTarget === key}
         resizeWidth={selection.resizeValue(`${key}:width`, layout.width)}
         resizeHeight={selection.resizeValue(`${key}:height`, layout.height)}
+        showToolbar={selection.selectedCardId === note.id && !drag.draggedCard}
+        actions={{
+          onEdit: () => openNote(note),
+          onUpdate: (patch) => void actions.updateBoardCard(note, patch),
+          onMove: (groupId) => void moveCard(note, { groupId }),
+          onTrash: () => void trashNote(note),
+          onDuplicate: () => void actions.duplicateWidget(note),
+          onResize: () => selection.toggleResize(key),
+        }}
         onSelect={() => selection.selectCard(note.id)}
-        onEdit={() => openNote(note)}
-        onUpdate={(patch) => void actions.updateBoardCard(note, patch)}
-        onTrash={() => void trashNote(note)}
-        onDuplicate={() => void actions.duplicateWidget(note)}
-        onResize={() => selection.toggleResize(key)}
         onResizePreview={(axis, value) => selection.previewResize(`${key}:${axis}`, value)}
         onResizeEnd={(axis) => selection.clearResizePreview(`${key}:${axis}`)}
         onRef={(element) => {
@@ -112,10 +143,7 @@ export function BoardPage({
       />
     )
   }
-  const visibleGroupCards = (groupId: string) =>
-    cardsForGroup(boardCards, groupId, noGroupId).sort(
-      (a, b) => boardCardOrder(a) - boardCardOrder(b) || a.createdAt - b.createdAt,
-    )
+  const ungroupedCards = visibleGroupCards()
   return (
     <section className="board-view">
       {selected ? (
@@ -145,106 +173,97 @@ export function BoardPage({
           {settings.open && <BoardSettings settings={settings} canDelete={boards.length > 1} />}
           <QuickCapture boardName={activeBoard?.name} onCapture={addNote} onOpen={openNote} />
           <BoardSummary cards={boardCards} onNewNote={() => void createNote()} onOpen={openNote} />
-          <DndContext {...drag}>
-            <SortableContext
-              items={[
-                ...visibleGroupCards(noGroupId),
-                ...displayGroups.flatMap((group) => (group.collapsed ? [] : visibleGroupCards(group.id))),
-              ].map((card) => card.id)}
-              strategy={rectSortingStrategy}
-            >
-              <BoardCardsSurface>
-                <section className="board-collection-groups" aria-labelledby="board-groups-heading">
-                  <div className="board-section-heading">
-                    <div>
-                      <p className="eyebrow">Everything assigned to this board</p>
-                      <h2 id="board-groups-heading">
-                        {activeBoard ? `${activeBoard.name} cards` : 'Board cards'}
-                      </h2>
-                    </div>
-                    <span className="hidden-widget-count">
-                      {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
-                    </span>
+          <DndContext {...drag.contextProps}>
+            <div className={`board-cards-surface ${drag.draggedCard ? 'is-card-dragging' : ''}`}>
+              <section className="board-collection-groups" aria-labelledby="board-groups-heading">
+                <div className="board-section-heading">
+                  <div>
+                    <p className="eyebrow">Everything assigned to this board</p>
+                    <h2 id="board-groups-heading">
+                      {activeBoard ? `${activeBoard.name} cards` : 'Board cards'}
+                    </h2>
                   </div>
-                  {hiddenWidgets.length > 0 && (
-                    <HiddenWidgets
-                      widgets={hiddenWidgets}
-                      onShow={(widget) => void actions.updateBoardCard(widget, { widgetHidden: false })}
-                    />
-                  )}
-                  <form
-                    className="group-create"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      void createGroup()
-                    }}
-                  >
-                    <label>
-                      New group
-                      <input value={groupName} onChange={(event) => setGroupName(event.target.value)} />
-                    </label>
-                    <button className="text-button" type="submit">
-                      Add group
-                    </button>
-                    {groupStatus && <span role="status">{groupStatus}</span>}
-                  </form>
-                  {boardCards.length === 0 ? (
-                    <div className="board-empty">
-                      <span>✦</span>
-                      <h2>{query ? 'No matching cards' : 'No cards on this board'}</h2>
-                      <p>
-                        {query
-                          ? 'Try another search.'
-                          : 'Create a note or widget to start filling your board.'}
-                      </p>
-                      {!query && (
-                        <>
-                          <button className="primary-button" type="button" onClick={() => void createNote()}>
-                            ＋ New note
-                          </button>
-                          <button className="text-button" type="button" onClick={() => void createNote(true)}>
-                            ＋ Add widget
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  ) : (
-                    <>
-                      {visibleGroupCards(noGroupId).length > 0 && (
-                        <div
-                          className="board-widget-grid board-unassigned-cards"
-                          role="region"
-                          aria-label="Ungrouped cards"
-                        >
-                          {visibleGroupCards(noGroupId).map(renderBoardCard)}
-                        </div>
-                      )}
-                      {displayGroups.length > 0 && (
-                        <div className="board-widget-groups">
-                          {displayGroups.map((group) => (
-                            <BoardGroupSection
-                              key={group.id}
-                              group={group}
-                              cardCount={visibleGroupCards(group.id).length}
-                              selection={selection}
-                              onUpdate={(patch) => void actions.updateGroup(group, patch)}
-                              onDelete={() => void deleteGroup(group)}
-                              onRef={(element) => {
-                                if (element) groupRefs.current.set(group.id, element)
-                                else groupRefs.current.delete(group.id)
-                              }}
-                            >
-                              {visibleGroupCards(group.id).map(renderBoardCard)}
-                            </BoardGroupSection>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </section>
-              </BoardCardsSurface>
-            </SortableContext>
+                  <span className="hidden-widget-count">
+                    {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
+                  </span>
+                </div>
+                {hiddenWidgets.length > 0 && (
+                  <HiddenWidgets
+                    widgets={hiddenWidgets}
+                    onShow={(widget) => void actions.updateBoardCard(widget, { widgetHidden: false })}
+                  />
+                )}
+                <form
+                  className="group-create"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    void createGroup()
+                  }}
+                >
+                  <label>
+                    New group
+                    <input value={groupName} onChange={(event) => setGroupName(event.target.value)} />
+                  </label>
+                  <button className="text-button" type="submit">
+                    Add group
+                  </button>
+                  {groupStatus && <span role="status">{groupStatus}</span>}
+                </form>
+                {boardCards.length === 0 ? (
+                  <div className="board-empty">
+                    <span>✦</span>
+                    <h2>{query ? 'No matching cards' : 'No cards on this board'}</h2>
+                    <p>
+                      {query ? 'Try another search.' : 'Create a note or widget to start filling your board.'}
+                    </p>
+                    {!query && (
+                      <>
+                        <button className="primary-button" type="button" onClick={() => void createNote()}>
+                          ＋ New note
+                        </button>
+                        <button className="text-button" type="button" onClick={() => void createNote(true)}>
+                          ＋ Add widget
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {(ungroupedCards.length > 0 || displayGroups.length > 0) && (
+                      <UngroupedCards isEmpty={ungroupedCards.length === 0} isDropTarget={isDropTarget()}>
+                        {ungroupedCards.map(renderBoardCard)}
+                      </UngroupedCards>
+                    )}
+                    {displayGroups.length > 0 && (
+                      <div className="board-widget-groups">
+                        {displayGroups.map((group) => (
+                          <BoardGroupSection
+                            key={group.id}
+                            group={group}
+                            cardCount={visibleGroupCards(group.id).length}
+                            isDropTarget={isDropTarget(group.id)}
+                            selection={selection}
+                            onUpdate={(patch) => void actions.updateGroup(group, patch)}
+                            onDelete={() => void deleteGroup(group)}
+                            onRef={(element) => {
+                              if (element) groupRefs.current.set(group.id, element)
+                              else groupRefs.current.delete(group.id)
+                            }}
+                          >
+                            {visibleGroupCards(group.id).map(renderBoardCard)}
+                          </BoardGroupSection>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+            </div>
+            <CardDragLayer card={drag.draggedCard} notes={notes} line={drag.target?.line} />
           </DndContext>
+          <p className={moveStatus.failed ? 'board-move-error' : 'sr-only'} role="status">
+            {moveStatus.message}
+          </p>
         </>
       )}
     </section>

@@ -293,7 +293,7 @@
   }
   :is(.text-button, .board-settings-actions .text-button).danger,
   :is(.save-failed, .error-message, .image-picker-error),
-  :is(.note-list-action.danger, .board-card-footer button):hover {
+  .note-list-action.danger:hover {
     color: var(--danger);
   }
   .board-settings-actions .text-button.danger {
@@ -306,7 +306,6 @@
   :is(
     .rich-format-toolbar button:is(:hover, .active),
     .language-tip > span:first-child,
-    .group-drop-target.is-over,
     .widget-card-content p mark,
     .board-resize-edge:not(:hover, :focus-visible)
   ) {
@@ -395,18 +394,11 @@
   .board-note-card:nth-child(n) {
     transform: none;
   }
-  .board-note-card:nth-child(n):is(:hover, :focus-within) {
+  .board-note-card:nth-child(n):is(:hover:not(:where(.is-card-dragging *)), :focus-within) {
     transform: translateY(-3px);
   }
   .board-widget-card.selected {
     box-shadow: var(--board-card-shadow);
-  }
-  .board-widget-card.selected .board-widget-actions {
-    background: var(--surface);
-  }
-  .board-widget-card.layout-editing::after {
-    color: var(--muted);
-    opacity: 1;
   }
   :is(.widget-card-label, .preview-topline, .preview-footer),
   :is(.widget-inline-preview, .builder-live-preview) > span {
@@ -422,19 +414,8 @@
     letter-spacing: 0.08em;
   }
 
-  .widget-size-picker,
-  .note-size-picker,
   .group-size-picker {
     border-radius: 4px;
-  }
-  @container card (max-width: 229px) {
-    :is(.widget-size-picker, .note-size-picker, .widget-group-picker),
-    :is(.widget-size-picker, .note-size-picker, .widget-group-picker) select {
-      max-width: 100%;
-    }
-    :is(.widget-size-picker, .note-size-picker) {
-      flex-wrap: wrap;
-    }
   }
 
   /* Swatch, monogram tag and faint monogram, only on cards with room for them. */
@@ -455,9 +436,8 @@
     .board-card-open::before {
       margin-bottom: 10px;
     }
-    /* The actions panel pushes a selected widget's swatch down, so its tag is dropped. */
     .board-note-card::before,
-    .board-widget-card:not(.selected)::before {
+    .board-widget-card::before {
       content: attr(data-monogram);
       position: absolute;
       z-index: 1;
@@ -474,7 +454,7 @@
       pointer-events: none;
     }
     .board-note-card::after,
-    .board-widget-card:not(.layout-editing)::after {
+    .board-widget-card::after {
       content: attr(data-monogram);
       position: absolute;
       z-index: -1;
@@ -499,7 +479,7 @@
       color: var(--on-tape);
       font-weight: 600;
     }
-    .board-note-card:not(.selected) .board-card-footer {
+    .board-card-footer {
       margin: 0;
     }
   }
@@ -515,10 +495,8 @@
     border-width: 1px 0 0;
     border-radius: 0;
   }
-  .group-drop-target {
-    margin-inline: 0;
+  .board-drop-hint {
     border-radius: 4px;
-    opacity: 1;
   }
 
   /* Data blocks */
@@ -637,9 +615,8 @@
     box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
   }
   :is(.board-settings, .editor-card, .board-empty, .portability-card),
-  :is(.builder-insert-sidebar, .builder-properties, .rich-format-toolbar, .board-widget-actions),
-  .widget-mode .builder-panel > :is(.builder-insert-sidebar, .builder-properties),
-  .board-widget-card.selected .board-widget-actions {
+  :is(.builder-insert-sidebar, .builder-properties, .rich-format-toolbar),
+  .widget-mode .builder-panel > :is(.builder-insert-sidebar, .builder-properties) {
     border-radius: 6px;
   }
   .editor-mode-toggle,

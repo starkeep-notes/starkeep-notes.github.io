@@ -56,7 +56,15 @@ export function useBoardCards({ notes, boardGroups, activeBoardId }: NotebookDat
       ),
     [allBoardCards, noGroupId],
   )
-  return { activeGroups, allBoardCards, boardCards, noGroupId, displayGroups, groupCards }
+  /** A group's cards that match the search, in the same order as `groupCards`. */
+  const visibleGroupCards = useCallback(
+    (groupId?: string) => {
+      const visibleIds = new Set(boardCards.map((card) => card.id))
+      return groupCards(groupId).filter((card) => visibleIds.has(card.id))
+    },
+    [boardCards, groupCards],
+  )
+  return { activeGroups, allBoardCards, boardCards, displayGroups, groupCards, visibleGroupCards }
 }
 
 export type BoardCardsView = ReturnType<typeof useBoardCards>

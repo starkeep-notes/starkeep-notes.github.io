@@ -1,27 +1,14 @@
 import type { ReactNode } from 'react'
-import { useDroppable } from '@dnd-kit/core'
 import type { BoardGroup } from '../data/types'
 import type { BoardSelection } from './useBoardSelection'
+import { CardGrid } from './UngroupedCards'
+import { dropAreaProps } from './dropTarget'
 import { ResizeEdgeHandle } from './ResizeEdgeHandle'
-
-function GroupDropTarget({ groupId, name }: { groupId: string; name: string }) {
-  const { isOver, setNodeRef } = useDroppable({ id: `group:${groupId}` })
-  const setGroupRef = (element: HTMLDivElement | null) =>
-    setNodeRef(element?.closest<HTMLElement>('.board-widget-group') ?? element)
-  return (
-    <div
-      ref={setGroupRef}
-      className={`group-drop-target ${isOver ? 'is-over' : ''}`}
-      aria-label={`Drop card in ${name}`}
-    >
-      <span>Drop here to move cards into {name}</span>
-    </div>
-  )
-}
 
 export function BoardGroupSection({
   group,
   cardCount,
+  isDropTarget,
   selection,
   onUpdate,
   onDelete,
@@ -30,6 +17,7 @@ export function BoardGroupSection({
 }: {
   group: BoardGroup
   cardCount: number
+  isDropTarget: boolean
   selection: BoardSelection
   onUpdate: (patch: Partial<BoardGroup>) => void
   onDelete: () => void
@@ -48,7 +36,8 @@ export function BoardGroupSection({
   return (
     <section
       ref={onRef}
-      className={`board-widget-group group-span-${width} group-height-${height === 1 ? 'compact' : height === 3 ? 'tall' : 'normal'} ${selected ? 'selected' : ''} ${resizing ? 'resize-mode' : ''}`}
+      className={`board-widget-group group-span-${width} group-height-${height === 1 ? 'compact' : height === 3 ? 'tall' : 'normal'} ${selected ? 'selected' : ''} ${resizing ? 'resize-mode' : ''} ${isDropTarget ? 'is-drop-target' : ''}`}
+      {...dropAreaProps(group.id)}
       aria-labelledby={`widget-group-${group.id}`}
       tabIndex={0}
       onClick={(event) => {
@@ -126,10 +115,9 @@ export function BoardGroupSection({
         )}
       </div>
       {!group.collapsed && (
-        <>
-          <GroupDropTarget groupId={group.id} name={group.name} />
-          <div className="board-widget-grid">{children}</div>
-        </>
+        <CardGrid id={group.id}>
+          {cardCount === 0 ? <p className="board-drop-hint">Drop a card here</p> : children}
+        </CardGrid>
       )}
       {resizing && (
         <>

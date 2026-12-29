@@ -22,6 +22,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
       <section
         className="novelty-counter"
         aria-label={block.label}
+        data-card-control
         onClick={stopBoardGesture}
         onPointerDown={stopBoardGesture}
       >
@@ -45,12 +46,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
     )
   if (block.type === 'countdown')
     return (
-      <section
-        className="novelty-countdown"
-        aria-label={block.label}
-        onClick={stopBoardGesture}
-        onPointerDown={stopBoardGesture}
-      >
+      <section className="novelty-countdown" aria-label={block.label}>
         <h3>{block.label}</h3>
         <strong className="novelty-count">{daysUntilFriday(today)}</strong>
         <p>{daysUntilFriday(today) === 1 ? 'day to go' : 'days to go'}</p>
@@ -61,6 +57,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
     <section
       className="novelty-adaptation"
       aria-label="Life Adaptation Engine"
+      data-card-control
       onClick={stopBoardGesture}
       onPointerDown={stopBoardGesture}
     >

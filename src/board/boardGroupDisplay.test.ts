@@ -3,7 +3,6 @@ import type { BoardGroup, Note } from '../data/types'
 import {
   cardsForGroup,
   createDisplayGroups,
-  groupIdForDrop,
   ungroupStrayCards,
   visibleBoardGroups,
 } from './boardGroupDisplay'
@@ -72,19 +71,6 @@ describe('board group display', () => {
     expect(cardsForGroup([ungrouped], noGroupId, noGroupId)).toEqual([ungrouped])
   })
 
-  it('clears group assignment when a card is dropped outside any rendered group', () => {
-    expect(groupIdForDrop(null, undefined, 'synthetic-no-group')).toBeUndefined()
-    expect(groupIdForDrop('group:synthetic-no-group', undefined, 'synthetic-no-group')).toBeUndefined()
-  })
-
-  it('assigns a drop to the real group represented by its target', () => {
-    expect(groupIdForDrop('group:projects', undefined, 'synthetic-no-group')).toBe('projects')
-    expect(groupIdForDrop('target-card', widget('target-card', 'projects'), 'synthetic-no-group')).toBe(
-      'projects',
-    )
-    expect(groupIdForDrop('board:outside-groups', undefined, 'synthetic-no-group')).toBeUndefined()
-  })
-
   it('assigns ungrouped widgets to exactly the synthetic group', () => {
     const namedGroup = group('__no-group__')
     const { groups, noGroupId } = createDisplayGroups([namedGroup])
@@ -111,6 +97,5 @@ describe('board group display', () => {
       ...cardsForGroup(cards, noGroupId, noGroupId),
     ]
     expect(renderedCards).toHaveLength(cards.length)
-    expect(groupIdForDrop('note', note, noGroupId)).toBe(projects.id)
   })
 })

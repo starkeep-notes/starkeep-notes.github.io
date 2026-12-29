@@ -31,11 +31,13 @@
   .note-list-item,
   .collection-row,
   .portability-card,
-  .board-card {
+  .board-card,
+  .board-widget-card {
     transition: none;
   }
 
   .board-card:hover,
+  .board-widget-card:hover,
   .board-card:focus-within,
   :root[data-theme='quiet'] .board-card:hover,
   :root[data-theme='quiet'] .board-card:focus-within,

@@ -1,13 +1,16 @@
 import { useEffect } from 'react'
+import type { Note } from '../data/types'
 import type { BoardActions } from './useBoardActions'
 import type { BoardCardsView } from './useBoardCards'
+import type { CardDrop } from './cardOrder'
 import { boardCardLayout, boardCardLayoutPatch } from './boardPlacement'
 
 /** Arrow keys move the selected card within its group; with Shift they resize it. */
 export function useLayoutKeys(
   selectedCardId: string,
-  { boardCards, groupCards }: BoardCardsView,
-  { saveCardOrder, updateBoardCard }: BoardActions,
+  { boardCards, visibleGroupCards }: BoardCardsView,
+  { updateBoardCard }: BoardActions,
+  onMove: (card: Note, drop: CardDrop) => void,
 ) {
   useEffect(() => {
     if (!selectedCardId) return
@@ -22,14 +25,14 @@ export function useLayoutKeys(
       if (!card) return
       if (!event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
         event.preventDefault()
-        const items = groupCards(card.groupId)
-        const index = items.findIndex((item) => item.id === card.id)
-        const next = Math.max(0, Math.min(items.length - 1, index + (event.key === 'ArrowUp' ? -1 : 1)))
-        if (index !== next) {
-          const [moved] = items.splice(index, 1)
-          items.splice(next, 0, moved)
-          void saveCardOrder(items, card.groupId)
-        }
+        const items = visibleGroupCards(card.groupId)
+        const forward = event.key === 'ArrowDown'
+        const neighbour = items[items.findIndex((item) => item.id === card.id) + (forward ? 1 : -1)]
+        if (neighbour)
+          onMove(card, {
+            groupId: card.groupId,
+            target: { cardId: neighbour.id, side: forward ? 'after' : 'before' },
+          })
         return
       }
       if (!event.shiftKey) return
@@ -53,5 +56,5 @@ export function useLayoutKeys(
     }
     document.addEventListener('keydown', onLayoutKeyDown)
     return () => document.removeEventListener('keydown', onLayoutKeyDown)
-  }, [selectedCardId, boardCards, groupCards, saveCardOrder, updateBoardCard])
+  }, [selectedCardId, boardCards, visibleGroupCards, updateBoardCard, onMove])
 }
