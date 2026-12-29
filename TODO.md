@@ -88,3 +88,55 @@ The product question is **“What do you want to keep close?”** rather than **
 - Import/export board layouts separately from personal-space data.
 - Optional date-based cards such as calendar, countdown, and daily focus.
 - Lightweight charts and statistics based on locally stored items.
+
+## Ideas from the old plans
+
+Copied from `old-legacy-files/`, leaving out what the app already does.
+
+### Playful widgets
+- **Fortune cookie:** suspiciously specific advice, like “Do not refactor the working code five minutes before dinner.”
+- **Personal weather forecast:** “Heavy procrastination with a chance of sudden productivity at 1:47 AM.”
+- **AI-free life coach:** “Have you tried turning yourself off and on again?”
+- **Random excuse generator:** plausible reasons why a task isn't done.
+- **Fake stock ticker:** “Your motivation is down 12%; curiosity is at an all-time high.”
+- **Existential uptime monitor:** “You have been alive for approximately X days. No rollback available.”
+- **Side-project incubator:** “You already have X projects. Here's another idea you won't be able to ignore.”
+- **Achievement spam:** meaningless badges such as Opened Documentation, Survived Monday, and Closed One Browser Tab.
+
+### Notebook widgets
+- Recent notes, favorite notes, a random note, and “On this day”.
+- Unfinished ideas and a quote from my notes.
+- Collection summary, writing streak, and weekly activity.
+- Daily intention.
+
+### Template syntax
+- **Conditions:** `{{#if notes.created_today}} … {{else}} … {{/if}}`, for a value that exists or is above zero, dates, an empty collection, or notes matching a search. No arbitrary JavaScript.
+- **Loops:** `{{#each notes.recent}} … {{/each}}` over recent, favorite, or recently edited notes or a collection, with a maximum number of items.
+- **Filters:** `date`, `number`, `compact`, `uppercase`, `lowercase`, `truncate`, `default`, and `pluralize`. A filter can be typed today but has no effect.
+- **Blocks:** quote, note preview, collection list, button or link, icon or emoji, and an empty-state message.
+- **Editor help:** warnings for unknown values, unclosed blocks, and invalid filters; jump to an error; reset to the preset.
+- **Value picker:** search, descriptions, example output, recently used, and favorites.
+
+### Templates
+- Export, import, copy, and duplicate single templates as JSON, checking for unsupported fields.
+- Delete a template for good, as well as hiding it.
+- Search and categories, and later a template gallery.
+
+### Boards
+- A look for each board, separate from the app's theme: paper, grid, dark canvas, soft pastel, monochrome, or sticker collage.
+- On phones: a widget carousel, a sticky “Add” button, a bottom-sheet template picker, and swipe to edit or delete.
+
+### Web references
+- Attach several web pages to a note, each with a URL, title, and selected text.
+- Browse and filter notes by site or page, and include references in search.
+- Later, a bookmarklet or browser extension that saves a page as a note.
+
+### Notes and collections
+- Checklists.
+- Export as plain text or Markdown.
+
+### Behind the scenes
+- Install as an app and open without a connection.
+- Keep several open tabs in step, for example with Dexie live queries.
+- Browser tests that create a note and check that widget values update.
+- Sync between devices, only once local data and backups are settled.
