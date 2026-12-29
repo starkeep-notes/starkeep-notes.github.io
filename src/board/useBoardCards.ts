@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import type { Note } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import {
   cardsForGroup,
@@ -8,6 +9,9 @@ import {
 } from './boardGroupDisplay'
 import { boardCardBoardId, boardCardOrder } from './boardPlacement'
 import { notePreview } from '../notebook/notePreview'
+
+export const matchesCardSearch = (note: Pick<Note, 'title' | 'content'>, query: string) =>
+  `${note.title} ${notePreview(note.content)}`.toLowerCase().includes(query.toLowerCase())
 
 /** The groups and cards of the active board, with `boardCards` narrowed by the search text. */
 export function useBoardCards({ notes, boardGroups, activeBoardId }: NotebookData, query: string) {
@@ -34,9 +38,7 @@ export function useBoardCards({ notes, boardGroups, activeBoardId }: NotebookDat
   const boardCards = useMemo(
     () =>
       allBoardCards
-        .filter((note) =>
-          `${note.title} ${notePreview(note.content)}`.toLowerCase().includes(query.toLowerCase()),
-        )
+        .filter((note) => matchesCardSearch(note, query))
         .sort(
           (a, b) =>
             boardCardOrder(a) - boardCardOrder(b) ||

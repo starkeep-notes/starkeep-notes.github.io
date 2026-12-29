@@ -54,10 +54,12 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
   const onBoard = location.pathname === '/' || location.pathname.startsWith('/board')
   const create = useCallback(
     (asWidget: boolean) => {
-      if (!onBoard) navigate(asWidget ? '/' : '/notes')
+      // The widget gallery opens on the board itself, not over an open card.
+      if (asWidget && !['/', '/board'].includes(location.pathname)) navigate('/')
+      else if (!asWidget && !onBoard) navigate('/notes')
       setCreateRequest({ asWidget })
     },
-    [navigate, onBoard],
+    [navigate, onBoard, location.pathname],
   )
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const openCard = useCallback((id: string) => navigate(`/board/notes/${id}`), [navigate])

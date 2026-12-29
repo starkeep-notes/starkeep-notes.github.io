@@ -1,9 +1,9 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Board, BoardGroup, Note } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
-import type { BoardCardsView } from './useBoardCards'
+import { matchesCardSearch, type BoardCardsView } from './useBoardCards'
 import type { NoteCreation } from '../notebook/useCreateNote'
 import { useBoardActions } from './useBoardActions'
 import { useBoardSelection } from './useBoardSelection'
@@ -22,6 +22,9 @@ import { CardDragLayer } from './CardDragLayer'
 import { HiddenWidgets } from './HiddenWidgets'
 import { QuickCapture } from './QuickCapture'
 import { UngroupedCards } from './UngroupedCards'
+import { WidgetGallery } from './WidgetGallery'
+import type { GalleryItem } from './galleryItems'
+import { parseWidgetDocument } from '../document/widgetDocument'
 
 export function BoardPage({
   data,
@@ -29,15 +32,21 @@ export function BoardPage({
   query,
   onQueryChange,
   creation: { addNote, createNote },
+  widgetRequested,
+  onWidgetRequestHandled,
 }: {
   data: NotebookData
   cards: BoardCardsView
   query: string
   onQueryChange: (query: string) => void
   creation: NoteCreation
+  /** The W key or the Ctrl+K menu asked for a new widget. */
+  widgetRequested: boolean
+  onWidgetRequestHandled?: () => void
 }) {
   const { noteId } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { notes, setNotes, boards, activeBoardId, setActiveBoardId } = data
   const { activeGroups, allBoardCards, boardCards, displayGroups, visibleGroupCards } = cards
   const [groupName, setGroupName] = useState('')
@@ -100,6 +109,52 @@ export function BoardPage({
     setNotes((current) => current.filter((item) => item.id !== note.id))
     setStatus({ message: `Moved ${note.title} to the trash.`, failed: false })
   }
+  // Remembering where it was opened closes the gallery when a card or another page opens.
+  const [galleryLocation, setGalleryLocation] = useState<string | null>(null)
+  const { deselectCard } = selection
+  const openGallery = () => {
+    // A selected card would react to the arrow keys and Escape.
+    deselectCard()
+    // Lets the same message be announced again after the next widget.
+    setStatus({ message: '', failed: false })
+    setGalleryLocation(location.key)
+  }
+  const openGalleryRef = useRef(openGallery)
+  useEffect(() => {
+    openGalleryRef.current = openGallery
+  })
+  useEffect(() => {
+    if (!widgetRequested || noteId) return
+    openGalleryRef.current()
+    onWidgetRequestHandled?.()
+  }, [widgetRequested, noteId, onWidgetRequestHandled])
+  const newCardId = useRef('')
+  // After every render, because the new card appears some renders after it is saved.
+  useLayoutEffect(() => {
+    const card = cardRefs.current.get(newCardId.current)
+    if (!card) return
+    newCardId.current = ''
+    card.focus({ preventScroll: true })
+    card.scrollIntoView({ block: 'center' })
+  })
+  const addFromGallery = async ({ name, template, accent }: GalleryItem) => {
+    try {
+      const note = await addNote(
+        { title: name, content: parseWidgetDocument(template), widgetStyle: accent },
+        true,
+      )
+      if (!matchesCardSearch(note, query)) onQueryChange('')
+      newCardId.current = note.id
+      selection.selectCard(note.id)
+      setStatus({ message: `${name} added to your board`, failed: false })
+    } catch {
+      setStatus({ message: `${name} could not be added.`, failed: true })
+    }
+  }
+  const addBlankWidget = () =>
+    void createNote(true).catch(() =>
+      setStatus({ message: 'A new widget could not be created.', failed: true }),
+    )
   const switchBoard = (board: Board) => {
     setActiveBoardId(board.id)
     selection.deselectCard()
@@ -214,7 +269,7 @@ export function BoardPage({
             }
             query={query}
             onQueryChange={onQueryChange}
-            onAddWidget={() => void createNote(true)}
+            onAddWidget={openGallery}
           />
           <QuickCapture boardName={activeBoard?.name} onCapture={addNote} onOpen={openNote} />
           <BoardSummary cards={boardCards} onNewNote={() => void createNote()} onOpen={openNote} />
@@ -261,7 +316,7 @@ export function BoardPage({
                         <button className="primary-button" type="button" onClick={() => void createNote()}>
                           ＋ New note
                         </button>
-                        <button className="text-button" type="button" onClick={() => void createNote(true)}>
+                        <button className="text-button" type="button" onClick={openGallery}>
                           ＋ Add widget
                         </button>
                       </>
@@ -304,6 +359,14 @@ export function BoardPage({
           <p className={status.failed ? 'board-move-error' : 'sr-only'} role="status">
             {status.message}
           </p>
+          {galleryLocation === location.key && (
+            <WidgetGallery
+              notes={notes}
+              onAdd={(item) => void addFromGallery(item)}
+              onAddBlank={addBlankWidget}
+              onClose={() => setGalleryLocation(null)}
+            />
+          )}
         </>
       )}
     </section>
