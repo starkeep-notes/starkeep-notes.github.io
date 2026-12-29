@@ -120,7 +120,8 @@ Copied from `old-legacy-files/`, leaving out what the app already does.
 ### Templates
 - Export, import, copy, and duplicate single templates as JSON, checking for unsupported fields.
 - Delete a template for good, as well as hiding it.
-- Search and categories, and later a template gallery.
+- (done) A gallery with previews, opened by **Add widget**.
+- Search and categories.
 
 ### Boards
 - A look for each board, separate from the app's theme: paper, grid, dark canvas, soft pastel, monochrome, or sticker collage.
