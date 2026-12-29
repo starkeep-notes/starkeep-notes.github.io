@@ -7,6 +7,7 @@ import type { Board, Collection, Note } from '../data/types'
 import { database } from '../data/db'
 import { notesRepository } from '../data/notesRepository'
 import {
+  hasOwnContent,
   loadSavedTemplates,
   renderWidgetTemplate,
   createTemplateValues,
@@ -27,9 +28,16 @@ import { ImagePicker } from './ImagePicker'
 import type { EmbeddedImage } from './imageSearch'
 import { boardCardBoardId } from '../board/boardPlacement'
 
-type Props = { note: Note; onSaved: (note: Note) => void; onClose: () => void; backLabel?: string }
+type Props = {
+  note: Note
+  onSaved: (note: Note) => void
+  onClose: () => void
+  /** Moves the note to the trash, or back out of it. */
+  onTrashChange: () => void
+  backLabel?: string
+}
 
-export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: Props) {
+export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 'All notes' }: Props) {
   const widgetEditorRef = useRef<WidgetVisualEditorHandle>(null)
   const titleRef = useRef(note.title)
   const collectionIdRef = useRef(note.collectionId ?? '')
@@ -43,7 +51,6 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
   const [boards, setBoards] = useState<Board[]>([])
   const [isWidget, setIsWidget] = useState(note.isWidget ?? false)
   const [widgetStyle, setWidgetStyle] = useState<WidgetStyle>(note.widgetStyle ?? 'cream')
-  const [templateChoice, setTemplateChoice] = useState('')
   const [editorMode, setEditorMode] = useState<'builder' | 'syntax'>(() =>
     validateWidgetSyntax(plainText(note.content)).length ? 'syntax' : 'builder',
   )
@@ -95,13 +102,15 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
       .filter((item) => !widgetPresets.some((preset) => preset.id === item.id))
       .map((item) => ({ ...item, source: 'Saved' })),
   ]
-  const applyTemplate = (template: string, style?: WidgetStyle) => {
-    if (style) {
-      widgetStyleRef.current = style
-      setWidgetStyle(style)
-    }
+  const applyTemplate = ({ name, template, accent }: TemplateOption) => {
+    if (
+      hasOwnContent(previewTextRef.current, templateOptions) &&
+      !window.confirm(`Replace this widget’s content with “${name}”? What you wrote will be lost.`)
+    )
+      return
+    widgetStyleRef.current = accent
+    setWidgetStyle(accent)
     commitWidgetText(template, true)
-    setTemplateChoice('')
   }
   const commitWidgetText = (next: string, immediate = false) => {
     previewTextRef.current = next
@@ -147,12 +156,21 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
             × Close
           </button>
         </div>
-        <div className="editor-mode-toggle" role="group" aria-label="Content mode">
-          <button type="button" className={!isWidget ? 'active' : ''} onClick={() => changeMode(false)}>
-            Note
-          </button>
-          <button type="button" className={isWidget ? 'active' : ''} onClick={() => changeMode(true)}>
-            Widget
+        <div className="editor-mode-row">
+          <div className="editor-mode-toggle" role="group" aria-label="Content mode">
+            <button type="button" className={!isWidget ? 'active' : ''} onClick={() => changeMode(false)}>
+              Note
+            </button>
+            <button type="button" className={isWidget ? 'active' : ''} onClick={() => changeMode(true)}>
+              Widget
+            </button>
+          </div>
+          <button
+            type="button"
+            className={`text-button ${note.deletedAt ? '' : 'danger'}`}
+            onClick={onTrashChange}
+          >
+            {note.deletedAt ? 'Restore' : 'Move to trash'}
           </button>
         </div>
         <input
@@ -191,11 +209,7 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
                   openCategory={openInsertCategory}
                   onOpenCategoryChange={setOpenInsertCategory}
                   templates={templateOptions}
-                  templateChoice={templateChoice}
-                  onPickTemplate={(item) => {
-                    setTemplateChoice(item.id)
-                    applyTemplate(item.template, item.accent)
-                  }}
+                  onPickTemplate={applyTemplate}
                   onInsertBlock={(type) => widgetEditorRef.current?.insertBlock(type)}
                   onInsertToken={(key) => widgetEditorRef.current?.insertToken(key)}
                   onPickImage={() => setImagePickerOpen(true)}
@@ -238,11 +252,10 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
                 Start from template
                 <select
                   aria-label="Pick an existing widget template"
-                  value={templateChoice}
+                  value=""
                   onChange={(event) => {
-                    setTemplateChoice(event.target.value)
                     const option = templateOptions.find((item) => item.id === event.target.value)
-                    if (option) applyTemplate(option.template, option.accent)
+                    if (option) applyTemplate(option)
                   }}
                 >
                   <option value="">Keep current content</option>

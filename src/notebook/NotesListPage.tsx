@@ -41,13 +41,15 @@ export function NotesListPage({
       ),
     [notes, query, showTrash, collectionId, collectionNames],
   )
+  const closeNote = () => navigate(showTrash ? '/trash' : '/notes')
   const trashNote = async (note: Note) => {
     await notesRepository.trash(note.id)
-    navigate(showTrash ? '/trash' : '/')
+    closeNote()
     setNotes((current) => current.filter((item) => item.id !== note.id))
   }
   const restoreNote = async (note: Note) => {
     await notesRepository.restore(note.id)
+    closeNote()
     setNotes((current) => current.filter((item) => item.id !== note.id))
   }
   const heading = showTrash ? 'Trash' : 'All notes'
@@ -111,17 +113,6 @@ export function NotesListPage({
                   {new Date(note.updatedAt).toLocaleDateString()}
                 </small>
               </button>
-              {selected?.id === note.id && (
-                <button
-                  type="button"
-                  className={`note-list-action ${showTrash ? '' : 'danger'}`}
-                  onClick={() => {
-                    void (showTrash ? restoreNote(note) : trashNote(note))
-                  }}
-                >
-                  {showTrash ? 'Restore' : 'Trash'}
-                </button>
-              )}
             </div>
           ))
         )}
@@ -144,7 +135,8 @@ export function NotesListPage({
             onSaved={(updated) =>
               setNotes((current) => current.map((item) => (item.id === updated.id ? updated : item)))
             }
-            onClose={() => navigate(showTrash ? '/trash' : '/')}
+            onClose={closeNote}
+            onTrashChange={() => void (showTrash ? restoreNote(selected) : trashNote(selected))}
             backLabel={showTrash ? 'Trash' : 'All notes'}
           />
         ) : (

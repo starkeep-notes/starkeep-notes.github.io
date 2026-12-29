@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { Board, BoardGroup, Note } from '../data/types'
@@ -81,11 +81,24 @@ export function BoardPage({
     (note) =>
       !note.deletedAt && note.isWidget && note.widgetHidden && boardCardBoardId(note) === activeBoardId,
   )
-  const openNote = (note: Note) => navigate(`/board/notes/${note.id}`)
+  const viewRef = useRef<HTMLElement>(null)
+  const scrollBeforeEditing = useRef(0)
+  const openNote = (note: Note) => {
+    scrollBeforeEditing.current = viewRef.current?.parentElement?.scrollTop ?? 0
+    navigate(`/board/notes/${note.id}`)
+  }
+  // The editor takes the board's place, so return to the same spot when it closes.
+  const editing = selected !== null
+  useLayoutEffect(() => {
+    if (editing || !scrollBeforeEditing.current) return
+    viewRef.current?.parentElement?.scrollTo(0, scrollBeforeEditing.current)
+    scrollBeforeEditing.current = 0
+  }, [editing])
   const trashNote = async (note: Note) => {
     await notesRepository.trash(note.id)
     navigate('/board')
     setNotes((current) => current.filter((item) => item.id !== note.id))
+    setStatus({ message: `Moved ${note.title} to the trash.`, failed: false })
   }
   const switchBoard = (board: Board) => {
     setActiveBoardId(board.id)
@@ -170,7 +183,7 @@ export function BoardPage({
   }
   const ungroupedCards = visibleGroupCards()
   return (
-    <section className="board-view">
+    <section className="board-view" ref={viewRef}>
       {selected ? (
         <div className="board-editor">
           <NoteEditor
@@ -180,6 +193,7 @@ export function BoardPage({
               setNotes((current) => current.map((item) => (item.id === updated.id ? updated : item)))
             }
             onClose={() => navigate('/board')}
+            onTrashChange={() => void trashNote(selected)}
             backLabel="Board"
           />
         </div>

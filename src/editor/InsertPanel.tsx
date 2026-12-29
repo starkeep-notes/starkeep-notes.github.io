@@ -39,7 +39,6 @@ type Props = {
   openCategory: InsertCategory | null
   onOpenCategoryChange: Dispatch<SetStateAction<InsertCategory | null>>
   templates: TemplateOption[]
-  templateChoice: string
   onPickTemplate: (template: TemplateOption) => void
   onInsertBlock: (type: 'heading' | 'metric' | 'progress') => void
   onInsertToken: (key: string) => void
@@ -50,7 +49,6 @@ export function InsertPanel({
   openCategory,
   onOpenCategoryChange,
   templates,
-  templateChoice,
   onPickTemplate,
   onInsertBlock,
   onInsertToken,
@@ -66,7 +64,7 @@ export function InsertPanel({
             <button
               type="button"
               key={`${item.source}-${item.id}`}
-              className={`preset-card ${templateChoice === item.id ? 'selected' : ''}`}
+              className="preset-card"
               onClick={() => onPickTemplate(item)}
             >
               <span className={`preset-swatch swatch-${item.accent}`} />

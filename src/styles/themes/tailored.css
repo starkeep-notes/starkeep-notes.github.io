@@ -281,8 +281,7 @@
     box-shadow: none;
   }
   .text-button.danger,
-  :is(.save-failed, .error-message, .image-picker-error),
-  .note-list-action.danger:hover {
+  :is(.save-failed, .error-message, .image-picker-error) {
     color: var(--danger);
   }
   .success-message {
