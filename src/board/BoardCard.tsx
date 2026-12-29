@@ -2,14 +2,9 @@ import { useDraggable } from '@dnd-kit/core'
 import type { Board, BoardGroup, Note } from '../data/types'
 import { BoardCardContent } from './BoardCardContent'
 import { ResizeEdgeHandle } from './ResizeEdgeHandle'
-import { boardCardBoardId, boardCardLayoutPatch } from './boardPlacement'
-import {
-  boardCardClasses,
-  fineSizeValue,
-  HEIGHT_STEPS,
-  NOTE_WIDTH_STEPS,
-  WIDGET_WIDTH_STEPS,
-} from './boardLayout'
+import { CardToolbar, type CardActions } from './CardToolbar'
+import { boardCardLayoutPatch } from './boardPlacement'
+import { boardCardClasses, HEIGHT_STEPS, NOTE_WIDTH_STEPS, WIDGET_WIDTH_STEPS } from './boardLayout'
 
 type Props = {
   note: Note
@@ -17,17 +12,13 @@ type Props = {
   boards: Board[]
   groups: BoardGroup[]
   selected: boolean
+  /** False during a drag, when the toolbar would cover places to drop the card. */
+  showToolbar: boolean
   resizing: boolean
   resizeWidth: number
   resizeHeight: number
+  actions: CardActions
   onSelect: () => void
-  onEdit: () => void
-  onUpdate: (patch: Partial<Note>) => void
-  /** Moves the card to the end of a group, or of the ungrouped cards. */
-  onMove: (groupId: string | undefined) => void
-  onTrash: () => void
-  onDuplicate: () => void
-  onResize: () => void
   onResizePreview: (axis: 'width' | 'height', value: number) => void
   onResizeEnd: (axis: 'width' | 'height') => void
   onRef: (element: HTMLElement | null) => void
@@ -39,20 +30,17 @@ export function BoardCard({
   boards,
   groups,
   selected,
+  showToolbar,
   resizing,
   resizeWidth,
   resizeHeight,
+  actions,
   onSelect,
-  onEdit,
-  onUpdate,
-  onMove,
-  onTrash,
-  onDuplicate,
-  onResize,
   onResizePreview,
   onResizeEnd,
   onRef,
 }: Props) {
+  const { onEdit, onUpdate } = actions
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: note.id })
   const isWidget = Boolean(note.isWidget)
   const key = isWidget ? 'widget' : 'note'
@@ -62,115 +50,6 @@ export function BoardCard({
     onRef(element)
   }
   const classes = boardCardClasses(note, resizeWidth, resizeHeight)
-  const sharedActions = (
-    <>
-      <button type="button" className="board-widget-edit" onClick={onEdit}>
-        Edit
-      </button>
-      {isWidget && (
-        <button
-          type="button"
-          className="board-widget-action"
-          onClick={() => onUpdate({ widgetPinned: !note.widgetPinned })}
-        >
-          {note.widgetPinned ? 'Unpin' : 'Pin'}
-        </button>
-      )}
-      <button type="button" className="board-widget-action" onClick={onResize}>
-        {resizing ? 'Done resize' : 'Resize'}
-      </button>
-      {resizing && (
-        <>
-          <label className={isWidget ? 'widget-size-picker' : 'note-size-picker'}>
-            <span>Width</span>
-            <select
-              value={fineSizeValue(resizeWidth)}
-              onChange={(event) =>
-                onUpdate(boardCardLayoutPatch(note, { width: Number(event.target.value.slice(5)) }))
-              }
-            >
-              {widthSteps.map((step) => (
-                <option key={step} value={fineSizeValue(step)}>
-                  Step {step} of {widthSteps.length}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={isWidget ? 'widget-size-picker' : 'note-size-picker'}>
-            <span>Height</span>
-            <select
-              value={fineSizeValue(resizeHeight)}
-              onChange={(event) =>
-                onUpdate(boardCardLayoutPatch(note, { height: Number(event.target.value.slice(5)) }))
-              }
-            >
-              {HEIGHT_STEPS.map((step) => (
-                <option key={step} value={fineSizeValue(step)}>
-                  Step {step} of 5
-                </option>
-              ))}
-            </select>
-          </label>
-        </>
-      )}
-      <label className="widget-group-picker">
-        <span className="sr-only">Move {note.title} to board</span>
-        <select
-          value={boardCardBoardId(note) ?? ''}
-          onChange={(event) =>
-            onUpdate({
-              ...boardCardLayoutPatch(note, { boardId: event.target.value || undefined }),
-              groupId: undefined,
-            })
-          }
-        >
-          {boards.map((board) => (
-            <option key={board.id} value={board.id}>
-              {board.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="widget-group-picker">
-        <span className="sr-only">Group for {note.title}</span>
-        <select value={note.groupId ?? ''} onChange={(event) => onMove(event.target.value || undefined)}>
-          <option value="">No group</option>
-          {groups.map((group) => (
-            <option key={group.id} value={group.id}>
-              {group.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      {isWidget ? (
-        <>
-          <button type="button" className="board-widget-action" onClick={onDuplicate}>
-            Duplicate
-          </button>
-          <button
-            type="button"
-            className="board-widget-action danger"
-            onClick={() => onUpdate({ widgetHidden: true })}
-          >
-            Hide
-          </button>
-        </>
-      ) : (
-        <button type="button" className="board-widget-action danger" onClick={onTrash}>
-          Trash
-        </button>
-      )}
-    </>
-  )
-  const actionPanel = selected && (
-    <div
-      className={isWidget ? 'board-widget-actions' : 'board-note-actions'}
-      aria-label={`${note.title} actions`}
-      onClick={(event) => event.stopPropagation()}
-    >
-      {sharedActions}
-    </div>
-  )
   return (
     <article
       ref={setCardRef}
@@ -188,9 +67,20 @@ export function BoardCard({
           onSelect()
         }
       }}
-      className={`${classes} ${selected ? 'selected layout-editing' : ''} ${resizing ? 'resize-mode' : ''} ${isDragging ? 'is-dragging' : ''}`}
+      className={`${classes} ${selected ? 'selected' : ''} ${resizing ? 'resize-mode' : ''} ${isDragging ? 'is-dragging' : ''}`}
     >
-      {actionPanel}
+      {showToolbar && (
+        <CardToolbar
+          note={note}
+          boards={boards}
+          groups={groups}
+          resizing={resizing}
+          width={resizeWidth}
+          height={resizeHeight}
+          widthSteps={widthSteps}
+          {...actions}
+        />
+      )}
       <BoardCardContent
         note={note}
         notes={notes}

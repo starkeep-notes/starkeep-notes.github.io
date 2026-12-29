@@ -1,0 +1,118 @@
+/* The selected card's floating toolbar and its menu. */
+
+.card-toolbar {
+  position: fixed;
+  inset: auto;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 4px;
+  overflow: visible;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  cursor: default;
+}
+
+.card-toolbar button,
+.card-toolbar label {
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-toolbar select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.card-toolbar button:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--surface-soft);
+}
+
+.card-toolbar button:focus-visible {
+  outline-offset: -2px;
+}
+
+.card-menu {
+  position: relative;
+}
+
+.card-menu-list {
+  position: absolute;
+  z-index: 1;
+  width: 220px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+.card-menu-section + .card-menu-section {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.card-menu-heading {
+  display: block;
+  padding: 4px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.card-menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.card-menu-list [role='menuitemradio']::before {
+  content: '';
+  display: inline-block;
+  width: 1.4em;
+}
+
+.card-menu-list [aria-checked='true']::before {
+  content: '✓';
+}
+
+.card-menu-list button.danger {
+  color: var(--danger, #8d352d);
+}
+
+@media (pointer: coarse) {
+  .card-toolbar button,
+  .card-toolbar label {
+    min-height: 40px;
+  }
+}

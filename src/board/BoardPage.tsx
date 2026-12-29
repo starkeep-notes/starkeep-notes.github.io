@@ -60,11 +60,14 @@ export function BoardPage({
     async (card: Note, drop: CardDrop) => {
       const name = drop.groupId ? activeGroups.find((group) => group.id === drop.groupId)?.name : 'No group'
       const hadFocus = cardRefs.current.get(card.id)?.contains(document.activeElement)
+      const preventScroll = !document.activeElement?.matches(':focus-visible')
       const saving = saveMove(card, drop)
       // Moving a card in the page takes the focus off it. A collapsed group stands in for its cards.
       if (hadFocus)
         requestAnimationFrame(() =>
-          (cardRefs.current.get(card.id) ?? groupRefs.current.get(drop.groupId ?? ''))?.focus(),
+          (cardRefs.current.get(card.id) ?? groupRefs.current.get(drop.groupId ?? ''))?.focus({
+            preventScroll,
+          }),
         )
       const result = await saving
       if (!result) return
@@ -121,13 +124,16 @@ export function BoardPage({
         resizing={selection.resizeTarget === key}
         resizeWidth={selection.resizeValue(`${key}:width`, layout.width)}
         resizeHeight={selection.resizeValue(`${key}:height`, layout.height)}
+        showToolbar={selection.selectedCardId === note.id && !drag.draggedCard}
+        actions={{
+          onEdit: () => openNote(note),
+          onUpdate: (patch) => void actions.updateBoardCard(note, patch),
+          onMove: (groupId) => void moveCard(note, { groupId }),
+          onTrash: () => void trashNote(note),
+          onDuplicate: () => void actions.duplicateWidget(note),
+          onResize: () => selection.toggleResize(key),
+        }}
         onSelect={() => selection.selectCard(note.id)}
-        onEdit={() => openNote(note)}
-        onUpdate={(patch) => void actions.updateBoardCard(note, patch)}
-        onMove={(groupId) => void moveCard(note, { groupId })}
-        onTrash={() => void trashNote(note)}
-        onDuplicate={() => void actions.duplicateWidget(note)}
-        onResize={() => selection.toggleResize(key)}
         onResizePreview={(axis, value) => selection.previewResize(`${key}:${axis}`, value)}
         onResizeEnd={(axis) => selection.clearResizePreview(`${key}:${axis}`)}
         onRef={(element) => {

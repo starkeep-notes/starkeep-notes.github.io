@@ -10,15 +10,17 @@ export function useBoardSelection(
   const [resizeTarget, setResizeTarget] = useState('')
   const [resizePreview, setResizePreview] = useState<Record<string, number>>({})
   const toggleResize = (key: string) => setResizeTarget((current) => (current === key ? '' : key))
+  /** Selecting never starts resizing; it only ends it for anything else. */
+  const keepResizing = (key: string) => setResizeTarget((current) => (current === key ? key : ''))
   const selectCard = (id: string) => {
     setSelectedCardId(id)
     setSelectedGroupId('')
-    toggleResize(`card:${id}`)
+    keepResizing(`card:${id}`)
   }
   const selectGroup = (id: string) => {
     setSelectedGroupId(id)
     setSelectedCardId('')
-    toggleResize(`group:${id}`)
+    keepResizing(`group:${id}`)
   }
   const deselectCard = () => setSelectedCardId('')
   const previewResize = (key: string, value: number) =>
@@ -47,7 +49,7 @@ export function useBoardSelection(
         clearSelection()
     }
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
       const cardId = selectedCardId
       const groupId = selectedGroupId
