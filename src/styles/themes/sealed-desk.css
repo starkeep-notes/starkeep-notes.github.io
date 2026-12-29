@@ -221,8 +221,7 @@
     box-shadow: none;
   }
   .summary-action,
-  .novelty-counter button,
-  .novelty-adaptation button,
+  .novelty-widget button,
   .builder-switch {
     border: 0;
     background: var(--leather);
@@ -606,9 +605,7 @@
   }
 
   /* Interactive widgets are written straight onto the letter. */
-  .novelty-counter,
-  .novelty-countdown,
-  .novelty-adaptation {
+  .novelty-widget {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -619,13 +616,10 @@
     border: 1px solid var(--line);
     background: var(--paper);
   }
-  .novelty-counter h3,
-  .novelty-countdown h3,
-  .novelty-adaptation h3 {
+  .novelty-widget h3 {
     font-size: 26px;
   }
-  .novelty-counter p,
-  .novelty-countdown p {
+  .novelty-widget p {
     font-size: 15px;
   }
   .novelty-adaptation label {

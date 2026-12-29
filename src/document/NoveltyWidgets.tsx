@@ -20,7 +20,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
   if (block.type === 'counter')
     return (
       <section
-        className="novelty-counter"
+        className="novelty-widget novelty-counter"
         aria-label={block.label}
         data-card-control
         onClick={stopBoardGesture}
@@ -46,7 +46,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
     )
   if (block.type === 'countdown')
     return (
-      <section className="novelty-countdown" aria-label={block.label}>
+      <section className="novelty-widget novelty-countdown" aria-label={block.label}>
         <h3>{block.label}</h3>
         <strong className="novelty-count">{daysUntilFriday(today)}</strong>
         <p>{daysUntilFriday(today) === 1 ? 'day to go' : 'days to go'}</p>
@@ -55,7 +55,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
   const update = (key: 'when' | 'wisdom' | 'response', value: string) => onChange({ [key]: value })
   return (
     <section
-      className="novelty-adaptation"
+      className="novelty-widget novelty-adaptation"
       aria-label="Life Adaptation Engine"
       data-card-control
       onClick={stopBoardGesture}

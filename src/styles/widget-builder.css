@@ -528,9 +528,7 @@
   width: 100%;
 }
 
-.widget-interactive-node .novelty-counter,
-.widget-interactive-node .novelty-countdown,
-.widget-interactive-node .novelty-adaptation {
+.widget-interactive-node .novelty-widget {
   margin: 5px 0;
 }
 
