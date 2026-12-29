@@ -6,8 +6,10 @@ import { database } from '../data/db'
 import { NotebookPage } from '../notebook/NotebookPage'
 import { PortabilityPage } from '../pages/PortabilityPage'
 import { isBusy, shortcutFor } from './shortcuts'
+import { setActiveBoardId, useActiveBoardId } from '../notebook/activeBoard'
 import type { CreateRequest } from '../notebook/useCreateNote'
 import { WidgetsPage } from '../pages/WidgetsPage'
+import type { Board } from '../data/types'
 
 const navigation = [
   { label: 'Board', path: '/', icon: '▤' },
@@ -43,6 +45,8 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
   const location = useLocation()
   const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [boards, setBoards] = useState<Board[]>([])
+  const activeBoardId = useActiveBoardId()
   const [sidebarExpanded, setSidebarExpanded] = useState(
     () => localStorage.getItem('starkeep-sidebar-expanded') === 'true',
   )
@@ -61,6 +65,16 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
     () => [
       { id: 'new-note', group: 'Create', label: 'New note', hint: 'N', run: () => create(false) },
       { id: 'new-widget', group: 'Create', label: 'New widget', hint: 'W', run: () => create(true) },
+      ...boards.map((board) => ({
+        id: `board-${board.id}`,
+        group: 'Boards',
+        label: board.name,
+        hint: board.id === activeBoardId ? 'Current' : undefined,
+        run: () => {
+          setActiveBoardId(board.id)
+          void navigate('/')
+        },
+      })),
       ...navigation.map((item) => ({
         id: `go-${item.path}`,
         group: 'Go to',
@@ -75,8 +89,11 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
         run: () => setTheme(item),
       })),
     ],
-    [create, navigate, theme, setTheme],
+    [create, navigate, boards, activeBoardId, theme, setTheme],
   )
+  useEffect(() => {
+    if (menuOpen) void database.boards.toCollection().sortBy('createdAt').then(setBoards)
+  }, [menuOpen])
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const action = shortcutFor(event, isBusy(event.target))

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Board, BoardGroup, Collection, Note } from '../data/types'
 import { database } from '../data/db'
 import { notesRepository } from '../data/notesRepository'
+import { existingBoardId, getActiveBoardId, setActiveBoardId, useActiveBoardId } from './activeBoard'
 import { boardCardBoardId, boardCardLayoutPatch } from '../board/boardPlacement'
 
 /** The stored notebook as the board, the notes list and the trash all see it. */
@@ -11,7 +12,7 @@ export function useNotebookData(board: boolean) {
   const [boards, setBoards] = useState<Board[]>([])
   const [boardGroups, setBoardGroups] = useState<BoardGroup[]>([])
   const [boardsLoaded, setBoardsLoaded] = useState(false)
-  const [activeBoardId, setActiveBoardId] = useState('')
+  const activeBoardId = useActiveBoardId()
   const boardInitialization = useRef(false)
   const cardEdits = useRef(0)
   /** Call before saving a card, so a load already in progress does not replace it. */
@@ -19,6 +20,8 @@ export function useNotebookData(board: boolean) {
     cardEdits.current++
   }, [])
   useEffect(() => {
+    // Checked once: a later load may have started before a board that was just added.
+    let checkedBoard = false
     const refresh = () => {
       const editsAtStart = cardEdits.current
       void Promise.all([
@@ -33,7 +36,9 @@ export function useNotebookData(board: boolean) {
         setBoardGroups(loadedGroups.sort((a, b) => a.order - b.order))
         setBoards(loadedBoards.sort((a, b) => a.createdAt - b.createdAt))
         setBoardsLoaded(true)
-        setActiveBoardId((current) => current || loadedBoards[0]?.id || '')
+        if (!checkedBoard || !getActiveBoardId())
+          setActiveBoardId(existingBoardId(getActiveBoardId(), loadedBoards))
+        checkedBoard = true
       })
     }
     refresh()
