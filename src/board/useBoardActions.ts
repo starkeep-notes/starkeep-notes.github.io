@@ -158,11 +158,18 @@ export function useBoardActions(
     setActiveBoardId(newBoard.id)
     return newBoard
   }
+  /** Shows the new name at once, and puts the old one back if it cannot be saved. */
   const renameBoard = async (board: Board, name: string) => {
+    const show = (shown: Board) =>
+      setBoards((current) => current.map((item) => (item.id === board.id ? shown : item)))
     const updated = { ...board, name, updatedAt: Date.now() }
-    await database.boards.put(updated)
-    setBoards((current) => current.map((item) => (item.id === updated.id ? updated : item)))
-    return updated
+    show(updated)
+    try {
+      await database.boards.put(updated)
+    } catch (error) {
+      show(board)
+      throw error
+    }
   }
   /** Moves the deleted board's cards to the replacement and makes that board active. */
   const deleteBoard = async (board: Board, replacement: Board) => {

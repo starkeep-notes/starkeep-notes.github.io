@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { BoardGroup } from '../data/types'
 import type { BoardSelection } from './useBoardSelection'
+import { EditableName } from './EditableName'
 import { CardGrid } from './UngroupedCards'
 import { dropAreaProps } from './dropTarget'
 import { ResizeCorner } from './ResizeCorner'
@@ -28,6 +29,7 @@ export function BoardGroupSection({
   children: ReactNode
 }) {
   const key = `group:${group.id}`
+  const [renaming, setRenaming] = useState(false)
   const selected = selection.selectedGroupId === group.id
   const { width, height } = selection.sizeOf(key, {
     width: group.columnSpan,
@@ -53,7 +55,15 @@ export function BoardGroupSection({
       }}
     >
       <div className="widget-group-heading">
-        <h3 id={`widget-group-${group.id}`}>{group.name}</h3>
+        <h3 id={`widget-group-${group.id}`}>
+          <EditableName
+            name={group.name}
+            kind="group"
+            editing={renaming}
+            onEditingChange={setRenaming}
+            onSave={(name) => onUpdate({ name })}
+          />
+        </h3>
         <span>{cardCount}</span>
         {selected && (
           <div className="group-actions">
@@ -64,13 +74,7 @@ export function BoardGroupSection({
             >
               {group.collapsed ? 'Expand' : 'Collapse'}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const name = window.prompt('Rename group', group.name)?.trim()
-                if (name) onUpdate({ name })
-              }}
-            >
+            <button type="button" onClick={() => setRenaming(true)}>
               Rename
             </button>
             <label className="group-size-picker">

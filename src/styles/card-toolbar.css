@@ -1,4 +1,4 @@
-/* The selected card's floating toolbar and its menu. */
+/* The selected card's floating toolbar, and the menu it shares with the board title. */
 
 .card-toolbar {
   position: fixed;
@@ -23,7 +23,8 @@
   cursor: default;
 }
 
-.card-toolbar button {
+.card-toolbar button,
+.action-menu-list button {
   min-height: 32px;
   border: 0;
   border-radius: 8px;
@@ -34,21 +35,23 @@
   font-weight: 600;
 }
 
-.card-toolbar button:is(:hover, :focus-visible, [aria-expanded='true']) {
+.card-toolbar button:is(:hover, :focus-visible, [aria-expanded='true']),
+.action-menu-list button:is(:hover, :focus-visible) {
   background: var(--surface-soft);
 }
 
-.card-toolbar button:focus-visible {
+.card-toolbar button:focus-visible,
+.action-menu-list button:focus-visible {
   outline-offset: -2px;
 }
 
-.card-menu {
+.action-menu {
   position: relative;
 }
 
-.card-menu-list {
+.action-menu-list {
   position: absolute;
-  z-index: 1;
+  z-index: 7;
   width: 250px;
   max-width: calc(100vw - 16px);
   padding: 4px;
@@ -59,13 +62,13 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
 }
 
-.card-menu-section + .card-menu-section {
+.action-menu-section + .action-menu-section {
   margin-top: 4px;
   padding-top: 4px;
   border-top: 1px solid var(--line);
 }
 
-.card-menu-heading {
+.action-menu-heading {
   display: block;
   padding: 4px 10px;
   color: var(--muted);
@@ -73,7 +76,7 @@
   font-weight: 700;
 }
 
-.card-menu-list button {
+.action-menu-list button {
   display: block;
   width: 100%;
   text-align: left;
@@ -81,47 +84,48 @@
 }
 
 /* Choices side by side: the chosen one is filled in instead of ticked. */
-.card-menu-section.is-inline {
+.action-menu-section.is-inline {
   display: flex;
   flex-wrap: wrap;
 }
 
-.is-inline .card-menu-heading {
+.is-inline .action-menu-heading {
   flex: 0 0 100%;
 }
 
-.card-menu-list .is-inline button {
+.action-menu-list .is-inline button {
   flex: 1;
   width: auto;
   padding-inline: 4px;
   text-align: center;
 }
 
-.card-menu-list .is-inline button::before {
+.action-menu-list .is-inline button::before {
   content: none;
 }
 
-.card-menu-list .is-inline [aria-checked='true'] {
+.action-menu-list .is-inline [aria-checked='true'] {
   background: var(--accent);
   color: var(--on-accent, var(--ink));
 }
 
-.card-menu-list [role='menuitemradio']::before {
+.action-menu-list [role='menuitemradio']::before {
   content: '';
   display: inline-block;
   width: 1.4em;
 }
 
-.card-menu-list [aria-checked='true']::before {
+.action-menu-list [aria-checked='true']::before {
   content: '✓';
 }
 
-.card-menu-list button.danger {
+.action-menu-list button.danger {
   color: var(--danger, #8d352d);
 }
 
 @media (pointer: coarse) {
-  .card-toolbar button {
+  .card-toolbar button,
+  .action-menu-list button {
     min-height: 40px;
   }
 }

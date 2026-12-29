@@ -1,18 +1,35 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 
-export type CardMenuItem = { id: string; label: string; checked?: boolean; danger?: boolean; run: () => void }
-export type CardMenuSection = {
+export type ActionMenuItem = {
+  id: string
+  label: string
+  checked?: boolean
+  danger?: boolean
+  run: () => void
+}
+export type ActionMenuSection = {
   id: string
   label?: string
   /** Shows the choices side by side. */
   inline?: boolean
-  items: CardMenuItem[]
+  items: ActionMenuItem[]
 }
 
 const EDGE = 8
 
-/** The “⋯” button and its menu. Sections with a label offer one choice each, such as the card's group. */
-export function CardMenu({ label, sections }: { label: string; sections: CardMenuSection[] }) {
+/** A button and its menu. Sections with a label offer one choice each, such as the card's group. */
+export function ActionMenu({
+  label,
+  title = label,
+  trigger,
+  sections,
+}: {
+  label: string
+  /** The button's tooltip, when the label is too long for one. */
+  title?: string
+  trigger: string
+  sections: ActionMenuSection[]
+}) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -70,30 +87,30 @@ export function CardMenu({ label, sections }: { label: string; sections: CardMen
     items[next]?.focus()
   }
   return (
-    <div className="card-menu" onKeyDown={onKeyDown}>
+    <div className="action-menu" onKeyDown={onKeyDown}>
       <button
         ref={triggerRef}
         type="button"
         aria-label={label}
-        title="More actions"
+        title={title}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((current) => !current)}
       >
-        ⋯
+        {trigger}
       </button>
       {open && (
-        <div ref={menuRef} id={id} className="card-menu-list" role="menu" aria-label={label}>
+        <div ref={menuRef} id={id} className="action-menu-list" role="menu" aria-label={label}>
           {sections.map((section) => (
             <div
               key={section.id}
-              className={`card-menu-section ${section.inline ? 'is-inline' : ''}`}
+              className={`action-menu-section ${section.inline ? 'is-inline' : ''}`}
               role="group"
               aria-label={section.label}
             >
               {section.label && (
-                <span className="card-menu-heading" aria-hidden="true">
+                <span className="action-menu-heading" aria-hidden="true">
                   {section.label}
                 </span>
               )}
