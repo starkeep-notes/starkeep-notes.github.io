@@ -1,5 +1,9 @@
 import type { Note } from '../data/types'
 import { DocumentPreview } from '../document/DocumentPreview'
+import { ClippedContent } from './ClippedContent'
+
+/** Enough to fill the tallest card; the rest would be cut off anyway. */
+const MAX_BLOCKS = 12
 
 /** What a card shows, on the board and in the copy that follows the pointer during a drag. */
 export function BoardCardContent({
@@ -24,11 +28,11 @@ export function BoardCardContent({
             ? ' · {{ }}'
             : ' · Template'}
         </span>
-        <div className="widget-card-content">
+        <ClippedContent className="widget-card-content">
           <DocumentPreview
             document={note.content}
             notes={notes}
-            maxBlocks={3}
+            maxBlocks={MAX_BLOCKS}
             excludeImages
             className="widget-card-document"
             onBlockChange={(id, patch) =>
@@ -61,7 +65,7 @@ export function BoardCardContent({
                 </figcaption>
               </figure>
             ))}
-        </div>
+        </ClippedContent>
       </>
     )
   return (
@@ -75,7 +79,9 @@ export function BoardCardContent({
         }}
       >
         <strong>{note.title}</strong>
-        <DocumentPreview document={note.content} notes={notes} maxBlocks={2} className="board-note-preview" />
+        <ClippedContent className="board-note-preview">
+          <DocumentPreview document={note.content} notes={notes} maxBlocks={MAX_BLOCKS} />
+        </ClippedContent>
       </button>
       <div className="board-card-footer">
         <small>{new Date(note.updatedAt).toLocaleDateString()}</small>

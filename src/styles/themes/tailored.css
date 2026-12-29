@@ -215,7 +215,7 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
-  :is(button:not(.style-dot, .board-resize-edge), select, input, textarea) {
+  :is(button:not(.style-dot), select, input, textarea) {
     border-radius: 4px;
   }
   :is(input, select, textarea):not(.title-input) {
@@ -306,8 +306,7 @@
   :is(
     .rich-format-toolbar button:is(:hover, .active),
     .language-tip > span:first-child,
-    .widget-card-content p mark,
-    .board-resize-edge:not(:hover, :focus-visible)
+    .widget-card-content p mark
   ) {
     background: var(--accent);
     color: var(--on-accent);
@@ -416,6 +415,14 @@
 
   .group-size-picker {
     border-radius: 4px;
+  }
+
+  .card-height-1:is(.board-widget-card, .board-note-card) {
+    padding-top: 18px;
+  }
+  .card-height-1:is(.board-widget-card, .board-note-card)::before,
+  .card-height-1 :is(.widget-card-label, .board-card-open)::before {
+    display: none !important; /* over the wide-card rules below */
   }
 
   /* Swatch, monogram tag and faint monogram, only on cards with room for them. */

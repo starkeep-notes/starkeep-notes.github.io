@@ -19,8 +19,8 @@ export type Note = {
   widgetHidden?: boolean
   widgetOrder?: number
   widgetSize?: 'small' | 'medium' | 'large' | 'wide' | FineSizeStep
-  /** Persisted board-note width, expressed as a grid step. */
-  boardSize?: 'tiny' | 'small' | 'medium' | 'large' | Exclude<FineSizeStep, 'step-7' | 'step-8'>
+  /** Persisted board-note width, in eighths of the row. */
+  boardSize?: 'tiny' | 'small' | 'medium' | 'large' | FineSizeStep
   /** Persisted card height. */
   boardHeight?: 'short' | 'medium' | 'tall' | Exclude<FineSizeStep, 'step-6' | 'step-7' | 'step-8'>
   widgetHeight?: 'short' | 'medium' | 'tall' | Exclude<FineSizeStep, 'step-6' | 'step-7' | 'step-8'>

@@ -1,7 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 export type CardMenuItem = { id: string; label: string; checked?: boolean; danger?: boolean; run: () => void }
-export type CardMenuSection = { id: string; label?: string; items: CardMenuItem[] }
+export type CardMenuSection = {
+  id: string
+  label?: string
+  /** Shows the choices side by side. */
+  inline?: boolean
+  items: CardMenuItem[]
+}
 
 const EDGE = 8
 
@@ -42,8 +48,9 @@ export function CardMenu({ label, sections }: { label: string; sections: CardMen
     const items = menuItems()
     const index = items.indexOf(document.activeElement as HTMLElement)
     let next = -1
-    if (event.key === 'ArrowDown') next = (index + 1) % items.length
-    else if (event.key === 'ArrowUp') next = (index <= 0 ? items.length : index) - 1
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % items.length
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft')
+      next = (index <= 0 ? items.length : index) - 1
     else if (event.key === 'Home') next = 0
     else if (event.key === 'End') next = items.length - 1
     else if (
@@ -79,7 +86,12 @@ export function CardMenu({ label, sections }: { label: string; sections: CardMen
       {open && (
         <div ref={menuRef} id={id} className="card-menu-list" role="menu" aria-label={label}>
           {sections.map((section) => (
-            <div key={section.id} className="card-menu-section" role="group" aria-label={section.label}>
+            <div
+              key={section.id}
+              className={`card-menu-section ${section.inline ? 'is-inline' : ''}`}
+              role="group"
+              aria-label={section.label}
+            >
               {section.label && (
                 <span className="card-menu-heading" aria-hidden="true">
                   {section.label}

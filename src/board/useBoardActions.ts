@@ -39,8 +39,8 @@ export function useBoardActions(
           ...boardCardOrderPatch(nextBoardCardOrder(destination)),
         }
       }
-      // Moving a card is not an edit, so it keeps its date.
-      const updated = { ...note, ...cardPatch, updatedAt: changesBoard ? note.updatedAt : Date.now() }
+      // Moving, resizing or pinning a card is not an edit, so it keeps its date.
+      const updated = { ...note, ...cardPatch, updatedAt: 'content' in patch ? Date.now() : note.updatedAt }
       markCardEdit()
       setNotes((current) => current.map((item) => (item.id === note.id ? updated : item)))
       await notesRepository.save(updated)

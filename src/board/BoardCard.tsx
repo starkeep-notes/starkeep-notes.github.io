@@ -1,10 +1,11 @@
 import { useDraggable } from '@dnd-kit/core'
 import type { Board, BoardGroup, Note } from '../data/types'
 import { BoardCardContent } from './BoardCardContent'
-import { ResizeEdgeHandle } from './ResizeEdgeHandle'
+import { ResizeCorner } from './ResizeCorner'
+import type { GridSize } from './gridResize'
 import { CardToolbar, type CardActions } from './CardToolbar'
 import { boardCardLayoutPatch } from './boardPlacement'
-import { boardCardClasses, HEIGHT_STEPS, NOTE_WIDTH_STEPS, WIDGET_WIDTH_STEPS } from './boardLayout'
+import { boardCardClasses } from './boardLayout'
 
 type Props = {
   note: Note
@@ -14,13 +15,10 @@ type Props = {
   selected: boolean
   /** False during a drag, when the toolbar would cover places to drop the card. */
   showToolbar: boolean
-  resizing: boolean
-  resizeWidth: number
-  resizeHeight: number
+  size: GridSize
   actions: CardActions
   onSelect: () => void
-  onResizePreview: (axis: 'width' | 'height', value: number) => void
-  onResizeEnd: (axis: 'width' | 'height') => void
+  onResizePreview: (size?: GridSize) => void
   onRef: (element: HTMLElement | null) => void
 }
 
@@ -31,25 +29,21 @@ export function BoardCard({
   groups,
   selected,
   showToolbar,
-  resizing,
-  resizeWidth,
-  resizeHeight,
+  size,
   actions,
   onSelect,
   onResizePreview,
-  onResizeEnd,
   onRef,
 }: Props) {
   const { onEdit, onUpdate } = actions
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: note.id })
   const isWidget = Boolean(note.isWidget)
   const key = isWidget ? 'widget' : 'note'
-  const widthSteps = isWidget ? WIDGET_WIDTH_STEPS : NOTE_WIDTH_STEPS
   const setCardRef = (element: HTMLElement | null) => {
     setNodeRef(element)
     onRef(element)
   }
-  const classes = boardCardClasses(note, resizeWidth, resizeHeight)
+  const classes = boardCardClasses(note, size.width, size.height)
   return (
     <article
       ref={setCardRef}
@@ -67,47 +61,29 @@ export function BoardCard({
           onSelect()
         }
       }}
-      className={`${classes} ${selected ? 'selected' : ''} ${resizing ? 'resize-mode' : ''} ${isDragging ? 'is-dragging' : ''}`}
+      className={`${classes} ${selected ? 'selected' : ''} ${isDragging ? 'is-dragging' : ''}`}
     >
-      {showToolbar && (
-        <CardToolbar
-          note={note}
-          boards={boards}
-          groups={groups}
-          resizing={resizing}
-          width={resizeWidth}
-          height={resizeHeight}
-          widthSteps={widthSteps}
-          {...actions}
-        />
-      )}
+      {showToolbar && <CardToolbar note={note} boards={boards} groups={groups} size={size} {...actions} />}
       <BoardCardContent
         note={note}
         notes={notes}
         onOpen={onEdit}
         onContentChange={(content) => onUpdate({ content })}
       />
-      {resizing && (
-        <>
-          <ResizeEdgeHandle
-            axis="horizontal"
-            label={note.title}
-            value={resizeWidth}
-            maximum={widthSteps.length}
-            onPreview={(value) => onResizePreview('width', value)}
-            onCommit={(value) => onUpdate(boardCardLayoutPatch(note, { width: value }))}
-            onEnd={() => onResizeEnd('width')}
-          />
-          <ResizeEdgeHandle
-            axis="vertical"
-            label={note.title}
-            value={resizeHeight}
-            maximum={HEIGHT_STEPS.length}
-            onPreview={(value) => onResizePreview('height', value)}
-            onCommit={(value) => onUpdate(boardCardLayoutPatch(note, { height: value }))}
-            onEnd={() => onResizeEnd('height')}
-          />
-        </>
+      {showToolbar && (
+        <ResizeCorner
+          kind="card"
+          size={size}
+          onPreview={onResizePreview}
+          onCommit={(next) =>
+            onUpdate(
+              boardCardLayoutPatch(note, {
+                width: next.width === size.width ? undefined : next.width,
+                height: next.height === size.height ? undefined : next.height,
+              }),
+            )
+          }
+        />
       )}
     </article>
   )

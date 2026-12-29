@@ -3,7 +3,9 @@ import type { BoardGroup } from '../data/types'
 import type { BoardSelection } from './useBoardSelection'
 import { CardGrid } from './UngroupedCards'
 import { dropAreaProps } from './dropTarget'
-import { ResizeEdgeHandle } from './ResizeEdgeHandle'
+import { ResizeCorner } from './ResizeCorner'
+
+const HEIGHTS = ['compact', 'normal', 'tall'] as const
 
 export function BoardGroupSection({
   group,
@@ -27,16 +29,14 @@ export function BoardGroupSection({
 }) {
   const key = `group:${group.id}`
   const selected = selection.selectedGroupId === group.id
-  const resizing = selection.resizeTarget === key
-  const width = selection.resizeValue(`${key}:width`, group.columnSpan)
-  const height = selection.resizeValue(
-    `${key}:height`,
-    group.verticalSize === 'compact' ? 1 : group.verticalSize === 'tall' ? 3 : 2,
-  )
+  const { width, height } = selection.sizeOf(key, {
+    width: group.columnSpan,
+    height: HEIGHTS.indexOf(group.verticalSize) + 1,
+  })
   return (
     <section
       ref={onRef}
-      className={`board-widget-group group-span-${width} group-height-${height === 1 ? 'compact' : height === 3 ? 'tall' : 'normal'} ${selected ? 'selected' : ''} ${resizing ? 'resize-mode' : ''} ${isDropTarget ? 'is-drop-target' : ''}`}
+      className={`board-widget-group group-span-${width} group-height-${HEIGHTS[height - 1]} ${selected ? 'selected' : ''} ${isDropTarget ? 'is-drop-target' : ''}`}
       {...dropAreaProps(group.id)}
       aria-labelledby={`widget-group-${group.id}`}
       tabIndex={0}
@@ -73,36 +73,26 @@ export function BoardGroupSection({
             >
               Rename
             </button>
-            <button type="button" onClick={() => selection.toggleResize(key)}>
-              {resizing ? 'Done resize' : 'Resize'}
-            </button>
-            {resizing && (
-              <label className="group-size-picker">
-                Width
-                <select
-                  value={group.columnSpan}
-                  onChange={(event) =>
-                    onUpdate({ columnSpan: Number(event.target.value) as BoardGroup['columnSpan'] })
-                  }
-                >
-                  {[1, 2, 3, 4].map((span) => (
-                    <option key={span} value={span}>
-                      {span} columns
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <label className="group-size-picker">
+              Width
+              <select
+                value={group.columnSpan}
+                onChange={(event) =>
+                  onUpdate({ columnSpan: Number(event.target.value) as BoardGroup['columnSpan'] })
+                }
+              >
+                {[1, 2, 3, 4].map((span) => (
+                  <option key={span} value={span}>
+                    {span === 1 ? '1 column' : `${span} columns`}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               type="button"
               onClick={() =>
                 onUpdate({
-                  verticalSize:
-                    group.verticalSize === 'compact'
-                      ? 'normal'
-                      : group.verticalSize === 'normal'
-                        ? 'tall'
-                        : 'compact',
+                  verticalSize: HEIGHTS[(HEIGHTS.indexOf(group.verticalSize) + 1) % HEIGHTS.length],
                 })
               }
             >
@@ -119,31 +109,18 @@ export function BoardGroupSection({
           {cardCount === 0 ? <p className="board-drop-hint">Drop a card here</p> : children}
         </CardGrid>
       )}
-      {resizing && (
-        <>
-          <ResizeEdgeHandle
-            container="group"
-            axis="horizontal"
-            label={group.name}
-            value={width}
-            maximum={4}
-            onPreview={(value) => selection.previewResize(`${key}:width`, value)}
-            onCommit={(span) => onUpdate({ columnSpan: span as BoardGroup['columnSpan'] })}
-            onEnd={() => selection.clearResizePreview(`${key}:width`)}
-          />
-          <ResizeEdgeHandle
-            container="group"
-            axis="vertical"
-            label={group.name}
-            value={height}
-            maximum={3}
-            onPreview={(value) => selection.previewResize(`${key}:height`, value)}
-            onCommit={(value) =>
-              onUpdate({ verticalSize: value === 1 ? 'compact' : value === 2 ? 'normal' : 'tall' })
-            }
-            onEnd={() => selection.clearResizePreview(`${key}:height`)}
-          />
-        </>
+      {selected && (
+        <ResizeCorner
+          kind="group"
+          size={{ width, height }}
+          onPreview={(size) => selection.previewResize(key, size)}
+          onCommit={(size) =>
+            onUpdate({
+              columnSpan: size.width as BoardGroup['columnSpan'],
+              verticalSize: HEIGHTS[size.height - 1],
+            })
+          }
+        />
       )}
     </section>
   )

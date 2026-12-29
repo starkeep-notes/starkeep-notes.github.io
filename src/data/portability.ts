@@ -60,7 +60,7 @@ const isOptionalBoardSize = (value: unknown) =>
   value === 'small' ||
   value === 'medium' ||
   value === 'large' ||
-  isFineSizeStep(value, 6)
+  isFineSizeStep(value, 8)
 const isOptionalVerticalSize = (value: unknown) =>
   value === undefined ||
   value === 'short' ||
