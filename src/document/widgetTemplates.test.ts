@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { plainContent } from '../editor/editorDraft'
 import { createTemplateValues, renderWidgetTemplate, widgetPresets } from './widgetTemplates'
 import { parseWidgetDocument } from './widgetDocument'
+import { validateWidgetSyntax } from '../editor/widgetSyntax'
 import type { Note } from '../data/types'
 
 const makeNote = (overrides: Partial<Note> = {}): Note => {
@@ -27,6 +28,17 @@ describe('novelty widget presets', () => {
       'countdown',
       'lifeAdaptation',
     ])
+  })
+
+  it('provides pick and stocks presets that start unpicked and pass validation', () => {
+    const blocks = widgetPresets
+      .filter((preset) => /^\[(pick|stocks):/.test(preset.template))
+      .flatMap((preset) => {
+        expect(validateWidgetSyntax(preset.template)).toEqual([])
+        return parseWidgetDocument(preset.template).blocks
+      })
+    expect(blocks.map((block) => block.type)).toEqual(['pick', 'pick', 'pick', 'pick', 'pick', 'stocks'])
+    expect(blocks.every((block) => block.type !== 'pick' || block.result === '')).toBe(true)
   })
 })
 
