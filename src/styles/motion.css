@@ -1,0 +1,55 @@
+/* Hover movement, and turning it off for people who prefer reduced motion. Must stay last of the shared files. */
+
+.sidebar nav a,
+.rail-new,
+.primary-button,
+.list-new,
+.note-list-item,
+.collection-row,
+.portability-card {
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.rail-new:hover,
+.primary-button:hover,
+.list-new:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell,
+  .sidebar,
+  .sidebar nav a,
+  .rail-new,
+  .primary-button,
+  .list-new,
+  .note-list-item,
+  .collection-row,
+  .portability-card,
+  .board-card {
+    transition: none;
+  }
+
+  .board-card:hover,
+  .board-card:focus-within,
+  :root[data-theme='quiet'] .board-card:hover,
+  :root[data-theme='quiet'] .board-card:focus-within,
+  .rail-new:hover,
+  .primary-button:hover,
+  .list-new:hover {
+    transform: none;
+  }
+
+  .board-card {
+    transform: none !important;
+  }
+
+  .resize-mode .board-resize-edge {
+    animation: none;
+  }
+}

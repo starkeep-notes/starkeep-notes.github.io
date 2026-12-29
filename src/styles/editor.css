@@ -1,0 +1,225 @@
+/* The editor window: header, title, Note/Widget switch and template picker. */
+
+.editor-collection {
+  max-width: 280px;
+  margin-top: 4px;
+}
+
+.editor-panel {
+  margin: 0 auto;
+  width: min(100%, 980px);
+  max-width: 980px;
+  max-height: calc(100vh - 48px);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px clamp(24px, 4.3vw, 64px) 60px;
+  border: var(--border-width) solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 10px 10px 0 color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.editor-header {
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 34px;
+}
+
+.save-state {
+  color: var(--muted);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.save-failed {
+  color: #b25b50;
+}
+
+.title-input {
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  border: 0;
+  padding: 0 0 10px;
+  font-family: Caveat, cursive;
+  font-size: clamp(48px, 5vw, 64px);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.editor-modal {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 40px);
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+
+.editor-close {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.editor-close:hover {
+  background: var(--accent);
+  color: var(--on-accent, var(--ink));
+}
+
+.editor-header .save-state {
+  margin-left: auto;
+}
+
+.editor-mode-label {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.editor-mode-label.active {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.editor-mode-toggle {
+  display: inline-flex;
+  margin-bottom: 18px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.editor-mode-toggle button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.editor-mode-toggle button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.widget-template-picker {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  margin: 12px 0;
+}
+
+.widget-template-picker label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.widget-template-picker select {
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.widget-inline-preview {
+  min-height: 82px;
+  padding: 12px 14px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: 12px;
+  color: #1f2430;
+}
+
+.widget-inline-preview.preview-ink {
+  color: #f9f2df;
+}
+
+.widget-inline-preview > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+  text-transform: uppercase;
+}
+
+.widget-inline-preview p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.widget-inline-preview p:first-of-type {
+  font-family: Caveat, cursive;
+  font-size: 22px;
+}
+
+.widget-editor-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.widget-editor-options .style-dot {
+  width: 22px;
+  height: 22px;
+}
+
+.editor-back {
+  color: var(--muted);
+}
+
+.title-input:focus {
+  border-color: var(--accent);
+}
+
+.editor-collection select {
+  max-width: 240px;
+  padding: 7px 10px;
+  border-width: var(--border-width);
+  border-radius: 10px;
+}
+
+:root[data-theme='dark'] .title-input {
+  color: var(--accent);
+}
+
+@media (max-width: 580px) {
+  .editor-panel {
+    padding: 24px 20px 48px;
+  }
+
+  .title-input {
+    font-size: 48px;
+  }
+}

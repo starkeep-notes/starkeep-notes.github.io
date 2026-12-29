@@ -1,0 +1,82 @@
+/* Fonts, and the colours and sizes of the Sticker, Quiet minimal and Dark ink themes. */
+
+:root {
+  font-synthesis: weight;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #fffdf7;
+  --surface: #fff;
+  --surface-soft: #fff4c2;
+  --ink: #1f2430;
+  --muted: #555a68;
+  --line: #1f2430;
+  --accent: #ffd84d;
+  --accent-soft: #ffd84d;
+  --sidebar: #fff4c2;
+  --shadow: 4px 4px 0 #1f2430;
+  --border-width: 2px;
+  --rail-width: 76px;
+  --list-width: 280px;
+  --card-radius: 16px;
+  --board-card-shadow: 5px 5px 0 var(--ink);
+  --board-highlight: #fff4c2;
+}
+
+@font-face {
+  font-family: Caveat;
+  src: url('/caveat-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url('/inter-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Yellow is unreadable as text on light paper. */
+:root:is([data-theme='sticker'], [data-theme='quiet']) {
+  --link: #755200;
+}
+
+:root[data-theme='quiet'] {
+  --paper: #fbfaf6;
+  --surface: #fbfaf6;
+  --surface-soft: #f4f1e8;
+  --ink: #1f2430;
+  --muted: #555a68;
+  --line: #e2dfd5;
+  --accent: #ffd84d;
+  --accent-soft: #f4f1e8;
+  --sidebar: #fbfaf6;
+  --shadow: none;
+  --border-width: 1px;
+  --rail-width: 64px;
+  --list-width: 300px;
+  --card-radius: 0px;
+  --board-card-shadow: 0 6px 20px rgba(31, 36, 48, 0.06);
+  --board-highlight: #f4f1e8;
+}
+
+:root[data-theme='dark'] {
+  --paper: #1f2430;
+  --surface: #212736;
+  --surface-soft: #262d3d;
+  --ink: #f4efe2;
+  --muted: #a9b0bf;
+  --line: #323a4d;
+  --accent: #ffd84d;
+  --accent-soft: #262d3d;
+  --sidebar: #141821;
+  --shadow: none;
+  --border-width: 1px;
+  --rail-width: 76px;
+  --list-width: 290px;
+  --card-radius: 14px;
+  --board-card-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  --board-highlight: #333747;
+  --on-accent: #1f2430;
+  --danger: #eb9b90;
+}

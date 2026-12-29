@@ -5,20 +5,21 @@
 - The app stores notebook data in IndexedDB through Dexie; keep persistence origin-local and preserve backup/import behavior.
 - Routing uses `HashRouter` for GitHub Pages compatibility. Keep routes refreshable under the deployed static site.
 - Start with this source map; follow imports only when the task crosses a module boundary:
-  - `src/App.tsx`: application shell, hash routes and global navigation.
-  - `src/WidgetsPage.tsx`, `src/CollectionsPage.tsx`, `src/PortabilityPage.tsx`: templates, collections and backup screens.
-  - `src/NotesPage.tsx`: board, notes library, collections, trash and board interactions.
-  - `src/CommandMenu.tsx`, `src/shortcuts.ts`: the Ctrl+K menu and which keys trigger what.
-  - `src/QuickCapture.tsx`, `src/captureCard.ts`: the board's capture box and how typed text becomes a card.
-  - `src/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
-  - `src/WidgetPreview.tsx`, `src/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.
-  - `src/blockControls.ts`: moving, duplicating and deleting blocks in the visual editor.
-  - `src/WidgetVisualEditor.tsx`: shared Tiptap canvas and formatting toolbar; `src/SyntaxCodeEditor.tsx` is the raw syntax view.
-  - `src/widgetDocument.ts`: canonical document AST plus syntax parsing/serialization; `src/widgetDocumentAdapter.ts` maps the AST to Tiptap JSON.
-  - `src/types.ts`, `src/db.ts`, `src/notesRepository.ts`: domain records, Dexie schema and note persistence.
-  - `src/portability.ts`: backup validation, export and import/merge behavior.
-  - `src/Notebook.css`, `src/Widgets.css`, `src/BoardGroups.css`, `src/App.css`: UI styling by surface.
-  - `src/*.test.ts`: Vitest unit tests next to the domain/editor modules.
+  - `src/app/App.tsx`: application shell, hash routes and global navigation.
+  - `src/pages/WidgetsPage.tsx`, `src/pages/CollectionsPage.tsx`, `src/pages/PortabilityPage.tsx`: templates, collections and backup screens.
+  - `src/notebook/`: `NotebookPage.tsx` holds the notes, active board and search text shared by the board, notes list and trash; hooks load and create notes.
+  - `src/board/`: `BoardPage.tsx` lays out the board; `useBoardActions.ts` saves changes to cards, groups and boards; other hooks cover selection, settings, dragging and arrow keys.
+  - `src/app/CommandMenu.tsx`, `src/app/shortcuts.ts`: the Ctrl+K menu and which keys trigger what.
+  - `src/board/QuickCapture.tsx`, `src/board/captureCard.ts`: the board's capture box and how typed text becomes a card.
+  - `src/editor/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
+  - `src/editor/WidgetPreview.tsx`, `src/editor/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.
+  - `src/editor/blockControls.ts`: moving, duplicating and deleting blocks in the visual editor.
+  - `src/editor/WidgetVisualEditor.tsx`: shared Tiptap canvas and formatting toolbar; `src/editor/SyntaxCodeEditor.tsx` is the raw syntax view.
+  - `src/document/widgetDocument.ts`: canonical document AST plus syntax parsing/serialization; `src/editor/widgetDocumentAdapter.ts` maps the AST to Tiptap JSON.
+  - `src/data/types.ts`, `src/data/db.ts`, `src/data/notesRepository.ts`: domain records, Dexie schema and note persistence.
+  - `src/data/portability.ts`: backup validation, export and import/merge behavior.
+  - `src/styles/`: one stylesheet per area, each with a header saying what it covers. `index.css` sets the order; colours and sizes live in `tokens.css`; `themes/` holds the two themes with their own stylesheet.
+  - `src/**/*.test.ts`: Vitest unit tests next to the domain/editor modules.
 - Treat `references/` as design/reference material, not application runtime code.
 - Notes and widgets share the canonical editor-neutral document AST; Tiptap visual editing and the syntax editor are views over that document. Keep dynamic tokens and formatting marks structured in storage and serialize them only at the syntax/export boundary.
 - Don’t broadly scan the repository by default. Read the mapped owner and its directly related tests first; expand the search only when a dependency or behavior crosses that boundary.
