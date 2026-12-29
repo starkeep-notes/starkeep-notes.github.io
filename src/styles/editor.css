@@ -100,9 +100,16 @@
   color: var(--ink);
 }
 
+.editor-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
 .editor-mode-toggle {
   display: inline-flex;
-  margin-bottom: 18px;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 999px;

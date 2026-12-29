@@ -246,7 +246,6 @@
   .text-button.danger,
   .error-message,
   .save-failed,
-  .note-list-action.danger:hover,
   .image-picker-error {
     color: #96261f;
   }
@@ -753,8 +752,7 @@
   .note-list-open > strong {
     font-size: 21px;
   }
-  .note-list-open small,
-  .note-list-action {
+  .note-list-open small {
     font-size: 12px;
   }
   .note-list-open p {

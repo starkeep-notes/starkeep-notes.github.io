@@ -27,9 +27,16 @@ import { ImagePicker } from './ImagePicker'
 import type { EmbeddedImage } from './imageSearch'
 import { boardCardBoardId } from '../board/boardPlacement'
 
-type Props = { note: Note; onSaved: (note: Note) => void; onClose: () => void; backLabel?: string }
+type Props = {
+  note: Note
+  onSaved: (note: Note) => void
+  onClose: () => void
+  /** Moves the note to the trash, or back out of it. */
+  onTrashChange: () => void
+  backLabel?: string
+}
 
-export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: Props) {
+export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 'All notes' }: Props) {
   const widgetEditorRef = useRef<WidgetVisualEditorHandle>(null)
   const titleRef = useRef(note.title)
   const collectionIdRef = useRef(note.collectionId ?? '')
@@ -147,12 +154,21 @@ export function NoteEditor({ note, onSaved, onClose, backLabel = 'All notes' }: 
             × Close
           </button>
         </div>
-        <div className="editor-mode-toggle" role="group" aria-label="Content mode">
-          <button type="button" className={!isWidget ? 'active' : ''} onClick={() => changeMode(false)}>
-            Note
-          </button>
-          <button type="button" className={isWidget ? 'active' : ''} onClick={() => changeMode(true)}>
-            Widget
+        <div className="editor-mode-row">
+          <div className="editor-mode-toggle" role="group" aria-label="Content mode">
+            <button type="button" className={!isWidget ? 'active' : ''} onClick={() => changeMode(false)}>
+              Note
+            </button>
+            <button type="button" className={isWidget ? 'active' : ''} onClick={() => changeMode(true)}>
+              Widget
+            </button>
+          </div>
+          <button
+            type="button"
+            className={`text-button ${note.deletedAt ? '' : 'danger'}`}
+            onClick={onTrashChange}
+          >
+            {note.deletedAt ? 'Restore' : 'Move to trash'}
           </button>
         </div>
         <input
