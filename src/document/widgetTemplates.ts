@@ -1,5 +1,5 @@
 import type { Note } from '../data/types'
-import { serializeInlineParts } from './widgetDocument'
+import { serializeInlineParts, serializeWidgetDocument } from './widgetDocument'
 
 export type WidgetStyle = 'cream' | 'yellow' | 'blue' | 'green' | 'ink'
 
@@ -12,6 +12,12 @@ export type WidgetTemplate = {
   accent: WidgetStyle
   updatedAt?: number
 }
+
+const pickTemplate = (label: string, options: string[]) =>
+  serializeWidgetDocument({
+    type: 'document',
+    blocks: [{ type: 'pick', id: 'pick', label, result: '', options }],
+  })
 
 export const widgetPresets: WidgetTemplate[] = [
   {
@@ -46,6 +52,98 @@ export const widgetPresets: WidgetTemplate[] = [
     template:
       '[life-adaptation: {"when":"lemons","wisdom":"make lemonade","response":"sell it as a subscription","result":""}]',
     accent: 'green',
+  },
+  {
+    id: 'fortune-cookie',
+    name: 'Fortune cookie',
+    category: 'Novelty',
+    description: 'Suspiciously specific advice, one press at a time.',
+    template: pickTemplate('Fortune cookie', [
+      'Do not refactor the working code five minutes before dinner.',
+      'The tab you closed was the one you needed.',
+      'A short walk will solve what three hours of staring did not.',
+      'Someone will soon ask if you have a minute. It will not be a minute.',
+      'Today is a good day to rename one file and call it progress.',
+      'The answer is in the notes you have been avoiding.',
+      'Beware of any task described as quick.',
+      'You will find the missing sock after buying new socks.',
+      'Great things await you after a glass of water.',
+      'Your next good idea will arrive in the shower, far from any pen.',
+    ]),
+    accent: 'yellow',
+  },
+  {
+    id: 'excuse-generator',
+    name: 'Excuse generator',
+    category: 'Novelty',
+    description: 'Plausible reasons why it is not done yet.',
+    template: pickTemplate('Excuse generator', [
+      'The task is done in spirit. The files are catching up.',
+      'I was waiting for the right font.',
+      'It worked until somebody looked at it.',
+      'I am letting the idea rest, like dough.',
+      'My to-do list is doing a silent retreat.',
+      'I finished it, but in a dream.',
+      'The deadline and I remember things differently.',
+      'I made a plan so good that I had to admire it.',
+      'Mercury is in a meeting.',
+      'I was busy organizing the folder where it will go.',
+    ]),
+    accent: 'blue',
+  },
+  {
+    id: 'life-coach',
+    name: 'AI-free life coach',
+    category: 'Novelty',
+    description: 'Firm guidance from no intelligence whatsoever.',
+    template: pickTemplate('AI-free life coach', [
+      'Have you tried turning yourself off and on again?',
+      'Drink water. Then blame something else.',
+      'You miss every nap you do not take.',
+      'Believe in yourself, but save your work first.',
+      'Start small. Smaller. That is still too big.',
+      'Be the person your to-do list thinks you are.',
+      'If at first you do not succeed, have lunch.',
+      'Your best is enough. Your average is also quite nice.',
+      'Stand up, stretch, and sit down like you mean it.',
+      'Let it go. If it was important, it will send an email.',
+    ]),
+    accent: 'green',
+  },
+  {
+    id: 'side-projects',
+    name: 'Side-project incubator',
+    category: 'Novelty',
+    description: 'Another idea you will not be able to ignore.',
+    template: pickTemplate('Side-project incubator', [
+      'A weather app, but only for your desk.',
+      'A museum of your unfinished drafts.',
+      'A map of every bench you have liked.',
+      'A tiny radio station for your houseplants.',
+      'A dictionary of words your family made up.',
+      'A calendar that only knows about snacks.',
+      'A field guide to the birds outside one window.',
+      'A newsletter with exactly one reader.',
+      'A cookbook of meals that need one pan and no patience.',
+      'A board game about waiting for the bus.',
+    ]),
+    accent: 'cream',
+  },
+  {
+    id: 'decision-maker',
+    name: 'Decision maker',
+    category: 'Novelty',
+    description: 'Type your options and let it choose.',
+    template: pickTemplate('What’s for dinner?', ['Noodles', 'Rice', 'Leftovers']),
+    accent: 'ink',
+  },
+  {
+    id: 'mood-market',
+    name: 'Mood market',
+    category: 'Novelty',
+    description: 'Made-up daily prices for things that matter.',
+    template: '[stocks: "Mood market" | "Motivation" | "Curiosity" | "Snack supply"]',
+    accent: 'blue',
   },
   {
     id: 'welcome',

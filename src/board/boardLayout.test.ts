@@ -37,8 +37,8 @@ describe('card sizes', () => {
     expect([undefined, 2 as never, 'step-6' as never].map((size) => cardHeight(size, 3))).toEqual([3, 3, 3])
   })
 
-  it('starts widgets with buttons or fields tall enough to use', () => {
-    const widget = (type: 'counter' | 'countdown'): Note => ({
+  it('starts widgets with buttons, fields or a list tall enough to use', () => {
+    const widget = (type: 'counter' | 'countdown' | 'pick' | 'stocks'): Note => ({
       id: type,
       title: type,
       isWidget: true,
@@ -47,6 +47,8 @@ describe('card sizes', () => {
       updatedAt: 0,
     })
     expect(boardCardLayout(widget('counter')).height).toBe(3)
+    expect(boardCardLayout(widget('pick')).height).toBe(3)
+    expect(boardCardLayout(widget('stocks')).height).toBe(3)
     expect(boardCardLayout(widget('countdown')).height).toBe(2)
     expect(boardCardLayout({ ...widget('counter'), widgetHeight: 'short' }).height).toBe(1)
   })

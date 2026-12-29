@@ -6,7 +6,9 @@ import {
   WidgetImageView,
   WidgetLifeAdaptationView,
   WidgetMetricView,
+  WidgetPickView,
   WidgetProgressView,
+  WidgetStocksView,
   WidgetTokenView,
 } from './widgetNodeViews'
 
@@ -137,6 +139,45 @@ export const WidgetLifeAdaptation = Node.create({
     ),
   ],
   addNodeView: () => ReactNodeViewRenderer(WidgetLifeAdaptationView),
+})
+
+/** Keep a value in the copied HTML, so pasting the block keeps its content. */
+const jsonAttribute = (name: string, fallback: string | string[]) => ({
+  default: fallback,
+  parseHTML: (element: HTMLElement): unknown => {
+    try {
+      return JSON.parse(element.getAttribute(`data-${name}`) ?? '') as unknown
+    } catch {
+      return fallback
+    }
+  },
+  renderHTML: (attributes: Record<string, unknown>) => ({
+    [`data-${name}`]: JSON.stringify(attributes[name]),
+  }),
+})
+export const WidgetPick = Node.create({
+  name: 'widgetPick',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  addAttributes: () => ({
+    label: jsonAttribute('label', ''),
+    result: jsonAttribute('result', ''),
+    options: jsonAttribute('options', []),
+  }),
+  parseHTML: () => [{ tag: 'div[data-widget-pick]' }],
+  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-widget-pick': '' })],
+  addNodeView: () => ReactNodeViewRenderer(WidgetPickView),
+})
+export const WidgetStocks = Node.create({
+  name: 'widgetStocks',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  addAttributes: () => ({ label: jsonAttribute('label', ''), names: jsonAttribute('names', []) }),
+  parseHTML: () => [{ tag: 'div[data-widget-stocks]' }],
+  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-widget-stocks': '' })],
+  addNodeView: () => ReactNodeViewRenderer(WidgetStocksView),
 })
 
 export const WidgetToken = Node.create({

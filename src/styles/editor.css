@@ -176,7 +176,7 @@
   line-height: 1.35;
 }
 
-.widget-inline-preview p:first-of-type {
+.widget-inline-preview .document-preview > p:first-of-type {
   font-family: Caveat, cursive;
   font-size: 22px;
 }

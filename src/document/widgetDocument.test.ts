@@ -111,6 +111,43 @@ describe('structured widget documents', () => {
     expect(parseWidgetDocument('[life-adaptation: {broken]').blocks[0]?.type).toBe('text')
   })
 
+  it('round-trips pick and stocks blocks, including quotes and separators in the text', () => {
+    const source =
+      '[pick: "What’s \\"dinner\\"?" | "Rice" | "Noodles | soup" | "Rice" | "C:\\\\pan"]\n[stocks: "Mood market" | "Curiosity" | "Snack supply"]'
+    const document = parseWidgetDocument(source)
+    expect(document.blocks).toEqual([
+      {
+        type: 'pick',
+        id: 'pick-0',
+        label: 'What’s "dinner"?',
+        result: 'Rice',
+        options: ['Noodles | soup', 'Rice', 'C:\\pan'],
+      },
+      { type: 'stocks', id: 'stocks-1', label: 'Mood market', names: ['Curiosity', 'Snack supply'] },
+    ])
+    expect(serializeWidgetDocument(document)).toBe(source)
+  })
+
+  it('keeps pick and stocks blocks whose lists were emptied, and drops blank lines', () => {
+    for (const source of ['[pick: "Fortune" | ""]', '[stocks: "Market"]'])
+      expect(serializeWidgetDocument(parseWidgetDocument(source))).toBe(source)
+    expect(parseWidgetDocument('[pick: "A" | "" | "one" | " " | "two"]').blocks[0]).toMatchObject({
+      options: ['one', 'two'],
+    })
+  })
+
+  it.each([
+    '[pick: "Only a name"]',
+    '[pick: Fortune | "" | "a"]',
+    '[pick: "Bad escape \\x" | "" | "a"]',
+    `[pick: "Long" | ""${' | "line"'.repeat(31)}]`,
+    '[stocks: "Market" | "1" | "2" | "3" | "4" | "5" | "6"]',
+  ])('keeps a pick or stocks block it cannot read as text: %s', (source) => {
+    const document = parseWidgetDocument(source)
+    expect(document.blocks[0].type).toBe('text')
+    expect(serializeWidgetDocument(document)).toBe(source)
+  })
+
   it('ignores unknown life adaptation fields that could change the block', () => {
     const fields = { when: 'a', wisdom: 'b', response: 'c', result: '' }
     const source = `[life-adaptation: ${JSON.stringify({ ...fields, type: 'heading', id: 'x' })}]`

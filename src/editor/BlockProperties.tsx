@@ -78,6 +78,8 @@ function BlockFields({ selectedBlock, onUpdate }: Props) {
     )
   if (selectedBlock.type === 'widgetImage')
     return <Field label="Alt text" value={attr('alt')} onChange={(alt) => onUpdate({ alt })} />
+  if (selectedBlock.type === 'widgetPick' || selectedBlock.type === 'widgetStocks')
+    return <p className="builder-muted">Edit the name and rows below the widget in the canvas.</p>
   return <p className="builder-muted">Text block selected. Type in the canvas to edit it.</p>
 }
 

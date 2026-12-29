@@ -15,7 +15,9 @@ import {
   WidgetImage,
   WidgetLifeAdaptation,
   WidgetMetric,
+  WidgetPick,
   WidgetProgress,
+  WidgetStocks,
   WidgetToken,
 } from './widgetNodes'
 
@@ -29,6 +31,8 @@ export type WidgetBlockSelection = {
     | 'widgetCounter'
     | 'widgetCountdown'
     | 'widgetLifeAdaptation'
+    | 'widgetPick'
+    | 'widgetStocks'
   attrs: Record<string, unknown>
 }
 export type WidgetVisualEditorHandle = {
@@ -72,6 +76,8 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
       'widgetCounter',
       'widgetCountdown',
       'widgetLifeAdaptation',
+      'widgetPick',
+      'widgetStocks',
     ].includes(node.type.name)
     onSelectionChange?.(
       supported ? { type: node.type.name as WidgetBlockSelection['type'], attrs: { ...node.attrs } } : null,
@@ -89,6 +95,8 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
       WidgetCounter,
       WidgetCountdown,
       WidgetLifeAdaptation,
+      WidgetPick,
+      WidgetStocks,
     ],
     content: documentToTiptap(parseWidgetDocument(value)),
     onUpdate: ({ editor: current }) => {

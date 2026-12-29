@@ -186,9 +186,7 @@
   color: inherit;
 }
 
-.novelty-counter,
-.novelty-countdown,
-.novelty-adaptation {
+.novelty-widget {
   display: grid;
   gap: 9px;
   width: 100%;
@@ -199,9 +197,7 @@
   color: var(--ink, #25231f);
 }
 
-.novelty-counter h3,
-.novelty-countdown h3,
-.novelty-adaptation h3 {
+.novelty-widget h3 {
   margin: 0;
   color: inherit;
   font-size: 15px;
@@ -213,15 +209,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.novelty-counter p,
-.novelty-countdown p {
+.novelty-widget p {
   margin: 0;
   color: inherit;
   font-size: 12px;
 }
 
-.novelty-counter button,
-.novelty-adaptation button {
+.novelty-widget button {
   justify-self: start;
   min-height: 38px;
   padding: 7px 13px;
@@ -235,9 +229,7 @@
   cursor: pointer;
 }
 
-.novelty-counter button:focus-visible,
-.novelty-adaptation button:focus-visible,
-.novelty-adaptation input:focus-visible {
+.novelty-widget :is(button, input):focus-visible {
   outline: 3px solid #315b86;
   outline-offset: 2px;
 }
@@ -280,6 +272,54 @@
   justify-self: stretch;
 }
 
+.novelty-widget button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.novelty-pick > div {
+  display: grid;
+  gap: 6px;
+}
+
+.novelty-pick blockquote {
+  margin: 0;
+  font-family: var(--display, inherit);
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.novelty-stocks ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.novelty-stocks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  font-size: 14px;
+}
+
+.novelty-stocks li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.novelty-stocks li strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.novelty-stocks small {
+  font-size: 11px;
+}
+
 .document-preview-novelty {
   min-width: 0;
 }
@@ -309,9 +349,7 @@
     margin: 0 5px 0 0;
   }
 
-  .novelty-counter,
-  .novelty-countdown,
-  .novelty-adaptation {
+  .novelty-widget {
     padding: 12px;
   }
 }

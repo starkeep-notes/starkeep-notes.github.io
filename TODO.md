@@ -94,13 +94,13 @@ The product question is **“What do you want to keep close?”** rather than **
 Copied from `old-legacy-files/`, leaving out what the app already does.
 
 ### Playful widgets
-- **Fortune cookie:** suspiciously specific advice, like “Do not refactor the working code five minutes before dinner.”
+- (done) **Fortune cookie:** suspiciously specific advice, like “Do not refactor the working code five minutes before dinner.”
 - **Personal weather forecast:** “Heavy procrastination with a chance of sudden productivity at 1:47 AM.”
-- **AI-free life coach:** “Have you tried turning yourself off and on again?”
-- **Random excuse generator:** plausible reasons why a task isn't done.
-- **Fake stock ticker:** “Your motivation is down 12%; curiosity is at an all-time high.”
+- (done) **AI-free life coach:** “Have you tried turning yourself off and on again?”
+- (done) **Random excuse generator:** plausible reasons why a task isn't done.
+- (done) **Fake stock ticker:** “Your motivation is down 12%; curiosity is at an all-time high.”
 - **Existential uptime monitor:** “You have been alive for approximately X days. No rollback available.”
-- **Side-project incubator:** “You already have X projects. Here's another idea you won't be able to ignore.”
+- (done) **Side-project incubator:** “You already have X projects. Here's another idea you won't be able to ignore.”
 - **Achievement spam:** meaningless badges such as Opened Documentation, Survived Monday, and Closed One Browser Tab.
 
 ### Notebook widgets

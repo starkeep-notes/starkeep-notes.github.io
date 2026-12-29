@@ -182,7 +182,7 @@
   line-height: 1.45;
 }
 
-.builder-live-preview p:first-of-type {
+.builder-live-preview .document-preview > p:first-of-type {
   font-family: Caveat, cursive;
   font-size: 30px;
 }
@@ -232,6 +232,24 @@
   color: var(--muted);
   font-size: 10px;
   font-weight: 700;
+}
+
+.widget-block-node .lines-field {
+  flex: 1 1 100%;
+}
+
+.widget-block-node textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .widget-block-node input {
@@ -528,9 +546,7 @@
   width: 100%;
 }
 
-.widget-interactive-node .novelty-counter,
-.widget-interactive-node .novelty-countdown,
-.widget-interactive-node .novelty-adaptation {
+.widget-interactive-node .novelty-widget {
   margin: 5px 0;
 }
 
@@ -638,8 +654,8 @@
 
 .widget-tiptap-content h1,
 .widget-tiptap-content h2,
-.widget-tiptap-content ul,
-.widget-tiptap-content ol {
+.widget-tiptap-content > ul,
+.widget-tiptap-content > ol {
   margin-block: 0.6em;
   line-height: 1.45;
 }

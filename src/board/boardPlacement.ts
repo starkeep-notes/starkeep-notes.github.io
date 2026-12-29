@@ -33,19 +33,19 @@ export function nextBoardCardOrder(cards: readonly Note[]): number {
   return cards.reduce((highest, card) => Math.max(highest, boardCardOrder(card)), -1) + 1
 }
 
-/** A card's board and size. Widgets start wider than notes, and taller when they have buttons or fields. */
+/** A card's board and size. Widgets start wider than notes, and taller when they hold more than fits. */
 export function boardCardLayout(note: Note): BoardCardLayout {
   return {
     boardId: boardCardBoardId(note),
     width: note.isWidget ? cardWidth(note.widgetSize, 2) : cardWidth(note.boardSize, 1),
     height: note.isWidget
-      ? cardHeight(note.widgetHeight, hasControls(note) ? 3 : 2)
+      ? cardHeight(note.widgetHeight, needsRoom(note) ? 3 : 2)
       : cardHeight(note.boardHeight, 2),
   }
 }
 
-const hasControls = (note: Note) =>
-  note.content.blocks.some((block) => block.type === 'counter' || block.type === 'lifeAdaptation')
+const needsRoom = (note: Note) =>
+  note.content.blocks.some((block) => ['counter', 'lifeAdaptation', 'pick', 'stocks'].includes(block.type))
 
 /** Update the active presentation's legacy field, leaving the other field intact. */
 export function boardCardLayoutPatch(

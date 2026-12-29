@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { NodeViewWrapper } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
 import { NoveltyWidget } from '../document/NoveltyWidgets'
+import { MAX_PICK_LINES, MAX_STOCKS } from '../document/widgetDocument'
+import { LinesField } from './LinesField'
 import { metricSource, progressSource, tokenSource } from './blockSource'
 
 type BlockViewProps = Pick<ReactNodeViewProps, 'node' | 'updateAttributes'>
@@ -154,6 +156,57 @@ export function WidgetLifeAdaptationView({ node, updateAttributes }: BlockViewPr
         }}
         onChange={(patch) => updateAttributes(patch)}
       />
+    </NodeViewWrapper>
+  )
+}
+
+const textList = (value: unknown) => (Array.isArray(value) ? value.map(String) : [])
+
+export function WidgetPickView({ node, updateAttributes }: BlockViewProps) {
+  const label = String(node.attrs.label ?? '')
+  const options = textList(node.attrs.options)
+  return (
+    <NodeViewWrapper className="widget-interactive-node" contentEditable={false}>
+      <NoveltyWidget
+        block={{ type: 'pick', id: 'editor-pick', label, result: String(node.attrs.result ?? ''), options }}
+        onChange={(patch) => updateAttributes(patch)}
+      />
+      <div className="widget-block-node">
+        <label>
+          Name
+          <input value={label} onChange={(event) => updateAttributes({ label: event.target.value })} />
+        </label>
+        <LinesField
+          label="Lines to pick from, one per row"
+          lines={options}
+          maximum={MAX_PICK_LINES}
+          onChange={(lines) => updateAttributes({ options: lines })}
+        />
+      </div>
+    </NodeViewWrapper>
+  )
+}
+export function WidgetStocksView({ node, updateAttributes }: BlockViewProps) {
+  const label = String(node.attrs.label ?? '')
+  const names = textList(node.attrs.names)
+  return (
+    <NodeViewWrapper className="widget-interactive-node" contentEditable={false}>
+      <NoveltyWidget
+        block={{ type: 'stocks', id: 'editor-stocks', label, names }}
+        onChange={(patch) => updateAttributes(patch)}
+      />
+      <div className="widget-block-node">
+        <label>
+          Name
+          <input value={label} onChange={(event) => updateAttributes({ label: event.target.value })} />
+        </label>
+        <LinesField
+          label="Stocks, one per row"
+          lines={names}
+          maximum={MAX_STOCKS}
+          onChange={(lines) => updateAttributes({ names: lines })}
+        />
+      </div>
     </NodeViewWrapper>
   )
 }

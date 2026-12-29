@@ -119,9 +119,9 @@
   .note-list-open > strong,
   .preview-content .preview-lead,
   .syntax-preview-heading,
-  .syntax-preview-card .preview-content p:first-child,
-  .widget-inline-preview p:first-of-type,
-  .builder-live-preview p:first-of-type {
+  .syntax-preview-card .document-preview > p:first-child,
+  .widget-inline-preview .document-preview > p:first-of-type,
+  .builder-live-preview .document-preview > p:first-of-type {
     font-family: var(--display);
     font-style: italic;
     font-weight: 600;
@@ -221,8 +221,7 @@
     box-shadow: none;
   }
   .summary-action,
-  .novelty-counter button,
-  .novelty-adaptation button,
+  .novelty-widget button,
   .builder-switch {
     border: 0;
     background: var(--leather);
@@ -521,7 +520,7 @@
   .board-card-open ol {
     margin: 0;
   }
-  .document-preview ul {
+  .document-preview > ul {
     padding-left: 1.3em;
     list-style-type: '◇  ';
   }
@@ -606,9 +605,7 @@
   }
 
   /* Interactive widgets are written straight onto the letter. */
-  .novelty-counter,
-  .novelty-countdown,
-  .novelty-adaptation {
+  .novelty-widget {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -619,13 +616,10 @@
     border: 1px solid var(--line);
     background: var(--paper);
   }
-  .novelty-counter h3,
-  .novelty-countdown h3,
-  .novelty-adaptation h3 {
+  .novelty-widget h3 {
     font-size: 26px;
   }
-  .novelty-counter p,
-  .novelty-countdown p {
+  .novelty-widget p {
     font-size: 15px;
   }
   .novelty-adaptation label {

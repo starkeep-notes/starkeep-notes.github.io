@@ -1,11 +1,85 @@
 import { useEffect, useState, type SyntheticEvent } from 'react'
-import type { CounterBlock, CountdownBlock, LifeAdaptationBlock } from './widgetDocument'
-import { daysUntilFriday, generateAdaptationResult, incrementCounterCount } from './noveltyWidgetLogic'
+import type {
+  CounterBlock,
+  CountdownBlock,
+  LifeAdaptationBlock,
+  PickBlock,
+  StocksBlock,
+} from './widgetDocument'
+import {
+  daysUntilFriday,
+  formatChange,
+  generateAdaptationResult,
+  incrementCounterCount,
+  pickLine,
+  stockHeadline,
+  stockQuotes,
+} from './noveltyWidgetLogic'
 
 type WidgetPatch = { count?: number; when?: string; wisdom?: string; response?: string; result?: string }
 type Props = {
-  block: CounterBlock | CountdownBlock | LifeAdaptationBlock
+  block: CounterBlock | CountdownBlock | LifeAdaptationBlock | PickBlock | StocksBlock
   onChange: (patch: WidgetPatch) => void
+}
+
+const stopBoardGesture = (event: SyntheticEvent) => event.stopPropagation()
+
+function PickWidget({ block, onChange }: { block: PickBlock; onChange: Props['onChange'] }) {
+  const [repeats, setRepeats] = useState(0)
+  const pick = () => {
+    const result = pickLine(block.options)
+    setRepeats(result === block.result ? repeats + 1 : 0)
+    onChange({ result })
+  }
+  return (
+    <section
+      className="novelty-widget novelty-pick"
+      aria-label={block.label}
+      data-card-control
+      onClick={stopBoardGesture}
+      onPointerDown={stopBoardGesture}
+    >
+      <h3>{block.label}</h3>
+      <div aria-live="polite">
+        {block.result ? (
+          <blockquote>{block.result}</blockquote>
+        ) : (
+          <p>{block.options.length < 2 ? 'Add at least two lines to pick from.' : 'Nothing picked yet.'}</p>
+        )}
+        {repeats > 0 && <p>Same again{'!'.repeat(repeats)}</p>}
+      </div>
+      <button type="button" disabled={block.options.length < 2} onClick={pick}>
+        Pick one
+      </button>
+    </section>
+  )
+}
+
+function StocksWidget({ block, today }: { block: StocksBlock; today: Date }) {
+  const quotes = stockQuotes(block.names, today)
+  return (
+    <section className="novelty-widget novelty-stocks" aria-label={block.label}>
+      <h3>{block.label}</h3>
+      {quotes.length ? (
+        <>
+          <ul>
+            {quotes.map((quote, index) => (
+              <li key={index}>
+                <span>{quote.name}</span>
+                <strong>
+                  <span aria-hidden="true">{quote.change > 0 ? '▲' : '▼'}</span> {formatChange(quote.change)}
+                </strong>
+              </li>
+            ))}
+          </ul>
+          <p>{stockHeadline(quotes, today)}</p>
+        </>
+      ) : (
+        <p>Add a name to open the market.</p>
+      )}
+      <small>Made-up numbers, updated daily</small>
+    </section>
+  )
 }
 
 export function NoveltyWidget({ block, onChange }: Props) {
@@ -16,11 +90,12 @@ export function NoveltyWidget({ block, onChange }: Props) {
     const timer = window.setTimeout(() => setToday(new Date()), nextMidnight.getTime() - Date.now())
     return () => window.clearTimeout(timer)
   }, [today])
-  const stopBoardGesture = (event: SyntheticEvent) => event.stopPropagation()
+  if (block.type === 'pick') return <PickWidget block={block} onChange={onChange} />
+  if (block.type === 'stocks') return <StocksWidget block={block} today={today} />
   if (block.type === 'counter')
     return (
       <section
-        className="novelty-counter"
+        className="novelty-widget novelty-counter"
         aria-label={block.label}
         data-card-control
         onClick={stopBoardGesture}
@@ -46,7 +121,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
     )
   if (block.type === 'countdown')
     return (
-      <section className="novelty-countdown" aria-label={block.label}>
+      <section className="novelty-widget novelty-countdown" aria-label={block.label}>
         <h3>{block.label}</h3>
         <strong className="novelty-count">{daysUntilFriday(today)}</strong>
         <p>{daysUntilFriday(today) === 1 ? 'day to go' : 'days to go'}</p>
@@ -55,7 +130,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
   const update = (key: 'when' | 'wisdom' | 'response', value: string) => onChange({ [key]: value })
   return (
     <section
-      className="novelty-adaptation"
+      className="novelty-widget novelty-adaptation"
       aria-label="Life Adaptation Engine"
       data-card-control
       onClick={stopBoardGesture}

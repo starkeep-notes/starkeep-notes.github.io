@@ -30,6 +30,8 @@ The last buttons in the formatting toolbar move, duplicate or delete the selecte
 
 Lists are one level deep, and a line break inside a block becomes a new line in the document. In syntax mode, put a backslash before `*`, `_`, `` ` ``, `~` or `+` to keep it as literal text.
 
+Two playful blocks keep their text in the widget, so you can edit it. `[pick: "Name" | "" | "Line" | "Line"]` is a button that picks one of up to 30 lines at random; the second part is the last result, saved with the widget and in backups. The fortune cookie, excuse generator, life coach, side-project and decision templates are all this block with different lines. `[stocks: "Name" | "Coffee" | "Focus"]` shows made-up prices for up to five names, worked out from each name and today's date without going online. Backups containing these blocks need a version of the app that knows them.
+
 ## Boards
 
 Type in the box at the top of the board to save a card without leaving it. Enter saves a note, Shift+Enter adds a line, and **Save as widget** makes a widget instead. A note's first line becomes its title. Text is kept exactly as typed, except that lines starting with `-`, `*` or a number become a list.
