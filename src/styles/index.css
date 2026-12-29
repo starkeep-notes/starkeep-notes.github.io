@@ -13,6 +13,7 @@
 @import './image-picker.css';
 @import './syntax-editor.css';
 @import './widget-content.css';
+@import './widget-gallery.css';
 @import './motion.css';
 
 @import './themes/sealed-desk.css';
