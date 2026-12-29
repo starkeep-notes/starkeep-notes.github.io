@@ -592,6 +592,21 @@
     }
   }
 
+  /* Short letters keep the strip and the frame, and leave out the seal. */
+  .card-height-1:is(.board-widget-card, .board-note-card) {
+    padding-block: 22px 12px;
+  }
+  .card-height-1:is(.board-widget-card, .board-note-card)::after {
+    display: none;
+  }
+  .card-height-1 .widget-card-label {
+    overflow: visible;
+    font-size: 0;
+  }
+  .card-height-1.board-widget-card .widget-card-content {
+    margin-bottom: 0;
+  }
+
   /* Interactive widgets are written straight onto the letter. */
   .novelty-counter,
   .novelty-countdown,
@@ -732,9 +747,6 @@
   }
   .board-drop-hint {
     border-radius: 3px;
-  }
-  .board-resize-edge {
-    color: #2b1d08;
   }
 
   /* Notes list */

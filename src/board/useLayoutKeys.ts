@@ -4,6 +4,7 @@ import type { BoardActions } from './useBoardActions'
 import type { BoardCardsView } from './useBoardCards'
 import type { CardDrop } from './cardOrder'
 import { boardCardLayout, boardCardLayoutPatch } from './boardPlacement'
+import { measureGrid, visibleSpan, widthForSpan } from './gridResize'
 
 /** Arrow keys move the selected card within its group; with Shift they resize it. */
 export function useLayoutKeys(
@@ -38,21 +39,19 @@ export function useLayoutKeys(
       if (!event.shiftKey) return
       event.preventDefault()
       const { width, height } = boardCardLayout(card)
-      const maxWidth = card.isWidget ? 8 : 6
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-        void updateBoardCard(
-          card,
-          boardCardLayoutPatch(card, {
-            width: Math.max(1, Math.min(maxWidth, width + (event.key === 'ArrowLeft' ? -1 : 1))),
-          }),
-        )
-      if (event.key === 'ArrowUp' || event.key === 'ArrowDown')
-        void updateBoardCard(
-          card,
-          boardCardLayoutPatch(card, {
-            height: Math.max(1, Math.min(5, height + (event.key === 'ArrowUp' ? -1 : 1))),
-          }),
-        )
+      const change = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        const next = Math.max(1, Math.min(3, height + change))
+        if (next !== height) void updateBoardCard(card, boardCardLayoutPatch(card, { height: next }))
+        return
+      }
+      // Skip widths that would look the same on a narrow board.
+      const element = document.querySelector(`[data-board-card-id="${CSS.escape(card.id)}"]`)
+      const grid = element?.closest('.board-widget-grid')
+      if (!grid) return
+      const { columns } = measureGrid(grid)
+      const next = widthForSpan('card', visibleSpan('card', width, columns) + change, columns, width)
+      if (next !== width) void updateBoardCard(card, boardCardLayoutPatch(card, { width: next }))
     }
     document.addEventListener('keydown', onLayoutKeyDown)
     return () => document.removeEventListener('keydown', onLayoutKeyDown)

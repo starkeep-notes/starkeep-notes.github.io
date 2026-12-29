@@ -30,14 +30,14 @@ describe('backup layout compatibility', () => {
   it('accepts and retains finer note and widget size steps in the current format', () => {
     const payload = validateBackupPayload(
       backup(BACKUP_VERSION, {
-        boardSize: 'step-6',
+        boardSize: 'step-8',
         boardHeight: 'step-5',
         widgetSize: 'step-8',
         widgetHeight: 'step-4',
       }),
     )
     expect(payload.notes[0]).toMatchObject({
-      boardSize: 'step-6',
+      boardSize: 'step-8',
       boardHeight: 'step-5',
       widgetSize: 'step-8',
       widgetHeight: 'step-4',
@@ -91,7 +91,7 @@ describe('backup layout compatibility', () => {
   })
 
   it('rejects finer size values outside each field range', () => {
-    expect(() => validateBackupPayload(backup(BACKUP_VERSION, { boardSize: 'step-7' }))).toThrow(
+    expect(() => validateBackupPayload(backup(BACKUP_VERSION, { boardSize: 'step-9' }))).toThrow(
       'invalid board note width',
     )
     expect(() => validateBackupPayload(backup(BACKUP_VERSION, { widgetHeight: 'step-6' }))).toThrow(

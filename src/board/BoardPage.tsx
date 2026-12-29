@@ -112,7 +112,6 @@ export function BoardPage({
   }
   const renderBoardCard = (note: Note) => {
     const key = `card:${note.id}`
-    const layout = boardCardLayout(note)
     return (
       <BoardCard
         key={note.id}
@@ -121,9 +120,7 @@ export function BoardPage({
         boards={boards}
         groups={activeGroups}
         selected={selection.selectedCardId === note.id}
-        resizing={selection.resizeTarget === key}
-        resizeWidth={selection.resizeValue(`${key}:width`, layout.width)}
-        resizeHeight={selection.resizeValue(`${key}:height`, layout.height)}
+        size={selection.sizeOf(key, boardCardLayout(note))}
         showToolbar={selection.selectedCardId === note.id && !drag.draggedCard}
         actions={{
           onEdit: () => openNote(note),
@@ -131,11 +128,9 @@ export function BoardPage({
           onMove: (groupId) => void moveCard(note, { groupId }),
           onTrash: () => void trashNote(note),
           onDuplicate: () => void actions.duplicateWidget(note),
-          onResize: () => selection.toggleResize(key),
         }}
         onSelect={() => selection.selectCard(note.id)}
-        onResizePreview={(axis, value) => selection.previewResize(`${key}:${axis}`, value)}
-        onResizeEnd={(axis) => selection.clearResizePreview(`${key}:${axis}`)}
+        onResizePreview={(size) => selection.previewResize(key, size)}
         onRef={(element) => {
           if (element) cardRefs.current.set(note.id, element)
           else cardRefs.current.delete(note.id)

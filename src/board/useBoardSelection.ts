@@ -1,44 +1,31 @@
 import { useEffect, useState, type RefObject } from 'react'
+import type { GridSize } from './gridResize'
 
-/** Which card or group is selected or being resized, and the size previewed while dragging an edge. */
+/** Which card or group is selected, and the size previewed while dragging its corner. */
 export function useBoardSelection(
   cardRefs: RefObject<Map<string, HTMLElement>>,
   groupRefs: RefObject<Map<string, HTMLElement>>,
 ) {
   const [selectedCardId, setSelectedCardId] = useState('')
   const [selectedGroupId, setSelectedGroupId] = useState('')
-  const [resizeTarget, setResizeTarget] = useState('')
-  const [resizePreview, setResizePreview] = useState<Record<string, number>>({})
-  const toggleResize = (key: string) => setResizeTarget((current) => (current === key ? '' : key))
-  /** Selecting never starts resizing; it only ends it for anything else. */
-  const keepResizing = (key: string) => setResizeTarget((current) => (current === key ? key : ''))
+  const [resizePreview, setResizePreview] = useState<{ key: string; size: GridSize } | null>(null)
   const selectCard = (id: string) => {
     setSelectedCardId(id)
     setSelectedGroupId('')
-    keepResizing(`card:${id}`)
   }
   const selectGroup = (id: string) => {
     setSelectedGroupId(id)
     setSelectedCardId('')
-    keepResizing(`group:${id}`)
   }
   const deselectCard = () => setSelectedCardId('')
-  const previewResize = (key: string, value: number) =>
-    setResizePreview((current) => (current[key] === value ? current : { ...current, [key]: value }))
-  const clearResizePreview = (key: string) =>
-    setResizePreview((current) => {
-      const remaining = { ...current }
-      delete remaining[key]
-      return remaining
-    })
-  const resizeValue = (key: string, fallback: number) => resizePreview[key] ?? fallback
+  const previewResize = (key: string, size?: GridSize) => setResizePreview(size ? { key, size } : null)
+  const sizeOf = (key: string, saved: GridSize) => (resizePreview?.key === key ? resizePreview.size : saved)
   useEffect(() => {
-    if (!selectedCardId && !selectedGroupId && !resizeTarget) return
+    if (!selectedCardId && !selectedGroupId) return
     const clearSelection = () => {
       setSelectedCardId('')
       setSelectedGroupId('')
-      setResizeTarget('')
-      setResizePreview({})
+      setResizePreview(null)
     }
     const dismissOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target
@@ -69,18 +56,15 @@ export function useBoardSelection(
       document.removeEventListener('pointerdown', dismissOnOutsidePointer)
       document.removeEventListener('keydown', dismissOnEscape)
     }
-  }, [selectedCardId, selectedGroupId, resizeTarget, cardRefs, groupRefs])
+  }, [selectedCardId, selectedGroupId, cardRefs, groupRefs])
   return {
     selectedCardId,
     selectedGroupId,
-    resizeTarget,
     selectCard,
     selectGroup,
     deselectCard,
-    toggleResize,
     previewResize,
-    clearResizePreview,
-    resizeValue,
+    sizeOf,
   }
 }
 

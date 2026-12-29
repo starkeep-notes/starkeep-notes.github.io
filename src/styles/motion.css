@@ -50,8 +50,4 @@
   .board-card {
     transform: none !important;
   }
-
-  .resize-mode .board-resize-edge {
-    animation: none;
-  }
 }

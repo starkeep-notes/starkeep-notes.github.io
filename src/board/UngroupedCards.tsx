@@ -32,8 +32,10 @@ export function UngroupedCards({
 export function CardGrid({ id, children }: { id: string; children: ReactNode }) {
   const { setNodeRef } = useDroppable({ id: `grid:${id}` })
   return (
-    <div ref={setNodeRef} className="board-widget-grid">
-      {children}
+    <div className="board-grid-area">
+      <div ref={setNodeRef} className="board-widget-grid">
+        {children}
+      </div>
     </div>
   )
 }

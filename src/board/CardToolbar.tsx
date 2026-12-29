@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { Board, BoardGroup, Note } from '../data/types'
 import { CardMenu, type CardMenuSection } from './CardMenu'
 import { boardCardBoardId, boardCardLayoutPatch } from './boardPlacement'
-import { fineSizeValue, HEIGHT_STEPS } from './boardLayout'
+import { CARD_HEIGHTS, CARD_WIDTHS } from './boardLayout'
+import type { GridSize } from './gridResize'
 
 const GAP = 8
 
@@ -13,7 +14,6 @@ export type CardActions = {
   onMove: (groupId: string | undefined) => void
   onTrash: () => void
   onDuplicate: () => void
-  onResize: () => void
 }
 
 /**
@@ -24,24 +24,17 @@ export function CardToolbar({
   note,
   boards,
   groups,
-  resizing,
-  width,
-  height,
-  widthSteps,
+  size,
   onEdit,
   onUpdate,
   onMove,
   onTrash,
   onDuplicate,
-  onResize,
 }: CardActions & {
   note: Note
   boards: Board[]
   groups: BoardGroup[]
-  resizing: boolean
-  width: number
-  height: number
-  widthSteps: readonly number[]
+  size: GridSize
 }) {
   const ref = useRef<HTMLDivElement>(null)
   // After every render, because the browser closes a popover when its card moves in the page.
@@ -72,8 +65,26 @@ export function CardToolbar({
   const inGroup = groups.some((group) => group.id === note.groupId)
   const sections: CardMenuSection[] = [
     {
-      id: 'size',
-      items: [{ id: 'resize', label: resizing ? 'Done resizing' : 'Resize', run: onResize }],
+      id: 'width',
+      label: 'Width',
+      inline: true,
+      items: CARD_WIDTHS.map(({ value, label }) => ({
+        id: label,
+        label,
+        checked: value === size.width,
+        run: () => onUpdate(boardCardLayoutPatch(note, { width: value })),
+      })),
+    },
+    {
+      id: 'height',
+      label: 'Height',
+      inline: true,
+      items: CARD_HEIGHTS.map(({ value, label }) => ({
+        id: label,
+        label,
+        checked: value === size.height,
+        run: () => onUpdate(boardCardLayoutPatch(note, { height: value })),
+      })),
     },
     {
       id: 'group',
@@ -138,55 +149,8 @@ export function CardToolbar({
           {note.widgetPinned ? 'Unpin' : 'Pin'}
         </button>
       )}
-      {resizing && (
-        <>
-          <SizePicker
-            label="Width"
-            value={width}
-            steps={widthSteps}
-            onChange={(value) => onUpdate(boardCardLayoutPatch(note, { width: value }))}
-          />
-          <SizePicker
-            label="Height"
-            value={height}
-            steps={HEIGHT_STEPS}
-            onChange={(value) => onUpdate(boardCardLayoutPatch(note, { height: value }))}
-          />
-          <button type="button" onClick={onResize}>
-            Done
-          </button>
-        </>
-      )}
       <CardMenu label={`More actions for ${note.title}`} sections={sections} />
     </div>
-  )
-}
-
-function SizePicker({
-  label,
-  value,
-  steps,
-  onChange,
-}: {
-  label: string
-  value: number
-  steps: readonly number[]
-  onChange: (value: number) => void
-}) {
-  return (
-    <label>
-      <span>{label}</span>
-      <select
-        value={fineSizeValue(value)}
-        onChange={(event) => onChange(Number(event.target.value.slice(5)))}
-      >
-        {steps.map((step) => (
-          <option key={step} value={fineSizeValue(step)}>
-            Step {step} of {steps.length}
-          </option>
-        ))}
-      </select>
-    </label>
   )
 }
 

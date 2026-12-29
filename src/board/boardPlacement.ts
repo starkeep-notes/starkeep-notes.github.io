@@ -1,12 +1,5 @@
 import type { Note } from '../data/types'
-import {
-  boardNoteWidthStep,
-  fineSizeValue,
-  heightSizeValue,
-  heightStep,
-  widgetHeightStep,
-  widgetWidthStep,
-} from './boardLayout'
+import { cardHeight, cardHeightValue, cardWidth, cardWidthValue } from './boardLayout'
 
 export type BoardCardMode = 'note' | 'widget'
 export type BoardCardLayout = { boardId?: string; width: number; height: number }
@@ -40,13 +33,19 @@ export function nextBoardCardOrder(cards: readonly Note[]): number {
   return cards.reduce((highest, card) => Math.max(highest, boardCardOrder(card)), -1) + 1
 }
 
+/** A card's board and size. Widgets start wider than notes, and taller when they have buttons or fields. */
 export function boardCardLayout(note: Note): BoardCardLayout {
   return {
     boardId: boardCardBoardId(note),
-    width: note.isWidget ? widgetWidthStep(note.widgetSize) : boardNoteWidthStep(note.boardSize),
-    height: note.isWidget ? widgetHeightStep(note.widgetHeight) : heightStep(note.boardHeight),
+    width: note.isWidget ? cardWidth(note.widgetSize, 2) : cardWidth(note.boardSize, 1),
+    height: note.isWidget
+      ? cardHeight(note.widgetHeight, hasControls(note) ? 3 : 2)
+      : cardHeight(note.boardHeight, 2),
   }
 }
+
+const hasControls = (note: Note) =>
+  note.content.blocks.some((block) => block.type === 'counter' || block.type === 'lifeAdaptation')
 
 /** Update the active presentation's legacy field, leaving the other field intact. */
 export function boardCardLayoutPatch(
@@ -59,12 +58,12 @@ export function boardCardLayoutPatch(
     else patch.boardId = layout.boardId
   }
   if (layout.width !== undefined) {
-    if (note.isWidget) patch.widgetSize = fineSizeValue(layout.width)
-    else patch.boardSize = fineSizeValue(layout.width) as NonNullable<Note['boardSize']>
+    if (note.isWidget) patch.widgetSize = cardWidthValue(layout.width)
+    else patch.boardSize = cardWidthValue(layout.width)
   }
   if (layout.height !== undefined) {
-    if (note.isWidget) patch.widgetHeight = heightSizeValue(layout.height)
-    else patch.boardHeight = heightSizeValue(layout.height)
+    if (note.isWidget) patch.widgetHeight = cardHeightValue(layout.height)
+    else patch.boardHeight = cardHeightValue(layout.height)
   }
   return patch
 }

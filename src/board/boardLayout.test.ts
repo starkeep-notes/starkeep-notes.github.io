@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  boardNoteWidthStep,
-  fineSizeValue,
-  heightStep,
-  widgetHeightStep,
-  widgetWidthStep,
-} from './boardLayout'
+import { cardHeight, cardHeightValue, cardWidth, cardWidthValue } from './boardLayout'
 import {
   boardCardBoardId,
   boardCardBoardMovePatch,
@@ -18,34 +12,43 @@ import {
 } from './boardPlacement'
 import type { Note } from '../data/types'
 
-describe('board layout resize steps', () => {
-  it('maps legacy note and widget widths to equivalent steps', () => {
-    expect(
-      ['tiny', 'small', 'medium', 'large'].map((size) =>
-        boardNoteWidthStep(size as 'tiny' | 'small' | 'medium' | 'large'),
-      ),
-    ).toEqual([2, 2, 4, 6])
-    expect(
-      ['small', 'medium', 'large', 'wide'].map((size) =>
-        widgetWidthStep(size as 'small' | 'medium' | 'large' | 'wide'),
-      ),
-    ).toEqual([2, 4, 6, 6])
+describe('card sizes', () => {
+  it('reads every saved width as the nearest of four', () => {
+    expect(([1, 2, 3, 4, 5, 6, 7, 8] as const).map((step) => cardWidth(`step-${step}`, 1))).toEqual([
+      1, 1, 2, 2, 3, 3, 4, 4,
+    ])
+    expect((['tiny', 'small', 'medium', 'large', 'wide'] as const).map((name) => cardWidth(name, 4))).toEqual(
+      [1, 1, 2, 3, 3],
+    )
   })
 
-  it('keeps legacy heights and exposes finer five-step sizing', () => {
-    expect(heightStep('short')).toBe(1)
-    expect(heightStep('medium')).toBe(3)
-    expect(heightStep('tall')).toBe(5)
-    expect(widgetHeightStep('medium')).toBe(2)
-    expect(widgetHeightStep('tall')).toBe(5)
-    expect([1, 2, 3, 4, 5].map(fineSizeValue)).toEqual(['step-1', 'step-2', 'step-3', 'step-4', 'step-5'])
+  it('reads every saved height as one of three', () => {
+    expect(([1, 2, 3, 4, 5] as const).map((step) => cardHeight(`step-${step}`, 1))).toEqual([1, 2, 2, 2, 3])
+    expect((['short', 'medium', 'tall'] as const).map((name) => cardHeight(name, 1))).toEqual([1, 2, 3])
   })
 
-  it('falls back safely for unexpected legacy numeric size values', () => {
-    expect(boardNoteWidthStep(2 as never)).toBe(2)
-    expect(widgetWidthStep(2 as never)).toBe(4)
-    expect(heightStep(2 as never)).toBe(3)
-    expect(widgetHeightStep(2 as never)).toBe(2)
+  it('reads back the sizes it saves', () => {
+    expect([1, 2, 3, 4].map((width) => cardWidth(cardWidthValue(width), 0))).toEqual([1, 2, 3, 4])
+    expect([1, 2, 3].map((height) => cardHeight(cardHeightValue(height), 0))).toEqual([1, 2, 3])
+  })
+
+  it('falls back when a size is missing or unexpected', () => {
+    expect([undefined, 2 as never, 'step-9' as never].map((size) => cardWidth(size, 2))).toEqual([2, 2, 2])
+    expect([undefined, 2 as never, 'step-6' as never].map((size) => cardHeight(size, 3))).toEqual([3, 3, 3])
+  })
+
+  it('starts widgets with buttons or fields tall enough to use', () => {
+    const widget = (type: 'counter' | 'countdown'): Note => ({
+      id: type,
+      title: type,
+      isWidget: true,
+      content: { type: 'document', blocks: [{ id: 'a', type, label: 'Label', count: 0 } as never] },
+      createdAt: 0,
+      updatedAt: 0,
+    })
+    expect(boardCardLayout(widget('counter')).height).toBe(3)
+    expect(boardCardLayout(widget('countdown')).height).toBe(2)
+    expect(boardCardLayout({ ...widget('counter'), widgetHeight: 'short' }).height).toBe(1)
   })
 
   it('reads and updates either legacy board layout shape through one card abstraction', () => {
@@ -69,17 +72,17 @@ describe('board layout resize steps', () => {
     }
 
     expect(boardCardMode(note)).toBe('note')
-    expect(boardCardLayout(note)).toEqual({ boardId: 'board-note', width: 4, height: 1 })
-    expect(boardCardLayout(widget)).toEqual({ boardId: 'board-widget', width: 6, height: 5 })
-    expect(boardCardLayoutPatch(note, { boardId: 'next', width: 5, height: 2 })).toEqual({
+    expect(boardCardLayout(note)).toEqual({ boardId: 'board-note', width: 2, height: 1 })
+    expect(boardCardLayout(widget)).toEqual({ boardId: 'board-widget', width: 3, height: 3 })
+    expect(boardCardLayoutPatch(note, { boardId: 'next', width: 4, height: 2 })).toEqual({
       boardId: 'next',
-      boardSize: 'step-5',
-      boardHeight: 'step-2',
+      boardSize: 'step-8',
+      boardHeight: 'step-3',
     })
-    expect(boardCardLayoutPatch(widget, { boardId: 'next', width: 7, height: 4 })).toEqual({
+    expect(boardCardLayoutPatch(widget, { boardId: 'next', width: 1, height: 3 })).toEqual({
       widgetBoardId: 'next',
-      widgetSize: 'step-7',
-      widgetHeight: 'step-4',
+      widgetSize: 'step-2',
+      widgetHeight: 'step-5',
     })
     expect(boardCardBoardId({ ...widget, widgetBoardId: undefined })).toBe('legacy-board')
     expect(widget.boardId).toBe('legacy-board')

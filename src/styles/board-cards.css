@@ -27,7 +27,7 @@
 
 .board-collection-groups {
   display: block;
-  container-type: inline-size;
+  container: board / inline-size;
 }
 
 .board-cards-surface {
@@ -208,7 +208,8 @@
 
 .board-note-card {
   display: flex;
-  min-height: 210px;
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
   padding: 18px;
   border: var(--border-width) solid var(--line);
@@ -223,15 +224,21 @@
   outline-offset: 4px;
 }
 
+.board-grid-area {
+  container: board-cards / inline-size;
+}
+
 .board-widget-grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 112px;
   gap: 18px;
 }
 
 .board-widget-card {
   position: relative;
-  min-height: 180px;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 18px;
@@ -258,7 +265,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
 }
 
@@ -284,7 +291,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 205px;
   padding: 20px;
   border: var(--border-width) solid var(--line);
   border-radius: 20px;
@@ -320,6 +326,7 @@
 .board-card-open {
   display: flex;
   flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: 8px;
   width: 100%;
@@ -505,155 +512,150 @@
   position: relative;
 }
 
-.board-resize-edge {
+/* The corner that resizes a selected card or group. */
+.resize-corner {
   position: absolute;
   z-index: 3;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: var(--accent);
-  color: var(--on-accent, var(--ink));
-  opacity: 0.96;
+  right: -12px;
+  bottom: -12px;
+  width: 28px;
+  height: 28px;
+  cursor: nwse-resize;
   touch-action: none;
 }
 
-.board-resize-edge:hover,
-.board-resize-edge:focus-visible {
-  background: var(--surface);
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+.resize-corner::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, transparent 55%, currentColor 55% 65%, transparent 65%),
+    linear-gradient(135deg, transparent 38%, currentColor 38% 48%, transparent 48%), var(--accent);
+  color: var(--on-accent, var(--ink));
 }
 
-.board-resize-edge-right {
-  top: 20%;
-  right: -9px;
-  width: 14px;
-  height: 60%;
-  min-height: 42px;
-  border-radius: 8px;
-  cursor: ew-resize;
+.resize-corner:hover::before {
+  inset: 3px;
 }
 
-.board-resize-edge-bottom {
-  bottom: -9px;
-  left: 20%;
-  width: 60%;
-  min-width: 42px;
-  height: 14px;
-  border-radius: 8px;
-  cursor: ns-resize;
-}
+@media (pointer: coarse) {
+  .resize-corner {
+    right: -20px;
+    bottom: -20px;
+    width: 44px;
+    height: 44px;
+  }
 
-.board-resize-edge span {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.resize-mode {
-  outline: 3px dashed var(--accent) !important;
-  outline-offset: 5px;
-}
-
-.resize-mode .board-resize-edge {
-  animation: resize-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes resize-pulse {
-  50% {
-    opacity: 0.68;
+  .resize-corner::before,
+  .resize-corner:hover::before {
+    inset: 11px;
   }
 }
 
-.board-note-card.note-size-step-1 {
-  grid-column: span 1;
+/* Cards have a fixed height, so longer content is cut off and fades out. */
+.card-clip {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.board-note-card.note-size-step-2 {
-  grid-column: span 2;
+.card-clip[data-clipped] {
+  mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
 }
 
-.board-note-card.note-size-step-3 {
-  grid-column: span 3;
+/* Buttons and fields must stay reachable, so these scroll instead. */
+.card-clip:has([data-card-control]) {
+  overflow-y: auto;
 }
 
-.board-note-card.note-size-step-4 {
-  grid-column: span 4;
+.widget-card-document {
+  flex: none;
 }
 
-.board-note-card.note-size-step-5 {
-  grid-column: span 5;
+.board-note-preview > .document-preview > :first-child {
+  margin-top: 0;
 }
 
-.board-note-card.note-size-step-6 {
-  grid-column: span 6;
+/* Short cards have room for the title or content only. */
+.card-height-1:is(.board-note-card, .board-widget-card) {
+  padding-block: 14px;
 }
 
-.board-widget-card.widget-size-step-1 {
-  grid-column: span 1;
+.card-height-1 .board-card-footer {
+  display: none;
 }
 
-.board-widget-card.widget-size-step-2 {
-  grid-column: span 2;
+.card-height-1 .widget-card-label {
+  height: 0;
+  margin: 0;
+  color: transparent;
+  overflow: clip;
 }
 
-.board-widget-card.widget-size-step-3 {
-  grid-column: span 3;
+.card-height-1 .board-card-open strong {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 
-.board-widget-card.widget-size-step-4 {
-  grid-column: span 4;
+/* Sizes. Heights are rows, so a card beside a taller one stacks with its neighbours. */
+.card-height-1 {
+  grid-row: span 1;
 }
 
-.board-widget-card.widget-size-step-5 {
-  grid-column: span 5;
+.card-height-2 {
+  grid-row: span 2;
 }
 
-.board-widget-card.widget-size-step-6 {
-  grid-column: span 6;
+.card-height-3 {
+  grid-row: span 3;
 }
 
-.board-widget-card.widget-size-step-7 {
-  grid-column: span 7;
+/* How many columns there are depends on the space the cards have, inside a group or out. */
+@container board-cards (min-width: 440px) {
+  .board-widget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-width-3,
+  .card-width-4 {
+    grid-column: span 2;
+  }
 }
 
-.board-widget-card.widget-size-step-8 {
-  grid-column: span 8;
+@container board-cards (min-width: 800px) {
+  .board-widget-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .card-width-2 {
+    grid-column: span 2;
+  }
+
+  .card-width-3 {
+    grid-column: span 3;
+  }
+
+  .card-width-4 {
+    grid-column: span 4;
+  }
 }
 
-.board-note-card.note-height-step-1,
-.board-widget-card.widget-height-step-1 {
-  min-height: 130px;
-}
-
-.board-note-card.note-height-step-2,
-.board-widget-card.widget-height-step-2 {
-  min-height: 180px;
-}
-
-.board-note-card.note-height-step-3,
-.board-widget-card.widget-height-step-3 {
-  min-height: 210px;
-}
-
-.board-note-card.note-height-step-4,
-.board-widget-card.widget-height-step-4 {
-  min-height: 250px;
-}
-
-.board-note-card.note-height-step-5,
-.board-widget-card.widget-height-step-5 {
-  min-height: 290px;
-}
-
+/* A picture gives up height first, so that its credit stays visible. */
 .widget-card-image {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 72px;
   margin: 8px 0 0;
 }
 
 .widget-card-image img {
   display: block;
   width: 100%;
-  max-height: 180px;
+  min-height: 0;
+  max-height: 260px;
   object-fit: cover;
   border-radius: 8px;
 }
@@ -668,171 +670,34 @@
   color: inherit;
 }
 
-@media (max-width: 760px) {
-  .board-widget-groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .board-widget-group.group-span-3,
-  .board-widget-group.group-span-4 {
-    grid-column: 1 / -1;
-  }
-
-  .board-widget-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .board-note-card.note-size-step-1,
-  .board-note-card.note-size-step-2 {
-    grid-column: span 1;
-  }
-
-  .board-note-card.note-size-step-3 {
-    grid-column: span 2;
-  }
-
-  .board-note-card.note-size-step-4,
-  .board-note-card.note-size-step-5 {
-    grid-column: span 3;
-  }
-
-  .board-note-card.note-size-step-6 {
-    grid-column: span 4;
-  }
-
-  .board-widget-card.widget-size-step-1,
-  .board-widget-card.widget-size-step-2,
-  .board-widget-card.widget-size-step-3,
-  .board-widget-card.widget-size-step-4 {
-    grid-column: span 1;
-  }
-
-  .board-widget-card.widget-size-step-5,
-  .board-widget-card.widget-size-step-6,
-  .board-widget-card.widget-size-step-7,
-  .board-widget-card.widget-size-step-8 {
-    grid-column: span 2;
-  }
-}
-
 @media (max-width: 580px) {
-  .board-widget-groups {
-    grid-template-columns: 1fr;
-  }
-
-  .board-widget-group,
-  .board-widget-group.group-span-2,
-  .board-widget-group.group-span-3,
-  .board-widget-group.group-span-4 {
-    grid-column: auto;
-  }
-
   .group-height-normal .board-widget-grid,
   .group-height-tall .board-widget-grid {
     min-height: 0;
   }
 
-  .board-widget-grid {
-    grid-template-columns: 1fr;
-  }
-
   .group-actions {
     justify-content: flex-start;
   }
-
-  .board-note-card.note-size-step-1,
-  .board-note-card.note-size-step-2,
-  .board-note-card.note-size-step-3,
-  .board-note-card.note-size-step-4,
-  .board-note-card.note-size-step-5,
-  .board-note-card.note-size-step-6,
-  .board-widget-card.widget-size-step-1,
-  .board-widget-card.widget-size-step-2,
-  .board-widget-card.widget-size-step-3,
-  .board-widget-card.widget-size-step-4,
-  .board-widget-card.widget-size-step-5,
-  .board-widget-card.widget-size-step-6,
-  .board-widget-card.widget-size-step-7,
-  .board-widget-card.widget-size-step-8 {
-    grid-column: auto;
-  }
 }
 
-@container (max-width: 1100px) {
-  .board-collection-groups .board-widget-groups {
+@container board (max-width: 1100px) {
+  .board-widget-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .board-collection-groups .board-widget-group:only-child {
+  .board-widget-group.group-span-3,
+  .board-widget-group.group-span-4 {
     grid-column: 1 / -1;
-  }
-
-  .board-collection-groups .board-widget-group.group-span-3,
-  .board-collection-groups .board-widget-group.group-span-4 {
-    grid-column: 1 / -1;
-  }
-
-  .board-collection-groups .board-widget-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .board-collection-groups .board-widget-card.widget-size-step-1,
-  .board-collection-groups .board-widget-card.widget-size-step-2,
-  .board-collection-groups .board-widget-card.widget-size-step-3,
-  .board-collection-groups .board-widget-card.widget-size-step-4 {
-    grid-column: span 1;
-  }
-
-  .board-collection-groups .board-widget-card.widget-size-step-5,
-  .board-collection-groups .board-widget-card.widget-size-step-6,
-  .board-collection-groups .board-widget-card.widget-size-step-7,
-  .board-collection-groups .board-widget-card.widget-size-step-8 {
-    grid-column: span 2;
-  }
-
-  .board-collection-groups .board-note-card.note-size-step-1,
-  .board-collection-groups .board-note-card.note-size-step-2,
-  .board-collection-groups .board-note-card.note-size-step-3 {
-    grid-column: span 1;
-  }
-
-  .board-collection-groups .board-note-card.note-size-step-4,
-  .board-collection-groups .board-note-card.note-size-step-5,
-  .board-collection-groups .board-note-card.note-size-step-6 {
-    grid-column: span 2;
   }
 }
 
-@container (max-width: 520px) {
-  .board-collection-groups .board-widget-groups {
-    grid-template-columns: 1fr;
+@container board (max-width: 520px) {
+  .board-widget-groups {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .board-collection-groups .board-widget-group,
-  .board-collection-groups .board-widget-group.group-span-2,
-  .board-collection-groups .board-widget-group.group-span-3,
-  .board-collection-groups .board-widget-group.group-span-4 {
-    grid-column: auto;
-  }
-
-  .board-collection-groups .board-widget-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .board-collection-groups .board-widget-card.widget-size-step-1,
-  .board-collection-groups .board-widget-card.widget-size-step-2,
-  .board-collection-groups .board-widget-card.widget-size-step-3,
-  .board-collection-groups .board-widget-card.widget-size-step-4,
-  .board-collection-groups .board-widget-card.widget-size-step-5,
-  .board-collection-groups .board-widget-card.widget-size-step-6,
-  .board-collection-groups .board-widget-card.widget-size-step-7,
-  .board-collection-groups .board-widget-card.widget-size-step-8,
-  .board-collection-groups .board-note-card.note-size-step-1,
-  .board-collection-groups .board-note-card.note-size-step-2,
-  .board-collection-groups .board-note-card.note-size-step-3,
-  .board-collection-groups .board-note-card.note-size-step-4,
-  .board-collection-groups .board-note-card.note-size-step-5,
-  .board-collection-groups .board-note-card.note-size-step-6 {
+  .board-widget-group:nth-child(n) {
     grid-column: auto;
   }
 }
