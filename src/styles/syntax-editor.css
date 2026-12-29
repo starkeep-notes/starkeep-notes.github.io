@@ -124,7 +124,7 @@
   line-height: 1.45;
 }
 
-.syntax-preview-card .preview-content p:first-child {
+.syntax-preview-card .document-preview > p:first-child {
   font-family: Caveat, cursive;
   font-size: 27px;
 }

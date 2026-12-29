@@ -119,9 +119,9 @@
   .note-list-open > strong,
   .preview-content .preview-lead,
   .syntax-preview-heading,
-  .syntax-preview-card .preview-content p:first-child,
-  .widget-inline-preview p:first-of-type,
-  .builder-live-preview p:first-of-type {
+  .syntax-preview-card .document-preview > p:first-child,
+  .widget-inline-preview .document-preview > p:first-of-type,
+  .builder-live-preview .document-preview > p:first-of-type {
     font-family: var(--display);
     font-style: italic;
     font-weight: 600;
@@ -520,7 +520,7 @@
   .board-card-open ol {
     margin: 0;
   }
-  .document-preview ul {
+  .document-preview > ul {
     padding-left: 1.3em;
     list-style-type: '◇  ';
   }

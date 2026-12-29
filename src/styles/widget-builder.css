@@ -182,7 +182,7 @@
   line-height: 1.45;
 }
 
-.builder-live-preview p:first-of-type {
+.builder-live-preview .document-preview > p:first-of-type {
   font-family: Caveat, cursive;
   font-size: 30px;
 }
@@ -636,8 +636,8 @@
 
 .widget-tiptap-content h1,
 .widget-tiptap-content h2,
-.widget-tiptap-content ul,
-.widget-tiptap-content ol {
+.widget-tiptap-content > ul,
+.widget-tiptap-content > ol {
   margin-block: 0.6em;
   line-height: 1.45;
 }

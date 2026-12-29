@@ -154,9 +154,9 @@
   .document-preview-metric strong,
   .syntax-preview-heading,
   .preview-content .preview-lead,
-  .widget-inline-preview p:first-of-type,
-  .builder-live-preview p:first-of-type,
-  .syntax-preview-card .preview-content p:first-child {
+  .widget-inline-preview .document-preview > p:first-of-type,
+  .builder-live-preview .document-preview > p:first-of-type,
+  .syntax-preview-card .document-preview > p:first-child {
     font-family: var(--display);
     font-weight: 500;
     letter-spacing: 0;
@@ -203,7 +203,7 @@
   .document-preview h3 {
     font-size: 19px;
   }
-  .document-preview :is(ul, ol) {
+  .document-preview > :is(ul, ol) {
     padding-left: 20px;
   }
   li::marker {
@@ -553,13 +553,6 @@
   .novelty-adaptation label {
     color: var(--muted);
     font-weight: 400;
-  }
-  /* Undoes the "first paragraph is a title" preview styles. */
-  .preview-content .document-preview-novelty .novelty-widget p:first-of-type {
-    font:
-      400 12px/1.45 Inter,
-      system-ui,
-      sans-serif;
   }
   .novelty-adaptation input {
     min-height: 42px;
