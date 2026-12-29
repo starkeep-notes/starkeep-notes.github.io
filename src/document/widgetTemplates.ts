@@ -259,6 +259,16 @@ export function storeTemplates(templates: WidgetTemplate[]): void {
   localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates))
 }
 
+/** Saved templates the user has hidden on the Widgets page. */
+export function loadHiddenTemplateIds(): string[] {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem('starkeep-hidden-templates') ?? '[]')
+    return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
 export function loadSavedTemplates(): WidgetTemplate[] {
   try {
     return JSON.parse(localStorage.getItem(TEMPLATES_KEY) ?? '[]') as WidgetTemplate[]

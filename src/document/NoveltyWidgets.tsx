@@ -19,17 +19,18 @@ import {
 type WidgetPatch = { count?: number; when?: string; wisdom?: string; response?: string; result?: string }
 type Props = {
   block: CounterBlock | CountdownBlock | LifeAdaptationBlock | PickBlock | StocksBlock
-  onChange: (patch: WidgetPatch) => void
+  /** Left out when the widget is only a picture, which then shows no controls or small print. */
+  onChange?: (patch: WidgetPatch) => void
 }
 
 const stopBoardGesture = (event: SyntheticEvent) => event.stopPropagation()
 
-function PickWidget({ block, onChange }: { block: PickBlock; onChange: Props['onChange'] }) {
+function PickWidget({ block, onChange }: { block: PickBlock } & Pick<Props, 'onChange'>) {
   const [repeats, setRepeats] = useState(0)
   const pick = () => {
     const result = pickLine(block.options)
     setRepeats(result === block.result ? repeats + 1 : 0)
-    onChange({ result })
+    onChange?.({ result })
   }
   return (
     <section
@@ -39,7 +40,7 @@ function PickWidget({ block, onChange }: { block: PickBlock; onChange: Props['on
       onClick={stopBoardGesture}
       onPointerDown={stopBoardGesture}
     >
-      <h3>{block.label}</h3>
+      {block.label && <h3>{block.label}</h3>}
       <div aria-live="polite">
         {block.result ? (
           <blockquote>{block.result}</blockquote>
@@ -48,18 +49,20 @@ function PickWidget({ block, onChange }: { block: PickBlock; onChange: Props['on
         )}
         {repeats > 0 && <p>Same again{'!'.repeat(repeats)}</p>}
       </div>
-      <button type="button" disabled={block.options.length < 2} onClick={pick}>
-        Pick one
-      </button>
+      {onChange && (
+        <button type="button" disabled={block.options.length < 2} onClick={pick}>
+          Pick one
+        </button>
+      )}
     </section>
   )
 }
 
-function StocksWidget({ block, today }: { block: StocksBlock; today: Date }) {
+function StocksWidget({ block, today, picture }: { block: StocksBlock; today: Date; picture: boolean }) {
   const quotes = stockQuotes(block.names, today)
   return (
     <section className="novelty-widget novelty-stocks" aria-label={block.label}>
-      <h3>{block.label}</h3>
+      {block.label && <h3>{block.label}</h3>}
       {quotes.length ? (
         <>
           <ul>
@@ -72,12 +75,12 @@ function StocksWidget({ block, today }: { block: StocksBlock; today: Date }) {
               </li>
             ))}
           </ul>
-          <p>{stockHeadline(quotes, today)}</p>
+          {!picture && <p>{stockHeadline(quotes, today)}</p>}
         </>
       ) : (
         <p>Add a name to open the market.</p>
       )}
-      <small>Made-up numbers, updated daily</small>
+      {!picture && <small>Made-up numbers, updated daily</small>}
     </section>
   )
 }
@@ -91,7 +94,7 @@ export function NoveltyWidget({ block, onChange }: Props) {
     return () => window.clearTimeout(timer)
   }, [today])
   if (block.type === 'pick') return <PickWidget block={block} onChange={onChange} />
-  if (block.type === 'stocks') return <StocksWidget block={block} today={today} />
+  if (block.type === 'stocks') return <StocksWidget block={block} today={today} picture={!onChange} />
   if (block.type === 'counter')
     return (
       <section
@@ -101,30 +104,38 @@ export function NoveltyWidget({ block, onChange }: Props) {
         onClick={stopBoardGesture}
         onPointerDown={stopBoardGesture}
       >
-        <h3>{block.label}</h3>
+        {block.label && <h3>{block.label}</h3>}
         <strong className="novelty-count" aria-live="polite">
           {block.count}
         </strong>
         <p>{block.caption}</p>
-        <button
-          type="button"
-          aria-label="Add one cloud"
-          disabled={block.count >= Number.MAX_SAFE_INTEGER}
-          onClick={(event) => {
-            event.stopPropagation()
-            onChange({ count: incrementCounterCount(block.count) })
-          }}
-        >
-          +1 cloud
-        </button>
+        {onChange && (
+          <button
+            type="button"
+            aria-label="Add one cloud"
+            disabled={block.count >= Number.MAX_SAFE_INTEGER}
+            onClick={(event) => {
+              event.stopPropagation()
+              onChange({ count: incrementCounterCount(block.count) })
+            }}
+          >
+            +1 cloud
+          </button>
+        )}
       </section>
     )
   if (block.type === 'countdown')
     return (
       <section className="novelty-widget novelty-countdown" aria-label={block.label}>
-        <h3>{block.label}</h3>
+        {block.label && <h3>{block.label}</h3>}
         <strong className="novelty-count">{daysUntilFriday(today)}</strong>
         <p>{daysUntilFriday(today) === 1 ? 'day to go' : 'days to go'}</p>
+      </section>
+    )
+  if (!onChange)
+    return (
+      <section className="novelty-widget novelty-adaptation">
+        <div className="novelty-result">{block.result}</div>
       </section>
     )
   const update = (key: 'when' | 'wisdom' | 'response', value: string) => onChange({ [key]: value })

@@ -4,7 +4,7 @@ import type { Note } from '../data/types'
 import type { DocumentAst, InlinePart } from './widgetDocument'
 import { NoveltyWidget } from './NoveltyWidgets'
 
-function renderInline(parts: InlinePart[], values: Record<string, string>): ReactNode[] {
+function renderInline(parts: InlinePart[], values: Record<string, string>, links = true): ReactNode[] {
   return parts.map((part, index) => {
     const value = renderWidgetTemplate(
       part.type === 'token' ? (part.source ?? `{{${part.key}}}`) : part.text,
@@ -12,6 +12,7 @@ function renderInline(parts: InlinePart[], values: Record<string, string>): Reac
     )
     const content = (part.marks ?? []).reduceRight<ReactNode>((child, mark) => {
       if (mark.type === 'link') {
+        if (!links) return child
         try {
           const url = new URL(mark.href ?? '')
           return url.protocol === 'http:' || url.protocol === 'https:' ? (
@@ -46,6 +47,7 @@ export function DocumentPreview({
   maxBlocks,
   excludeImages = false,
   className = '',
+  picture = false,
   onBlockChange,
 }: {
   document: DocumentAst
@@ -53,6 +55,8 @@ export function DocumentPreview({
   maxBlocks?: number
   excludeImages?: boolean
   className?: string
+  /** Show widgets as they look on the board, but without buttons, fields or links. */
+  picture?: boolean
   onBlockChange?: (id: string, patch: Record<string, unknown>) => void
 }) {
   const values = createTemplateValues(notes)
@@ -64,14 +68,14 @@ export function DocumentPreview({
       {blocks.map((block) => {
         if (block.type === 'heading') {
           const Heading = `h${block.level}` as 'h1' | 'h2' | 'h3'
-          return <Heading key={block.id}>{renderInline(block.parts, values)}</Heading>
+          return <Heading key={block.id}>{renderInline(block.parts, values, !picture)}</Heading>
         }
         if (block.type === 'list') {
           const List = block.ordered ? 'ol' : 'ul'
           return (
             <List key={block.id}>
               {block.items.map((item, index) => (
-                <li key={`${block.id}-${index}`}>{renderInline(item, values)}</li>
+                <li key={`${block.id}-${index}`}>{renderInline(item, values, !picture)}</li>
               ))}
             </List>
           )
@@ -101,8 +105,11 @@ export function DocumentPreview({
         if (block.type === 'pick' || block.type === 'stocks')
           return (
             <div key={block.id} className="document-preview-novelty">
-              {onBlockChange ? (
-                <NoveltyWidget block={block} onChange={(patch) => onBlockChange(block.id, patch)} />
+              {onBlockChange || picture ? (
+                <NoveltyWidget
+                  block={block}
+                  onChange={onBlockChange && ((patch) => onBlockChange(block.id, patch))}
+                />
               ) : (
                 <>
                   <strong>{block.label}</strong>
@@ -116,8 +123,11 @@ export function DocumentPreview({
         if (block.type === 'counter' || block.type === 'countdown' || block.type === 'lifeAdaptation')
           return (
             <div key={block.id} className="document-preview-novelty">
-              {onBlockChange ? (
-                <NoveltyWidget block={block} onChange={(patch) => onBlockChange(block.id, patch)} />
+              {onBlockChange || picture ? (
+                <NoveltyWidget
+                  block={block}
+                  onChange={onBlockChange && ((patch) => onBlockChange(block.id, patch))}
+                />
               ) : (
                 <>
                   <strong>
@@ -157,7 +167,7 @@ export function DocumentPreview({
               </figcaption>
             </figure>
           )
-        return <p key={block.id}>{renderInline(block.parts, values)}</p>
+        return <p key={block.id}>{renderInline(block.parts, values, !picture)}</p>
       })}
     </div>
   )
