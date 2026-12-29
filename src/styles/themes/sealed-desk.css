@@ -169,9 +169,7 @@
   .editor-mode-label,
   .summary-badge,
   .syntax-badge,
-  .group-size-picker,
-  .note-size-picker,
-  .widget-size-picker {
+  .group-size-picker {
     border-radius: 3px;
   }
   /* Keeps the fallback-font ＋ and × from pushing labels off centre. */
@@ -266,8 +264,8 @@
   .brand-mark,
   .board-star,
   .welcome-star,
-  .board-note-card:not(.selected)::after,
-  .board-widget-card:not(.layout-editing)::after {
+  .board-note-card::after,
+  .board-widget-card::after {
     content: '';
     background:
       var(--motif, var(--star)) center / 46% no-repeat,
@@ -486,8 +484,8 @@
     outline-offset: 3px;
     pointer-events: none;
   }
-  .board-widget-card:not(.layout-editing)::after,
-  .board-note-card:not(.selected)::after {
+  .board-widget-card::after,
+  .board-note-card::after {
     display: none;
     position: absolute;
     right: 16px;
@@ -496,10 +494,6 @@
     height: 56px;
     pointer-events: none;
   }
-  .board-widget-card.layout-editing {
-    outline: 3px solid var(--accent);
-    padding-bottom: 40px;
-  }
   .board-widget-card.selected,
   .board-note-card.selected {
     box-shadow: 0 10px 18px rgb(0 0 0 / 0.5);
@@ -507,11 +501,6 @@
   .board-widget-card:focus-visible,
   .board-note-card:focus-visible {
     outline: 3px solid #ffe39a;
-  }
-  .board-widget-card .board-widget-actions {
-    border-color: var(--line);
-    border-radius: 3px;
-    background: var(--surface-soft);
   }
   .widget-card-label {
     margin-bottom: 8px;
@@ -566,9 +555,6 @@
   .document-preview-progress-track i {
     background: var(--leather);
   }
-  .board-note-card.selected .board-card-footer {
-    flex-wrap: wrap;
-  }
   .board-card-footer small {
     flex: none;
     font-size: 12px;
@@ -594,32 +580,15 @@
       font: 600 20px/24px var(--caps);
       text-align: center;
     }
-    .board-widget-card:not(.layout-editing)::after,
-    .board-note-card:not(.selected)::after {
+    .board-widget-card::after,
+    .board-note-card::after {
       display: block;
     }
-    .board-widget-card:not(.layout-editing) .widget-card-content {
+    .board-widget-card .widget-card-content {
       margin-bottom: 34px;
     }
     .board-card-footer {
       min-height: 24px;
-    }
-  }
-
-  /* The narrowest cards: keep every control on the paper. */
-  @container letter (max-width: 169px) {
-    .board-widget-actions,
-    .board-note-actions {
-      justify-content: flex-start;
-      margin-inline: -10px;
-      padding: 4px;
-    }
-    .widget-size-picker,
-    .note-size-picker {
-      flex-wrap: wrap;
-    }
-    :is(.board-widget-actions, .board-note-actions) :is(label, select) {
-      max-width: 100%;
     }
   }
 
