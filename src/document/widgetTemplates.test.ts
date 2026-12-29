@@ -51,6 +51,15 @@ describe('replacing a widget with a template', () => {
     expect(hasOwnContent(cookie.replace('| ""', '| "Something picked"') + '\n', widgetPresets)).toBe(false)
   })
 
+  it('is safe for an untouched Welcome widget, with the old heading or the new one', () => {
+    const welcome = widgetPresets.find((preset) => preset.id === 'welcome')!.template
+    expect(welcome.split('\n')[0]).toBe('# {{date.greeting}}')
+    const old = welcome.replace('# ', '# Hello, ')
+    expect(hasOwnContent(welcome, widgetPresets)).toBe(false)
+    expect(hasOwnContent(old, widgetPresets)).toBe(false)
+    expect(hasOwnContent(`${old}\nMine`, widgetPresets)).toBe(true)
+  })
+
   it('would lose edited lines, counts and extra text', () => {
     const counter = widgetPresets.find((preset) => preset.id === 'counter')!.template
     expect(hasOwnContent(cookie.replace('| ""', '| "" | "Pizza night"'), widgetPresets)).toBe(true)
