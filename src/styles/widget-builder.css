@@ -234,6 +234,24 @@
   font-weight: 700;
 }
 
+.widget-block-node .lines-field {
+  flex: 1 1 100%;
+}
+
+.widget-block-node textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .widget-block-node input {
   width: 110px;
   border: 1px solid var(--line);

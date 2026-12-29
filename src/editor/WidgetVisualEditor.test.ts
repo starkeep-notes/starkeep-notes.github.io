@@ -110,6 +110,17 @@ describe('Tiptap widget document adapter', () => {
     expect(serializeWidgetDocument(tiptapToDocument(json as never))).toBe(syntax)
   })
 
+  it('keeps pick and stocks blocks, with their lists and last result', () => {
+    const syntax =
+      '[pick: "Dinner" | "Rice" | "Noodles" | "Rice"]\n[stocks: "Mood market" | "Curiosity" | "Snack supply"]'
+    const json = documentToTiptap(parseWidgetDocument(syntax))
+    expect(json.content).toMatchObject([
+      { type: 'widgetPick', attrs: { label: 'Dinner', result: 'Rice', options: ['Noodles', 'Rice'] } },
+      { type: 'widgetStocks', attrs: { label: 'Mood market', names: ['Curiosity', 'Snack supply'] } },
+    ])
+    expect(serializeWidgetDocument(tiptapToDocument(json as never))).toBe(syntax)
+  })
+
   it('round-trips locally stored widget image blocks and attribution', () => {
     const imageSource = 'data:image/webp;base64,AAAA'
     const syntax = `![Cat](${imageSource} "${encodeURIComponent(JSON.stringify({ creator: 'Photographer', license: 'CC BY 4.0', pageUrl: 'https://example.com/photo' }))}")`

@@ -70,7 +70,7 @@ describe('backup layout compatibility', () => {
 
   it('accepts every block the editor can produce', () => {
     const source =
-      '# Title\n**Bold** {{notes.total}} [link](https://example.com)\n\n- one\n- two\n[metric: A | 1]\n[progress: B | 1 | 2]\n![Cat](data:image/webp;base64,AAAA)'
+      '# Title\n**Bold** {{notes.total}} [link](https://example.com)\n\n- one\n- two\n[metric: A | 1]\n[progress: B | 1 | 2]\n[pick: "C" | "x" | "x" | "y"]\n[stocks: "D" | "z"]\n![Cat](data:image/webp;base64,AAAA)'
     const payload = backup(BACKUP_VERSION)
     Object.assign(payload.notes[0], { content: parseWidgetDocument(source) })
     // Backups are stored as JSON, so check the shape that survives serialization.
@@ -83,6 +83,9 @@ describe('backup layout compatibility', () => {
     [{ type: 'text', id: 'a', parts: [{ type: 'text' }] }, 'invalid text block'],
     [{ type: 'heading', id: 'a', level: 9, parts: [] }, 'invalid heading block'],
     [{ type: 'list', id: 'a', items: [null] }, 'invalid list block'],
+    [{ type: 'pick', id: 'a', label: 'A', result: '', options: [1] }, 'invalid pick block'],
+    [{ type: 'pick', id: 'a', label: 'A', result: '', options: Array(31).fill('x') }, 'invalid pick block'],
+    [{ type: 'stocks', id: 'a', label: 'A' }, 'invalid stocks block'],
     [{ type: 'mystery', id: 'a' }, 'invalid mystery block'],
   ])('rejects a block that cannot be rendered: %j', (block, message) => {
     const payload = backup(BACKUP_VERSION)

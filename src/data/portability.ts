@@ -1,5 +1,6 @@
 import { database } from './db'
 import type { Board, BoardGroup, Collection, Note, WebReference } from './types'
+import { MAX_PICK_LINES, MAX_STOCKS } from '../document/widgetDocument'
 import { loadSavedTemplates, storeTemplates, type WidgetTemplate } from '../document/widgetTemplates'
 
 export const BACKUP_FORMAT = 'starkeep-notebook'
@@ -93,6 +94,9 @@ const isInlinePart = (value: unknown) =>
   (value.marks === undefined || (Array.isArray(value.marks) && value.marks.every(isMark)))
 const isInlineParts = (value: unknown) => Array.isArray(value) && value.every(isInlinePart)
 
+const isStringList = (value: unknown, maximum: number) =>
+  Array.isArray(value) && value.length <= maximum && value.every((item) => typeof item === 'string')
+
 /** Accept only blocks the preview and editor can render; anything else would crash the notebook. */
 function isValidBlock(block: unknown): boolean {
   if (!isRecord(block)) return false
@@ -123,6 +127,14 @@ function isValidBlock(block: unknown): boolean {
       return isId(block.id) && hasStrings(block, ['label']) && block.target === 'friday'
     case 'lifeAdaptation':
       return isId(block.id) && hasStrings(block, ['when', 'wisdom', 'response', 'result'])
+    case 'pick':
+      return (
+        isId(block.id) &&
+        hasStrings(block, ['label', 'result']) &&
+        isStringList(block.options, MAX_PICK_LINES)
+      )
+    case 'stocks':
+      return isId(block.id) && hasStrings(block, ['label']) && isStringList(block.names, MAX_STOCKS)
     default:
       return false
   }

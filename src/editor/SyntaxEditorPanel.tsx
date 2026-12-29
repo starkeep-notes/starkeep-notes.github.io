@@ -81,6 +81,14 @@ export function SyntaxEditorPanel({
             <code>{'[life-adaptation: {"when":"…","wisdom":"…","response":"…","result":"…"}]'}</code>
             <span>JSON strings; keys are required</span>
           </p>
+          <p>
+            <code>{'[pick: "Name" | "" | "Line" | "Line"]'}</code>
+            <span>A button that picks one of up to 30 lines; the second part is the last result</span>
+          </p>
+          <p>
+            <code>{'[stocks: "Name" | "Coffee" | "Focus"]'}</code>
+            <span>Made-up daily prices for up to 5 names</span>
+          </p>
         </div>
       </aside>
     </div>

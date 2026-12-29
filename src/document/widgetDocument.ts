@@ -36,6 +36,10 @@ export type LifeAdaptationBlock = {
   response: string
   result: string
 }
+/** A button that picks one of the user's own lines. An empty result means nothing has been picked yet. */
+export type PickBlock = { type: 'pick'; id: string; label: string; result: string; options: string[] }
+/** A joke market. Only the names are stored; the numbers come from each name and the date. */
+export type StocksBlock = { type: 'stocks'; id: string; label: string; names: string[] }
 export type DocumentBlock =
   | TextBlock
   | HeadingBlock
@@ -46,6 +50,12 @@ export type DocumentBlock =
   | CounterBlock
   | CountdownBlock
   | LifeAdaptationBlock
+  | PickBlock
+  | StocksBlock
+
+export const MAX_PICK_LINES = 30
+export const MAX_STOCKS = 5
+
 /** Canonical, editor-neutral document AST persisted for every note and widget. */
 export type DocumentAst = { type: 'document'; blocks: DocumentBlock[] }
 
@@ -171,6 +181,36 @@ export function parseInlineParts(template: string, marks: InlineMark[] = []): In
   return parts
 }
 
+/** Read the quoted parts of `[name: "…" | "…"]`, or nothing when the line is not written that way. */
+export function parseQuotedDirective(line: string, name: 'pick' | 'stocks'): string[] | undefined {
+  const quoted = String.raw`"(?:\\.|[^"\\])*"`
+  const body = line
+    .trim()
+    .match(new RegExp(`^\\[${name}:\\s*(${quoted}(?:\\s*\\|\\s*${quoted})*)\\s*\\]$`, 'i'))?.[1]
+  try {
+    return body?.match(new RegExp(quoted, 'g'))?.map((field) => String(JSON.parse(field)))
+  } catch {
+    return undefined
+  }
+}
+
+function parseListWidget(line: string, index: number): PickBlock | StocksBlock | undefined {
+  const isFilled = (text: string) => text.trim() !== ''
+  const pick = parseQuotedDirective(line, 'pick')
+  if (pick && pick.length >= 2) {
+    const [label, result, ...lines] = pick
+    const options = lines.filter(isFilled)
+    if (options.length <= MAX_PICK_LINES) return { type: 'pick', id: `pick-${index}`, label, result, options }
+  }
+  const stocks = parseQuotedDirective(line, 'stocks')
+  if (stocks) {
+    const [label, ...rest] = stocks
+    const names = rest.filter(isFilled)
+    if (names.length <= MAX_STOCKS) return { type: 'stocks', id: `stocks-${index}`, label, names }
+  }
+  return undefined
+}
+
 export function parseWidgetDocument(template: string): DocumentAst {
   const lines = template.split('\n')
   const blocks: DocumentBlock[] = []
@@ -179,6 +219,11 @@ export function parseWidgetDocument(template: string): DocumentAst {
     const image = parseImageLine(line, `image-${index}`)
     if (image) {
       blocks.push(image)
+      continue
+    }
+    const listWidget = parseListWidget(line, index)
+    if (listWidget) {
+      blocks.push(listWidget)
       continue
     }
     const directive = line.trim()
@@ -385,6 +430,10 @@ export function serializeWidgetDocument(document: DocumentAst): string {
       if (block.type === 'countdown') return `[countdown: ${JSON.stringify(block.label)} | friday]`
       if (block.type === 'lifeAdaptation')
         return `[life-adaptation: ${JSON.stringify({ when: block.when, wisdom: block.wisdom, response: block.response, result: block.result })}]`
+      if (block.type === 'pick')
+        return `[pick: ${[block.label, block.result, ...block.options].map((text) => JSON.stringify(text)).join(' | ')}]`
+      if (block.type === 'stocks')
+        return `[stocks: ${[block.label, ...block.names].map((text) => JSON.stringify(text)).join(' | ')}]`
       const metadata = encodeURIComponent(
         JSON.stringify({
           title: block.title,

@@ -1,3 +1,5 @@
+import { MAX_PICK_LINES, MAX_STOCKS, parseQuotedDirective } from '../document/widgetDocument'
+
 export type SyntaxIssue = { line: number; message: string }
 
 export const validateWidgetSyntax = (content: string): SyntaxIssue[] =>
@@ -54,6 +56,26 @@ export const validateWidgetSyntax = (content: string): SyntaxIssue[] =>
           issues.push({ line: index + 1, message: 'Life adaptation block contains invalid JSON.' })
         }
       }
+    }
+    if (/\[pick:/i.test(line)) {
+      const fields = parseQuotedDirective(line, 'pick')
+      if (!fields || fields.length < 2)
+        issues.push({
+          line: index + 1,
+          message: 'Pick blocks need [pick: "Name" | "last result" | "line" | "line"], all in quotes.',
+        })
+      else if (fields.slice(2).filter((text) => text.trim()).length > MAX_PICK_LINES)
+        issues.push({ line: index + 1, message: `Pick blocks can have up to ${MAX_PICK_LINES} lines.` })
+    }
+    if (/\[stocks:/i.test(line)) {
+      const fields = parseQuotedDirective(line, 'stocks')
+      if (!fields)
+        issues.push({
+          line: index + 1,
+          message: 'Stocks blocks need [stocks: "Name" | "stock" | "stock"], all in quotes.',
+        })
+      else if (fields.slice(1).filter((text) => text.trim()).length > MAX_STOCKS)
+        issues.push({ line: index + 1, message: `Stocks blocks can have up to ${MAX_STOCKS} names.` })
     }
     if (/\{\{\s*}}/.test(line)) issues.push({ line: index + 1, message: 'Dynamic values cannot be empty.' })
     return issues

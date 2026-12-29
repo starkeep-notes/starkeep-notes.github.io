@@ -74,6 +74,13 @@ export function documentToTiptap(document: DocumentAst): JSONContent {
           type: 'widgetLifeAdaptation',
           attrs: { when: block.when, wisdom: block.wisdom, response: block.response, result: block.result },
         }
+      if (block.type === 'pick')
+        return {
+          type: 'widgetPick',
+          attrs: { label: block.label, result: block.result, options: block.options },
+        }
+      if (block.type === 'stocks')
+        return { type: 'widgetStocks', attrs: { label: block.label, names: block.names } }
       return { type: 'paragraph', content: inlineContent(block.parts) }
     }),
   }
@@ -110,6 +117,8 @@ type TiptapBlock = {
     wisdom?: string
     response?: string
     result?: string
+    options?: string[]
+    names?: string[]
   }
   content?: TiptapPart[]
 }
@@ -221,6 +230,21 @@ export function tiptapToDocument(json: { content?: TiptapBlock[] }): DocumentAst
           wisdom: block.attrs?.wisdom ?? 'make lemonade',
           response: block.attrs?.response ?? 'sell it as a subscription',
           result: block.attrs?.result ?? '',
+        }
+      if (block.type === 'widgetPick')
+        return {
+          type: 'pick' as const,
+          id,
+          label: block.attrs?.label ?? '',
+          result: block.attrs?.result ?? '',
+          options: block.attrs?.options ?? [],
+        }
+      if (block.type === 'widgetStocks')
+        return {
+          type: 'stocks' as const,
+          id,
+          label: block.attrs?.label ?? '',
+          names: block.attrs?.names ?? [],
         }
       return inlineLines(block.content).map((parts, line) => ({
         type: 'text' as const,

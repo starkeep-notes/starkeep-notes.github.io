@@ -98,6 +98,21 @@ export function DocumentPreview({
             </div>
           )
         }
+        if (block.type === 'pick' || block.type === 'stocks')
+          return (
+            <div key={block.id} className="document-preview-novelty">
+              {onBlockChange ? (
+                <NoveltyWidget block={block} onChange={(patch) => onBlockChange(block.id, patch)} />
+              ) : (
+                <>
+                  <strong>{block.label}</strong>
+                  <span>
+                    {block.type === 'pick' ? block.result || 'Nothing picked yet' : block.names.join(', ')}
+                  </span>
+                </>
+              )}
+            </div>
+          )
         if (block.type === 'counter' || block.type === 'countdown' || block.type === 'lifeAdaptation')
           return (
             <div key={block.id} className="document-preview-novelty">

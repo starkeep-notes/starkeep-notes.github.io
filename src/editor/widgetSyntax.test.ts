@@ -8,6 +8,9 @@ describe('widget syntax validation', () => {
     ['[metric: Notes | {{notes.total}}]', 'metric'],
     ['[metric:  | ]', 'metric'],
     ['[progress: Goal | 3 | 10]', 'progress'],
+    ['[pick: "Dinner" | "" | "Rice" | "Soup"]', 'pick'],
+    ['[pick: "Emptied" | ""]', 'pick'],
+    ['[stocks: "Market" | "Focus"]', 'stocks'],
     ['  [counter: "Clouds" | 1 | "Look up"]  ', 'counter'],
   ])('accepts %s and parses it as a block', (line, type) => {
     expect(validateWidgetSyntax(line)).toEqual([])
