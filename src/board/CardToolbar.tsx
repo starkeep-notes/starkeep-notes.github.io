@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { Board, BoardGroup, Note } from '../data/types'
-import { CardMenu, type CardMenuSection } from './CardMenu'
+import { ActionMenu, type ActionMenuSection } from './ActionMenu'
 import { boardCardBoardId, boardCardLayoutPatch } from './boardPlacement'
 import { CARD_HEIGHTS, CARD_WIDTHS } from './boardLayout'
 import type { GridSize } from './gridResize'
@@ -63,7 +63,7 @@ export function CardToolbar({
   }, [])
   const boardId = boardCardBoardId(note)
   const inGroup = groups.some((group) => group.id === note.groupId)
-  const sections: CardMenuSection[] = [
+  const sections: ActionMenuSection[] = [
     {
       id: 'width',
       label: 'Width',
@@ -149,7 +149,12 @@ export function CardToolbar({
           {note.widgetPinned ? 'Unpin' : 'Pin'}
         </button>
       )}
-      <CardMenu label={`More actions for ${note.title}`} sections={sections} />
+      <ActionMenu
+        label={`More actions for ${note.title}`}
+        title="More actions"
+        trigger="⋯"
+        sections={sections}
+      />
     </div>
   )
 }

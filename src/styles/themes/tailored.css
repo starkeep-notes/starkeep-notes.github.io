@@ -176,7 +176,7 @@
   .template-guide-card h2 {
     font-size: 28px;
   }
-  :is(.summary-welcome, .summary-latest, .board-settings) h2,
+  :is(.summary-welcome, .summary-latest) h2,
   .widget-group-heading h3,
   .summary-note-link strong,
   .board-card-open strong {
@@ -262,28 +262,17 @@
   :is(.collection-form, .portability-card) .primary-button {
     margin-top: 0;
   }
-  :is(
-    .board-layout-button,
-    .builder-switch,
-    .summary-card .summary-action,
-    .board-settings-actions .text-button,
-    .editor-close
-  ) {
+  :is(.board-layout-button, .builder-switch, .summary-card .summary-action, .editor-close) {
     border: 1px solid var(--field-line);
     background: var(--surface);
     color: var(--ink);
     box-shadow: none;
     font-weight: 600;
   }
-  .board-picker select {
-    border-color: var(--field-line);
-    font-weight: 500;
-  }
   :is(
     .board-layout-button,
     .builder-switch,
     .summary-card .summary-action,
-    .board-settings-actions .text-button,
     .editor-close,
     .variable-picker button
   ):hover {
@@ -291,13 +280,10 @@
     background: var(--accent-soft);
     box-shadow: none;
   }
-  :is(.text-button, .board-settings-actions .text-button).danger,
+  .text-button.danger,
   :is(.save-failed, .error-message, .image-picker-error),
   .note-list-action.danger:hover {
     color: var(--danger);
-  }
-  .board-settings-actions .text-button.danger {
-    border-color: var(--danger);
   }
   .success-message {
     color: #9ccba4;
@@ -621,7 +607,7 @@
     border-radius: 8px;
     box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
   }
-  :is(.board-settings, .editor-card, .board-empty, .portability-card),
+  :is(.editor-card, .board-empty, .portability-card),
   :is(.builder-insert-sidebar, .builder-properties, .rich-format-toolbar),
   .widget-mode .builder-panel > :is(.builder-insert-sidebar, .builder-properties) {
     border-radius: 6px;

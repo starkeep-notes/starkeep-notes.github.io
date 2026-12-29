@@ -62,7 +62,6 @@
   .board-widget-card,
   .board-note-card,
   .summary-card,
-  .board-settings,
   .note-list-item,
   .editor-panel,
   .editor-card,
@@ -90,7 +89,6 @@
   .board-widget-card,
   .board-note-card,
   .summary-card,
-  .board-settings,
   .note-list-item,
   .editor-panel,
   .editor-card,
@@ -235,7 +233,7 @@
     font-weight: 600;
   }
   /* Brass is too pale for text on paper. */
-  :is(.editor-panel, .editor-card, .portability-card, .template-guide-card, .image-picker, .board-settings) {
+  :is(.editor-panel, .editor-card, .portability-card, .template-guide-card, .image-picker) {
     .text-button {
       color: var(--wine);
     }
@@ -666,9 +664,6 @@
     width: 68px;
     height: 68px;
   }
-  .board-subtitle {
-    font-size: 15px;
-  }
   .summary-card {
     border: 0;
     border-radius: 3px;
@@ -695,7 +690,6 @@
     color: var(--wine);
     font-size: 11px;
   }
-  .board-settings,
   .note-list-item,
   .portability-card,
   .collection-row,
@@ -703,16 +697,9 @@
   .board-empty {
     border-radius: 3px;
   }
-  .board-settings {
-    background: var(--paper);
-  }
-  .board-settings-actions .text-button {
-    border-color: var(--line);
-    box-shadow: none;
-  }
-  .board-settings-actions .text-button.danger {
-    border-color: #96261f;
-    box-shadow: none;
+  /* The board menu opens on the dark felt, not on paper. */
+  .board-title {
+    --danger: #f0a79b;
   }
   .board-section-heading h2 {
     font-size: 34px;

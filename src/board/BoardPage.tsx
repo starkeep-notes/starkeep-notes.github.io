@@ -1,13 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { BoardGroup, Note } from '../data/types'
+import type { Board, BoardGroup, Note } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import type { BoardCardsView } from './useBoardCards'
 import type { NoteCreation } from '../notebook/useCreateNote'
 import { useBoardActions } from './useBoardActions'
 import { useBoardSelection } from './useBoardSelection'
-import { useBoardSettings } from './useBoardSettings'
 import { useCardDrag } from './useCardDrag'
 import { useLayoutKeys } from './useLayoutKeys'
 import { notesRepository } from '../data/notesRepository'
@@ -17,8 +16,8 @@ import { boardCardBoardId, boardCardLayout } from './boardPlacement'
 import { BoardCard } from './BoardCard'
 import { BoardGroupSection } from './BoardGroupSection'
 import { BoardHeader } from './BoardHeader'
-import { BoardSettings } from './BoardSettings'
 import { BoardSummary } from './BoardSummary'
+import { BoardTitle } from './BoardTitle'
 import { CardDragLayer } from './CardDragLayer'
 import { HiddenWidgets } from './HiddenWidgets'
 import { QuickCapture } from './QuickCapture'
@@ -39,22 +38,15 @@ export function BoardPage({
 }) {
   const { noteId } = useParams()
   const navigate = useNavigate()
-  const { notes, setNotes, boards, boardsLoaded, activeBoardId } = data
+  const { notes, setNotes, boards, activeBoardId, setActiveBoardId } = data
   const { activeGroups, allBoardCards, boardCards, displayGroups, visibleGroupCards } = cards
   const [groupName, setGroupName] = useState('')
   const [groupStatus, setGroupStatus] = useState('')
-  const [moveStatus, setMoveStatus] = useState({ message: '', failed: false })
+  const [status, setStatus] = useState({ message: '', failed: false })
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const groupRefs = useRef(new Map<string, HTMLElement>())
-  const boardSettingsTriggerRef = useRef<HTMLButtonElement>(null)
   const actions = useBoardActions(data, cards)
   const selection = useBoardSelection(cardRefs, groupRefs)
-  const settings = useBoardSettings({
-    data,
-    actions,
-    triggerRef: boardSettingsTriggerRef,
-    onDeselectCard: selection.deselectCard,
-  })
   const { moveCard: saveMove } = actions
   const moveCard = useCallback(
     async (card: Note, drop: CardDrop) => {
@@ -71,7 +63,7 @@ export function BoardPage({
         )
       const result = await saving
       if (!result) return
-      setMoveStatus({
+      setStatus({
         message: result.saved
           ? `Moved ${card.title} to ${name}, position ${result.position} of ${result.count}.`
           : `${card.title} could not be moved, so it is back where it was.`,
@@ -84,7 +76,7 @@ export function BoardPage({
   const isDropTarget = (groupId?: string) => drag.target !== null && drag.target.drop.groupId === groupId
   useLayoutKeys(selection.selectedCardId, cards, actions, moveCard)
   const selected = notes.find((note) => note.id === noteId && !note.deletedAt) ?? null
-  const { activeBoard } = settings
+  const activeBoard = boards.find((board) => board.id === activeBoardId)
   const hiddenWidgets = notes.filter(
     (note) =>
       !note.deletedAt && note.isWidget && note.widgetHidden && boardCardBoardId(note) === activeBoardId,
@@ -94,6 +86,44 @@ export function BoardPage({
     await notesRepository.trash(note.id)
     navigate('/board')
     setNotes((current) => current.filter((item) => item.id !== note.id))
+  }
+  const switchBoard = (board: Board) => {
+    setActiveBoardId(board.id)
+    selection.deselectCard()
+    setStatus({ message: `Switched to ${board.name}.`, failed: false })
+  }
+  /** Runs a change to a board and says how it went; failures are shown on screen too. */
+  const changeBoard = async (change: () => Promise<unknown>, done: string, failure: string) => {
+    try {
+      await change()
+      setStatus({ message: done, failed: false })
+    } catch {
+      setStatus({ message: failure, failed: true })
+    }
+  }
+  const createBoard = (name: string) => {
+    selection.deselectCard()
+    void changeBoard(() => actions.createBoard(name), `Created ${name}.`, `${name} could not be created.`)
+  }
+  const renameBoard = (board: Board, name: string) =>
+    void changeBoard(
+      () => actions.renameBoard(board, name),
+      `Renamed to ${name}.`,
+      `${board.name} could not be renamed.`,
+    )
+  const deleteBoard = (board: Board) => {
+    const replacement = boards.find((item) => item.id !== board.id)
+    if (
+      !replacement ||
+      !window.confirm(`Delete “${board.name}”? Its cards will move to “${replacement.name}”.`)
+    )
+      return
+    selection.deselectCard()
+    void changeBoard(
+      () => actions.deleteBoard(board, replacement),
+      `Deleted ${board.name}. Its cards are now in ${replacement.name}.`,
+      `${board.name} could not be deleted.`,
+    )
   }
   const createGroup = async () => {
     const name = groupName.trim()
@@ -156,28 +186,29 @@ export function BoardPage({
       ) : (
         <>
           <BoardHeader
-            boards={boards}
-            activeBoardId={activeBoardId}
-            boardsLoaded={boardsLoaded}
+            title={
+              activeBoard && (
+                <BoardTitle
+                  board={activeBoard}
+                  boards={boards}
+                  onSwitch={switchBoard}
+                  onCreate={createBoard}
+                  onRename={(name) => renameBoard(activeBoard, name)}
+                  onDelete={() => deleteBoard(activeBoard)}
+                />
+              )
+            }
             query={query}
             onQueryChange={onQueryChange}
-            settings={settings}
-            settingsTriggerRef={boardSettingsTriggerRef}
             onAddWidget={() => void createNote(true)}
           />
-          {settings.open && <BoardSettings settings={settings} canDelete={boards.length > 1} />}
           <QuickCapture boardName={activeBoard?.name} onCapture={addNote} onOpen={openNote} />
           <BoardSummary cards={boardCards} onNewNote={() => void createNote()} onOpen={openNote} />
           <DndContext {...drag.contextProps}>
             <div className={`board-cards-surface ${drag.draggedCard ? 'is-card-dragging' : ''}`}>
               <section className="board-collection-groups" aria-labelledby="board-groups-heading">
                 <div className="board-section-heading">
-                  <div>
-                    <p className="eyebrow">Everything assigned to this board</p>
-                    <h2 id="board-groups-heading">
-                      {activeBoard ? `${activeBoard.name} cards` : 'Board cards'}
-                    </h2>
-                  </div>
+                  <h2 id="board-groups-heading">Cards</h2>
                   <span className="hidden-widget-count">
                     {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
                   </span>
@@ -204,7 +235,7 @@ export function BoardPage({
                   </button>
                   {groupStatus && <span role="status">{groupStatus}</span>}
                 </form>
-                {boardCards.length === 0 ? (
+                {boardCards.length === 0 && (query || displayGroups.length === 0) ? (
                   <div className="board-empty">
                     <span>✦</span>
                     <h2>{query ? 'No matching cards' : 'No cards on this board'}</h2>
@@ -256,8 +287,8 @@ export function BoardPage({
             </div>
             <CardDragLayer card={drag.draggedCard} notes={notes} line={drag.target?.line} />
           </DndContext>
-          <p className={moveStatus.failed ? 'board-move-error' : 'sr-only'} role="status">
-            {moveStatus.message}
+          <p className={status.failed ? 'board-move-error' : 'sr-only'} role="status">
+            {status.message}
           </p>
         </>
       )}
