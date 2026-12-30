@@ -48,6 +48,9 @@ type Props = {
   onSelectionChange?: (selection: WidgetBlockSelection | null) => void
 }
 
+/** The height of the rows pinned to the top of the editor window; editor.css has the same number. */
+const PINNED_ROWS = 112
+
 export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(function WidgetVisualEditor(
   { value, onChange, onSelectionChange },
   ref,
@@ -116,6 +119,9 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
       attributes: { class: 'widget-tiptap-content', 'aria-label': 'Your text' },
       // ProseMirror would claim every Escape, though it does nothing with it, and the editor would not close.
       handleDOMEvents: { keydown: (_, event) => event.key === 'Escape' },
+      // Keeps the line being typed from scrolling under the editor's pinned top rows.
+      scrollThreshold: { top: PINNED_ROWS, bottom: 0, left: 0, right: 0 },
+      scrollMargin: { top: PINNED_ROWS, bottom: 5, left: 5, right: 5 },
     },
   })
   useEffect(() => {

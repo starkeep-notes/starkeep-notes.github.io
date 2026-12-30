@@ -790,6 +790,15 @@
       inset 0 0 0 6px var(--paper),
       inset 0 0 0 7px var(--line);
   }
+  /* The pinned rows cover the panel's inner frame, so they draw its top and sides again. */
+  .editor-top::before {
+    content: '';
+    position: absolute;
+    inset: 6px 6px 0;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    pointer-events: none;
+  }
   .editor-mode-toggle button.active {
     background: var(--leather);
     color: #f8ecd0;
