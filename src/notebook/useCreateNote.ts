@@ -6,7 +6,9 @@ import { notesRepository } from '../data/notesRepository'
 import { plainContent } from '../editor/editorDraft'
 import { boardCardBoardId, nextBoardCardOrder } from '../board/boardPlacement'
 
+/** Asking for a widget opens the board's gallery, so the board handles that itself. */
 export type CreateRequest = { asWidget: boolean }
+type NewCard = Pick<Note, 'title' | 'content' | 'widgetStyle'>
 
 export function useCreateNote({
   data: { activeBoardId, setNotes, markCardEdit },
@@ -27,7 +29,7 @@ export function useCreateNote({
   const navigate = useNavigate()
   const handledRequest = useRef<CreateRequest | null>(null)
   const addNote = useCallback(
-    async (card: Pick<Note, 'title' | 'content'>, asWidget: boolean) => {
+    async (card: NewCard, asWidget: boolean) => {
       const timestamp = Date.now()
       const existingCards = board
         ? (await notesRepository.list()).filter(
@@ -43,7 +45,7 @@ export function useCreateNote({
         ...card,
         boardId: !asWidget && board ? activeBoardId || undefined : undefined,
         isWidget: asWidget,
-        widgetStyle: asWidget ? 'cream' : undefined,
+        widgetStyle: asWidget ? (card.widgetStyle ?? 'cream') : undefined,
         widgetBoardId: asWidget ? activeBoardId || undefined : undefined,
         groupId: undefined,
         widgetOrder,
@@ -67,9 +69,10 @@ export function useCreateNote({
   )
   useEffect(() => {
     // A board card needs its board, which may still be loading.
-    if (!createRequest || createRequest === handledRequest.current || (board && !activeBoardId)) return
+    if (!createRequest || createRequest.asWidget || createRequest === handledRequest.current) return
+    if (board && !activeBoardId) return
     handledRequest.current = createRequest
-    void createNote(createRequest.asWidget).finally(() => onCreateHandled?.())
+    void createNote().finally(() => onCreateHandled?.())
   }, [createRequest, onCreateHandled, createNote, board, activeBoardId])
   return { addNote, createNote }
 }

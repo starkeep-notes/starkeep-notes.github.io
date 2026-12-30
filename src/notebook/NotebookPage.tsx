@@ -32,7 +32,12 @@ export function NotebookPage({
   })
   const shared = { data, query, onQueryChange: setQuery, creation }
   return board ? (
-    <BoardPage {...shared} cards={cards} />
+    <BoardPage
+      {...shared}
+      cards={cards}
+      widgetRequested={createRequest?.asWidget ?? false}
+      onWidgetRequestHandled={onCreateHandled}
+    />
   ) : (
     <NotesListPage {...shared} showTrash={view === 'trash'} />
   )

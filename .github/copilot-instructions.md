@@ -10,6 +10,7 @@
   - `src/notebook/`: `NotebookPage.tsx` holds the notes, active board and search text shared by the board, notes list and trash; hooks load and create notes.
   - `src/board/`: `BoardPage.tsx` lays out the board; `useBoardActions.ts` saves changes to cards, groups and boards; other hooks cover selection, settings, dragging and arrow keys. `cardOrder.ts` works out the new order when a card moves, `dropTarget.ts` finds where a dragged card would land, `gridResize.ts` turns a drag of the corner into a size, and `CardToolbar.tsx` holds the selected card's actions.
   - `src/app/CommandMenu.tsx`, `src/app/shortcuts.ts`: the Ctrl+K menu and which keys trigger what.
+  - `src/board/WidgetGallery.tsx`, `src/board/galleryItems.ts`: the gallery that Add widget opens, and which widgets and sample results it shows.
   - `src/board/QuickCapture.tsx`, `src/board/captureCard.ts`: the board's capture box and how typed text becomes a card.
   - `src/editor/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
   - `src/editor/WidgetPreview.tsx`, `src/editor/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.

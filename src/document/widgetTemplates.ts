@@ -150,7 +150,7 @@ export const widgetPresets: WidgetTemplate[] = [
     name: 'Welcome message',
     category: 'Personal',
     description: 'A friendly hello for your notebook.',
-    template: '# Hello, {{date.greeting}}\n\nYou have **{{notes.total}} notes** in your notebook.',
+    template: '# {{date.greeting}}\n\nYou have **{{notes.total}} notes** in your notebook.',
     accent: 'blue',
   },
   {
@@ -247,16 +247,32 @@ function withoutPicks(text: string): string {
   return serializeWidgetDocument({ ...document, blocks }).trim()
 }
 
+/** Earlier wordings of built-in templates, which widgets already on a board may still have. */
+const EARLIER_TEMPLATES = [
+  '# Hello, {{date.greeting}}\n\nYou have **{{notes.total}} notes** in your notebook.',
+]
+
 /** Whether replacing this widget's content would lose something the user wrote. */
 export function hasOwnContent(text: string, templates: Pick<WidgetTemplate, 'template'>[]): boolean {
   const content = withoutPicks(text)
-  return content !== '' && !templates.some((item) => withoutPicks(item.template) === content)
+  const known = [...templates.map((item) => item.template), ...EARLIER_TEMPLATES]
+  return content !== '' && !known.some((template) => withoutPicks(template) === content)
 }
 
 const TEMPLATES_KEY = 'starkeep-widget-templates'
 
 export function storeTemplates(templates: WidgetTemplate[]): void {
   localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates))
+}
+
+/** Saved templates the user has hidden on the Widgets page. */
+export function loadHiddenTemplateIds(): string[] {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem('starkeep-hidden-templates') ?? '[]')
+    return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []
+  } catch {
+    return []
+  }
 }
 
 export function loadSavedTemplates(): WidgetTemplate[] {

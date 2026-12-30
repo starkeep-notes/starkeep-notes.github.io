@@ -1,0 +1,346 @@
+/* The "Add a widget" dialog. Its previews are board cards, so each theme's own look carries over. */
+
+.widget-gallery {
+  width: min(1040px, calc(100vw - 48px));
+  max-width: none;
+  height: min(720px, calc(100vh - 48px));
+  height: min(720px, calc(100dvh - 48px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.widget-gallery::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.gallery-panel {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  outline: none;
+}
+
+.gallery-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.gallery-header h2 {
+  margin: 0;
+  font-family: var(--display, Caveat, cursive);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.gallery-close {
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gallery-close:hover {
+  background: var(--accent);
+  color: var(--on-accent, var(--ink));
+}
+
+.gallery-body {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 28px;
+}
+
+.gallery-body h3 {
+  margin: 30px 0 14px;
+  font-size: 18px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-tile {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.gallery-tile:focus-visible {
+  outline-offset: 5px;
+}
+
+.gallery-text {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.gallery-text strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gallery-text small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.gallery-picture {
+  position: relative;
+  display: block;
+  height: 148px;
+}
+
+/* Hangs over the bottom edge, where no preview has text. */
+.gallery-add {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  bottom: -11px;
+  border: 1px solid #1f2430;
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: #ffd84d;
+  color: #1f2430;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  opacity: 0;
+}
+
+.gallery-tile:is(:hover, :focus-visible) .gallery-add {
+  opacity: 1;
+}
+
+.gallery-plus {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  border: 2px dashed var(--muted);
+  border-radius: var(--card-radius);
+  color: var(--muted);
+  font-size: 34px;
+  line-height: 1;
+}
+
+/* Previews. The theme files come later and nest their card rules under :root, hence the long selectors. */
+:root[data-theme] .widget-gallery .gallery-card {
+  height: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  box-shadow: none;
+  cursor: inherit;
+}
+
+:root[data-theme] .widget-gallery .gallery-tile:focus-visible .gallery-card {
+  box-shadow: var(--board-card-shadow);
+}
+
+@media (hover: hover) {
+  :root[data-theme] .widget-gallery .gallery-tile:hover .gallery-card {
+    box-shadow: var(--board-card-shadow);
+  }
+}
+
+:root[data-theme] .widget-gallery .gallery-card .widget-card-content {
+  justify-content: safe center;
+  margin: 0;
+}
+
+:root[data-theme] .widget-gallery .gallery-card .document-preview {
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme] .widget-gallery .gallery-card .document-preview :is(h1, h2, h3) {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+:root[data-theme] .widget-gallery .gallery-card .document-preview h1 {
+  font-size: 18px;
+}
+
+:root[data-theme] .widget-gallery .gallery-card .document-preview > * + * {
+  margin-top: 5px;
+}
+
+:root[data-theme] .widget-gallery .gallery-card .document-preview > :is(ul, ol) {
+  margin-bottom: 0;
+  padding-left: 20px;
+}
+
+:root[data-theme]
+  .widget-gallery
+  .gallery-card
+  :is(p, li, blockquote, .novelty-result, .document-preview-metric, .document-preview-progress) {
+  margin-bottom: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+:root[data-theme] .widget-gallery .gallery-card blockquote {
+  font-size: 14px;
+}
+
+:root[data-theme] .widget-gallery .gallery-card.board-widget-card .document-preview > p:first-child {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+:root[data-theme] .widget-gallery .gallery-card :is(.novelty-count, .document-preview-metric strong) {
+  font-size: 44px;
+  line-height: 1;
+}
+
+:root[data-theme] .widget-gallery .gallery-card :is(.novelty-widget, .novelty-result) {
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+:root[data-theme] .widget-gallery .gallery-card figure {
+  margin: 0;
+}
+
+:root[data-theme] .widget-gallery .gallery-card img {
+  display: block;
+  max-width: 100%;
+  max-height: 100px;
+}
+
+/* Sealed desk: the cloth strip stays; there is no room for the wax seal. */
+:root[data-theme='sealed-desk'] .widget-gallery .gallery-card {
+  padding-left: calc(var(--strip) + 14px);
+}
+
+:root[data-theme='sealed-desk'] .widget-gallery .gallery-card::after {
+  display: none;
+}
+
+/* Tailored: a stitched strip of the widget's fabric stands in for the swatch and monogram. */
+:root[data-theme='tailored'] .widget-gallery .gallery-card {
+  padding-left: 32px;
+}
+
+:root[data-theme='tailored'] .widget-gallery .gallery-card::before {
+  content: '';
+  position: absolute;
+  z-index: auto;
+  inset: 0 auto 0 0;
+  display: block;
+  width: 20px;
+  height: auto;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: var(--fabric);
+}
+
+:root[data-theme='tailored'] .widget-gallery .gallery-card::after {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .gallery-add {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-add {
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (max-width: 999px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 759px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .widget-gallery {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .gallery-header {
+    padding: 10px 16px;
+  }
+
+  .gallery-body {
+    padding: 16px 16px 24px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-picture {
+    height: 132px;
+  }
+
+  .gallery-blank {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .gallery-blank .gallery-picture {
+    width: 64px;
+    height: 64px;
+    flex: none;
+  }
+
+  /* The plus already says it, and the box is too small for both. */
+  .gallery-blank .gallery-add {
+    display: none;
+  }
+}
