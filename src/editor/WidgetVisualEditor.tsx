@@ -112,7 +112,11 @@ export const WidgetVisualEditor = forwardRef<WidgetVisualEditorHandle, Props>(fu
     onSelectionUpdate: ({ editor: current }) => {
       reportSelection(current)
     },
-    editorProps: { attributes: { class: 'widget-tiptap-content', 'aria-label': 'Your text' } },
+    editorProps: {
+      attributes: { class: 'widget-tiptap-content', 'aria-label': 'Your text' },
+      // ProseMirror would claim every Escape, though it does nothing with it, and the editor would not close.
+      handleDOMEvents: { keydown: (_, event) => event.key === 'Escape' },
+    },
   })
   useEffect(() => {
     if (editor && value !== valueRef.current) {

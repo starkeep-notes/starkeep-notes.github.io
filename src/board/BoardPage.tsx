@@ -55,7 +55,8 @@ export function BoardPage({
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const groupRefs = useRef(new Map<string, HTMLElement>())
   const actions = useBoardActions(data, cards)
-  const selection = useBoardSelection(cardRefs, groupRefs)
+  const selected = notes.find((note) => note.id === noteId && !note.deletedAt) ?? null
+  const selection = useBoardSelection(cardRefs, groupRefs, selected !== null)
   const { moveCard: saveMove } = actions
   const moveCard = useCallback(
     async (card: Note, drop: CardDrop) => {
@@ -84,7 +85,6 @@ export function BoardPage({
   const drag = useCardDrag(allBoardCards, moveCard)
   const isDropTarget = (groupId?: string) => drag.target !== null && drag.target.drop.groupId === groupId
   useLayoutKeys(selection.selectedCardId, cards, actions, moveCard)
-  const selected = notes.find((note) => note.id === noteId && !note.deletedAt) ?? null
   const activeBoard = boards.find((board) => board.id === activeBoardId)
   const hiddenWidgets = notes.filter(
     (note) =>

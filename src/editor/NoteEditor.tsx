@@ -79,6 +79,19 @@ export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 
     void notesRepository.list().then(setAllNotes)
   }, [])
   const saveTitle = () => queueSave()
+  // Escape does what Close does. Listening on the window runs after everything else that handles
+  // Escape, so whatever was open inside the editor has already claimed it with preventDefault.
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return
+      // 229 is an input method still composing, which some browsers do not flag otherwise.
+      if (event.isComposing || event.keyCode === 229) return
+      event.preventDefault()
+      onClose()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [onClose])
   const changeMode = (next: boolean) => {
     if (next === modeRef.current) return
     if (next) {
