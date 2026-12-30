@@ -4,7 +4,7 @@ import type { Note } from '../data/types'
 import { DocumentPreview } from '../document/DocumentPreview'
 import { loadHiddenTemplateIds, loadSavedTemplates } from '../document/widgetTemplates'
 import { ClippedContent } from './ClippedContent'
-import { galleryItems, previewDocument, type GalleryItem } from './galleryItems'
+import { galleryItems, previewDocument, surpriseItem, type GalleryItem } from './galleryItems'
 
 const BLANK_DESCRIPTION = 'Start from nothing in the editor.'
 
@@ -146,9 +146,19 @@ export function WidgetGallery({
               <Tile
                 name="Blank widget"
                 description={BLANK_DESCRIPTION}
-                className="gallery-blank"
-                picture={<span className="gallery-plus">＋</span>}
+                className="gallery-simple"
+                picture={<span className="gallery-mark">＋</span>}
                 onClick={() => choose(onAddBlank)}
+              />
+              <Tile
+                name="Surprise me"
+                description="Adds one of the fun widgets at random."
+                className="gallery-simple"
+                picture={<span className="gallery-mark">?</span>}
+                onClick={() => {
+                  const item = surpriseItem(items.fun)
+                  if (item) choose(() => onAdd(item))
+                }}
               />
               {items.fun.map(tile)}
             </ul>
