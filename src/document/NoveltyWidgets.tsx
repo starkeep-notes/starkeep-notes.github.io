@@ -41,6 +41,12 @@ function PickWidget({ block, onChange }: { block: PickBlock } & Pick<Props, 'onC
       onPointerDown={stopBoardGesture}
     >
       {block.label && <h3>{block.label}</h3>}
+      {/* Above the answer, so that the button stays put when the answer changes length. */}
+      {onChange && (
+        <button type="button" disabled={block.options.length < 2} onClick={pick}>
+          Pick one
+        </button>
+      )}
       <div aria-live="polite">
         {block.result ? (
           <blockquote>{block.result}</blockquote>
@@ -49,11 +55,6 @@ function PickWidget({ block, onChange }: { block: PickBlock } & Pick<Props, 'onC
         )}
         {repeats > 0 && <p>Same again{'!'.repeat(repeats)}</p>}
       </div>
-      {onChange && (
-        <button type="button" disabled={block.options.length < 2} onClick={pick}>
-          Pick one
-        </button>
-      )}
     </section>
   )
 }

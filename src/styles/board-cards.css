@@ -269,6 +269,11 @@
   gap: 6px;
 }
 
+/* Centred content would move the "Pick one" button as the answer under it grows. */
+.widget-card-content:has(.novelty-pick button) {
+  justify-content: flex-start;
+}
+
 .widget-card-content p {
   margin: 0;
   font-size: 14px;
