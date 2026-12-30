@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Board, BoardGroup, Note, NoteStyle } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import { matchesCardSearch, type BoardCardsView } from './useBoardCards'
-import type { NoteCreation } from '../notebook/useCreateNote'
+import type { CreateRequest, NoteCreation } from '../notebook/useCreateNote'
 import { useBoardActions } from './useBoardActions'
 import { useBoardSelection } from './useBoardSelection'
 import { useCardDrag } from './useCardDrag'
@@ -34,17 +34,17 @@ export function BoardPage({
   query,
   onQueryChange,
   creation: { addNote, createNote },
-  widgetRequested,
-  onWidgetRequestHandled,
+  createRequest,
+  onCreateHandled,
 }: {
   data: NotebookData
   cards: BoardCardsView
   query: string
   onQueryChange: (query: string) => void
   creation: NoteCreation
-  /** The W key or the Ctrl+K menu asked for a new widget. */
-  widgetRequested: boolean
-  onWidgetRequestHandled?: () => void
+  /** The W key, the Ctrl+K menu or the phone's New sheet asked for a widget or a group. */
+  createRequest?: CreateRequest | null
+  onCreateHandled?: () => void
 }) {
   const { noteId } = useParams()
   const navigate = useNavigate()
@@ -119,6 +119,15 @@ export function BoardPage({
     setNotes((current) => current.filter((item) => item.id !== note.id))
     setStatus({ message: `Moved ${note.title} to the trash.`, failed: false })
   }
+  /** Runs a change and says how it went; failures are shown on screen too. */
+  const changeBoard = async (change: () => Promise<unknown>, done: string, failure: string) => {
+    try {
+      await change()
+      setStatus({ message: done, failed: false })
+    } catch {
+      setStatus({ message: failure, failed: true })
+    }
+  }
   // Remembering where it was opened closes the gallery when a card or another page opens.
   const [galleryLocation, setGalleryLocation] = useState<string | null>(null)
   const { deselectCard } = selection
@@ -129,15 +138,28 @@ export function BoardPage({
     setStatus({ message: '', failed: false })
     setGalleryLocation(location.key)
   }
-  const openGalleryRef = useRef(openGallery)
+  const answerRequest = (request: CreateRequest) => {
+    if (request.kind === 'widget') openGallery()
+    else if (request.kind === 'group')
+      void changeBoard(
+        () => actions.createGroup(request.name),
+        `Created the group ${request.name}.`,
+        `The group ${request.name} could not be created.`,
+      )
+  }
+  const answerRequestRef = useRef(answerRequest)
   useEffect(() => {
-    openGalleryRef.current = openGallery
+    answerRequestRef.current = answerRequest
   })
+  const answeredRequest = useRef<CreateRequest | null>(null)
   useEffect(() => {
-    if (!widgetRequested || noteId) return
-    openGalleryRef.current()
-    onWidgetRequestHandled?.()
-  }, [widgetRequested, noteId, onWidgetRequestHandled])
+    // Notes are made by `useCreateNote`. A group needs its board, which may still be loading.
+    if (!createRequest || createRequest.kind === 'note' || noteId || !activeBoardId) return
+    if (createRequest === answeredRequest.current) return
+    answeredRequest.current = createRequest
+    answerRequestRef.current(createRequest)
+    onCreateHandled?.()
+  }, [createRequest, noteId, activeBoardId, onCreateHandled])
   const newCardId = useRef('')
   // After every render, because the new card appears some renders after it is saved.
   useLayoutEffect(() => {
@@ -198,15 +220,6 @@ export function BoardPage({
     setActiveBoardId(board.id)
     selection.deselectCard()
     setStatus({ message: `Switched to ${board.name}.`, failed: false })
-  }
-  /** Runs a change and says how it went; failures are shown on screen too. */
-  const changeBoard = async (change: () => Promise<unknown>, done: string, failure: string) => {
-    try {
-      await change()
-      setStatus({ message: done, failed: false })
-    } catch {
-      setStatus({ message: failure, failed: true })
-    }
   }
   const createBoard = (name: string) => {
     selection.deselectCard()

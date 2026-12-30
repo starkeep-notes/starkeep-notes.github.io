@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './base.css';
 @import './shell.css';
+@import './phone-shell.css';
 @import './command-menu.css';
 @import './notes-list.css';
 @import './editor.css';

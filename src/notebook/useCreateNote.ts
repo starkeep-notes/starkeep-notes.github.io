@@ -6,8 +6,8 @@ import { notesRepository } from '../data/notesRepository'
 import { plainContent } from '../editor/editorDraft'
 import { boardCardBoardId, nextBoardCardOrder } from '../board/boardPlacement'
 
-/** Asking for a widget opens the board's gallery, so the board handles that itself. */
-export type CreateRequest = { asWidget: boolean }
+/** Asking for a widget opens the board's gallery, so the board handles that itself, and groups as well. */
+export type CreateRequest = { kind: 'note' | 'widget' } | { kind: 'group'; name: string }
 type NewCard = Pick<Note, 'title' | 'content' | 'widgetStyle'>
 
 export function useCreateNote({
@@ -69,7 +69,7 @@ export function useCreateNote({
   )
   useEffect(() => {
     // A board card needs its board, which may still be loading.
-    if (!createRequest || createRequest.asWidget || createRequest === handledRequest.current) return
+    if (createRequest?.kind !== 'note' || createRequest === handledRequest.current) return
     if (board && !activeBoardId) return
     handledRequest.current = createRequest
     void createNote().finally(() => onCreateHandled?.())

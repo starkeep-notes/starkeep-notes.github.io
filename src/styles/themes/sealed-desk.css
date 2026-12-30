@@ -924,27 +924,19 @@
     }
   }
   @media (max-width: 760px) {
-    --desk-gap: 12px;
+    /* The bar is walnut and its open tab brass; the baize fills the rest of the screen. */
+    --bar-ink: #f4ecd8;
+    --tab: var(--brass);
+    --tab-ink: #1d1a12;
 
     .main-content {
-      margin: 8px var(--desk-gap) var(--desk-gap);
-      height: calc(100% - 8px - var(--desk-gap));
-      box-shadow: 0 0 0 5px var(--paper);
-    }
-    .brand-mark {
-      height: 38px;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      box-shadow: none;
     }
   }
   @media (max-width: 580px) {
-    .brand-mark {
-      height: 28px;
-    }
-    .sidebar {
-      gap: 4px;
-    }
-    .sidebar nav a {
-      width: 33px;
-    }
     .board-view {
       padding-right: 14px;
       padding-left: 14px;

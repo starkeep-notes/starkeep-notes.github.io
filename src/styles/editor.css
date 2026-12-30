@@ -234,6 +234,18 @@
   color: var(--accent);
 }
 
+/* On phones the editor fills the page and leaves the bottom bar in view. */
+@media (max-width: 760px) {
+  .editor-modal {
+    position: absolute;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .editor-panel {
+    max-height: 100%;
+  }
+}
+
 @media (max-width: 580px) {
   .editor-panel {
     --editor-inline: 20px;
