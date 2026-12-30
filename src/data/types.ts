@@ -6,6 +6,14 @@ export type FineSizeStep =
 /** Notes and widgets share one canonical JSON document AST in storage. */
 export type NoteContent = DocumentAst
 
+/** How a note's card is dressed on the board. The same choice is drawn differently by each theme. */
+export type NoteStyle = {
+  paper: 'plain' | 'ledger' | 'grid' | 'frame' | 'airmail' | 'band' | 'leaf' | 'hills' | 'initial' | 'torn'
+  colour: 'white' | 'butter' | 'rose' | 'mint' | 'sky' | 'kraft'
+  ink: 'dark' | 'navy' | 'sepia' | 'green'
+  sticker: 'none' | 'star' | 'sprig' | 'heart' | 'moon' | 'clip' | 'tape' | 'postmark' | 'coffee'
+}
+
 export type Note = {
   id: string
   title: string
@@ -15,6 +23,8 @@ export type Note = {
   /** Legacy-persisted editor/presentation mode; widgets remain notes with the same identity. */
   isWidget?: boolean
   widgetStyle?: 'cream' | 'yellow' | 'blue' | 'green' | 'ink'
+  /** Chosen in the Style panel; missing until then. Read it with `noteStyle`, since it may be damaged. */
+  noteStyle?: NoteStyle
   widgetPinned?: boolean
   widgetHidden?: boolean
   widgetOrder?: number

@@ -258,6 +258,7 @@ export function validateBackupPayload(value: unknown): BackupPayload {
       isOptionalBoolean(item.widgetPinned) && isOptionalBoolean(item.widgetHidden),
       `Note ${index + 1} has invalid widget visibility settings.`,
     )
+    // `noteStyle` is not checked: the board reads anything it does not know as plain, so it cannot do harm.
     assert(isOptionalWidgetOrder(item.widgetOrder), `Note ${index + 1} has an invalid widget order.`)
     assert(isOptionalWidgetSize(item.widgetSize), `Note ${index + 1} has an invalid widget width.`)
     assert(isOptionalBoardSize(item.boardSize), `Note ${index + 1} has an invalid board note width.`)

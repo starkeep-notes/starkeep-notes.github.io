@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { Board, BoardGroup, Note } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import type { BoardCardsView } from './useBoardCards'
+import { duplicateCard } from './duplicateCard'
 import { planCardMove, type CardDrop } from './cardOrder'
 import { database } from '../data/db'
 import { notesRepository } from '../data/notesRepository'
@@ -136,17 +137,7 @@ export function useBoardActions(
     setBoardGroups((current) => current.filter((item) => item.id !== group.id))
   }
   const duplicateWidget = async (note: Note) => {
-    const timestamp = Date.now()
-    const duplicate: Note = {
-      ...note,
-      id: crypto.randomUUID(),
-      title: `${note.title} copy`,
-      widgetPinned: false,
-      widgetHidden: false,
-      widgetOrder: nextBoardCardOrder(allBoardCards),
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    }
+    const duplicate = duplicateCard(note, nextBoardCardOrder(allBoardCards))
     await notesRepository.add(duplicate)
     setNotes((current) => [...current, duplicate])
   }
