@@ -8,6 +8,8 @@ import type {
 } from './widgetDocument'
 import {
   daysUntilFriday,
+  FLICKER_DELAYS,
+  flickerLines,
   formatChange,
   generateAdaptationResult,
   incrementCounterCount,
@@ -27,9 +29,23 @@ const stopBoardGesture = (event: SyntheticEvent) => event.stopPropagation()
 
 function PickWidget({ block, onChange }: { block: PickBlock } & Pick<Props, 'onChange'>) {
   const [repeats, setRepeats] = useState(0)
+  // Only what is on screen: the result is chosen and saved at the press.
+  const [flicker, setFlicker] = useState<{ lines: string[]; step: number } | null>(null)
+  useEffect(() => {
+    if (!flicker) return
+    const step = flicker.step + 1
+    const timer = window.setTimeout(
+      () => setFlicker(step < flicker.lines.length ? { ...flicker, step } : null),
+      FLICKER_DELAYS[flicker.step],
+    )
+    return () => window.clearTimeout(timer)
+  }, [flicker])
   const pick = () => {
     const result = pickLine(block.options)
     setRepeats(result === block.result ? repeats + 1 : 0)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lines = still ? [] : flickerLines(block.options, result)
+    setFlicker(lines.length ? { lines, step: 0 } : null)
     onChange?.({ result })
   }
   return (
@@ -48,12 +64,25 @@ function PickWidget({ block, onChange }: { block: PickBlock } & Pick<Props, 'onC
         </button>
       )}
       <div aria-live="polite">
-        {block.result ? (
-          <blockquote>{block.result}</blockquote>
+        {flicker ? (
+          // Hidden from screen readers, so that they hear the answer once, when it lands.
+          <div className="pick-flicker" aria-hidden="true">
+            {/* Unseen, it keeps the room the answer will need. */}
+            <blockquote>{block.result}</blockquote>
+            <blockquote>{flicker.lines[flicker.step]}</blockquote>
+          </div>
         ) : (
-          <p>{block.options.length < 2 ? 'Add at least two lines to pick from.' : 'Nothing picked yet.'}</p>
+          <>
+            {block.result ? (
+              <blockquote>{block.result}</blockquote>
+            ) : (
+              <p>
+                {block.options.length < 2 ? 'Add at least two lines to pick from.' : 'Nothing picked yet.'}
+              </p>
+            )}
+            {repeats > 0 && <p>Same again{'!'.repeat(repeats)}</p>}
+          </>
         )}
-        {repeats > 0 && <p>Same again{'!'.repeat(repeats)}</p>}
       </div>
     </section>
   )

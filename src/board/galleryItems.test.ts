@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { galleryItems, previewDocument } from './galleryItems'
+import { galleryItems, previewDocument, surpriseItem } from './galleryItems'
 import { parseWidgetDocument } from '../document/widgetDocument'
 import { widgetPresets } from '../document/widgetTemplates'
 import { validateWidgetSyntax } from '../editor/widgetSyntax'
@@ -80,6 +80,19 @@ describe('gallery items', () => {
         accent: 'cream',
       },
     ])
+  })
+})
+
+describe('surprise me', () => {
+  it('can pick every fun widget, from the first to the last', () => {
+    const picks = fun.map((_, index) => surpriseItem(fun, () => (index + 0.5) / fun.length))
+    expect(picks).toEqual(fun)
+    expect(surpriseItem(fun, () => 0)).toBe(fun[0])
+    expect(surpriseItem(fun, () => 0.9999999)).toBe(fun.at(-1))
+  })
+
+  it('gives nothing when there is nothing to pick', () => {
+    expect(surpriseItem([])).toBeUndefined()
   })
 })
 

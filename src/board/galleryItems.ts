@@ -60,6 +60,11 @@ export function galleryItems(saved: unknown, hiddenIds: readonly string[]): Gall
   }
 }
 
+/** What Surprise me adds: any of the given widgets, each as likely as the others. */
+export function surpriseItem(items: GalleryItem[], random = Math.random): GalleryItem | undefined {
+  return items[Math.floor(random() * items.length)]
+}
+
 const SAMPLE_LINES = ['The tab you closed was the one you needed.']
 
 function sampleBlock(block: DocumentBlock): DocumentBlock {

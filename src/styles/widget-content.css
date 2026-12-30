@@ -290,6 +290,21 @@
   overflow-wrap: anywhere;
 }
 
+/* While "Pick one" flicks through lines, they are laid over the unseen answer, so nothing else moves. */
+.pick-flicker {
+  position: relative;
+}
+
+.pick-flicker > :first-child {
+  visibility: hidden;
+}
+
+.pick-flicker > :last-child {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 .novelty-stocks ul {
   display: grid;
   margin: 0;

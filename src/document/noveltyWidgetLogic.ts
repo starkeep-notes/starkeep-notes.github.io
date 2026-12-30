@@ -13,6 +13,28 @@ export function pickLine(options: string[], random = Math.random): string {
   return options[Math.floor(random() * options.length)] ?? ''
 }
 
+/** How long each line of the flicker after "Pick one" stays, in ms: slower and slower, 0.7 s in all. */
+export const FLICKER_DELAYS = [60, 70, 80, 95, 110, 130, 155]
+
+/**
+ * The lines to flick through before the result appears. No line follows itself, the result included.
+ * Nothing when all the lines are the same, since there is nothing to flick between.
+ */
+export function flickerLines(options: string[], result: string, random = Math.random): string[] {
+  const lines = [...new Set(options)]
+  if (lines.length < 2) return []
+  const frames: string[] = []
+  let next = result
+  while (frames.length < FLICKER_DELAYS.length) {
+    next = pickLine(
+      lines.filter((line) => line !== next),
+      random,
+    )
+    frames.unshift(next)
+  }
+  return frames
+}
+
 export type StockQuote = { name: string; change: number }
 
 function hashText(text: string): number {

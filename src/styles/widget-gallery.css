@@ -147,7 +147,7 @@
   opacity: 1;
 }
 
-.gallery-plus {
+.gallery-mark {
   display: grid;
   height: 100%;
   place-items: center;
@@ -328,19 +328,19 @@
     height: 132px;
   }
 
-  .gallery-blank {
+  .gallery-simple {
     flex-direction: row;
     align-items: center;
   }
 
-  .gallery-blank .gallery-picture {
+  .gallery-simple .gallery-picture {
     width: 64px;
     height: 64px;
     flex: none;
   }
 
-  /* The plus already says it, and the box is too small for both. */
-  .gallery-blank .gallery-add {
+  /* The mark already says it, and the box is too small for both. */
+  .gallery-simple .gallery-add {
     display: none;
   }
 }
