@@ -5,6 +5,7 @@ import { DocumentPreview } from '../document/DocumentPreview'
 import { loadHiddenTemplateIds, loadSavedTemplates } from '../document/widgetTemplates'
 import { ClippedContent } from './ClippedContent'
 import { galleryItems, previewDocument, surpriseItem, type GalleryItem } from './galleryItems'
+import { ignoreSecondClick } from './ignoreSecondClick'
 
 const BLANK_DESCRIPTION = 'Start from nothing in the editor.'
 
@@ -169,19 +170,4 @@ export function WidgetGallery({
       </div>
     </dialog>
   )
-}
-
-/** The gallery closes at once, so the second half of a double click would land on the board behind it. */
-function ignoreSecondClick() {
-  const events = ['pointerdown', 'mousedown', 'click'] as const
-  const ignore = (event: MouseEvent) => {
-    // Pressing a key on a button also makes a click, but one without a count.
-    if (event.type === 'click' && event.detail === 0) return
-    event.preventDefault()
-    event.stopPropagation()
-  }
-  for (const type of events) window.addEventListener(type, ignore, true)
-  window.setTimeout(() => {
-    for (const type of events) window.removeEventListener(type, ignore, true)
-  }, 400)
 }

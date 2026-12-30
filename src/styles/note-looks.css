@@ -10,7 +10,7 @@
   --cover-top: 18px;
   --cover-left: 18px;
   --cover-right: 18px;
-  --cover-radius: 16px;
+  --cover-radius: 18px;
 }
 
 /* Formatted words stay in their sentence: the card's own rules for its title and text would give each piece
@@ -199,7 +199,8 @@
 
 /* With no words before it, the picture was all the card showed there, so it may keep a fair part. */
 .board-note-card:not(.card-height-1) .look-cover.picture-first .note-cover {
-  min-height: min(96px, 45%);
+  /* `--cover-in` is how far a paper's edge pushes the picture in, which must not come out of the text. */
+  min-height: calc(min(96px, 45%) - var(--cover-in, 0px));
 }
 
 .note-cover img {
@@ -253,7 +254,7 @@
 }
 
 :root[data-theme='dark'] .board-note-card {
-  --cover-radius: 17px;
+  --cover-radius: 19px;
 }
 
 /* Sealed desk: wine marks, Cinzel letters, and the picture sits inside the ruled frame. */

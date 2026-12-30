@@ -6,6 +6,7 @@ import type { GridSize } from './gridResize'
 import { CardToolbar, type CardActions } from './CardToolbar'
 import { boardCardLayoutPatch } from './boardPlacement'
 import { boardCardClasses } from './boardLayout'
+import { notePaperProps } from './noteStyle'
 
 type Props = {
   note: Note
@@ -50,6 +51,7 @@ export function BoardCard({
       data-monogram={[...note.title.trim()][0]?.toUpperCase() ?? ''}
       data-pinned={Boolean(note.widgetPinned)}
       data-board-card-id={note.id}
+      {...(isWidget ? {} : notePaperProps(note))}
       {...listeners}
       tabIndex={0}
       aria-label={`${note.title} ${key}${selected ? ', selected' : ''}`}

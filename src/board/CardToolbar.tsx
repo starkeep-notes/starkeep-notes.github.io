@@ -9,6 +9,8 @@ const GAP = 8
 
 export type CardActions = {
   onEdit: () => void
+  /** Opens the Style panel; only notes have one. */
+  onStyle: () => void
   onUpdate: (patch: Partial<Note>) => void
   /** Moves the card to the end of a group, or of the ungrouped cards. */
   onMove: (groupId: string | undefined) => void
@@ -26,6 +28,7 @@ export function CardToolbar({
   groups,
   size,
   onEdit,
+  onStyle,
   onUpdate,
   onMove,
   onTrash,
@@ -144,6 +147,11 @@ export function CardToolbar({
       <button type="button" onClick={onEdit}>
         Edit
       </button>
+      {!note.isWidget && (
+        <button type="button" onClick={onStyle}>
+          Style
+        </button>
+      )}
       {note.isWidget && (
         <button type="button" onClick={() => onUpdate({ widgetPinned: !note.widgetPinned })}>
           {note.widgetPinned ? 'Unpin' : 'Pin'}

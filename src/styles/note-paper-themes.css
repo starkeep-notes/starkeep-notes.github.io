@@ -1,0 +1,700 @@
+/* The colours of the note papers and stickers in each theme, and what a theme draws in its own way.
+   note-papers.css has the shapes. `notePaperContrast.test.ts` reads the numbers here and checks that every
+   ink can be read on every paper: `--art-*-mix` is how strong a drawing behind the text is, and `--calm-*`
+   weakens it on each colour of paper. The Initial paper and the postmark are drawn in the ink. */
+
+/* Sticker ------------------------------------------------------------------------------------------- */
+
+:root,
+:root[data-theme='sticker'] {
+  --sheet-white: #fffefa;
+  --sheet-butter: #fff1b8;
+  --sheet-rose: #fbd5d2;
+  --sheet-mint: #d3ead4;
+  --sheet-sky: #d2e6f5;
+  --sheet-kraft: #ead7b5;
+  --pen-dark: #1f2430;
+  --pen-navy: #1f3468;
+  --pen-sepia: #502b0e;
+  --pen-green: #1a4630;
+  --calm-white: 0.8;
+  --calm-butter: 0.75;
+  --calm-rose: 0.6;
+  --calm-mint: 0.65;
+  --calm-sky: 0.65;
+  --calm-kraft: 0.6;
+  --art-leaf: #4f9a63;
+  --art-leaf-mix: 24%;
+  --art-stem: #4f9a63;
+  --art-stem-mix: 34%;
+  --art-far: #7fc08d;
+  --art-far-mix: 40%;
+  --art-near: #7fc08d;
+  --art-near-mix: 58%;
+  --art-trees: #5fa673;
+  --art-trees-mix: 62%;
+  --art-initial-mix: 13%;
+  --art-grid: #315b86;
+  --art-grid-mix: 15%;
+  --art-rule: #3a6ea8;
+  --art-rule-mix: 30%;
+  --over-coffee: #8a5a34;
+  --over-coffee-mix: 0.26;
+  --over-postmark-mix: 0.26;
+  --stripe-red: #e2574c;
+  --stripe-gap: #fffdf7;
+  --stripe-blue: #3f6fc4;
+  --frame: #f2b705;
+  --stud: radial-gradient(#ffd84d 3.6px, #1f2430 4.2px 5.6px, transparent 6.2px);
+  --band-one: #ef8f7a;
+  --band-two: #fff3d6;
+  --band-line: #1f2430;
+  --torn-edge: drop-shadow(1.5px 0 0 #1f2430) drop-shadow(-1.5px 0 0 #1f2430) drop-shadow(0 1.5px 0 #1f2430)
+    drop-shadow(0 -1.5px 0 #1f2430) drop-shadow(4px 4px 0 #1f2430);
+  --sticker-line: #1f2430;
+  --sticker-gold: #ffc93c;
+  --sticker-green: #6fb27c;
+  --sticker-red: #ef6f6c;
+  --sticker-blue: #8fa8e8;
+  --sticker-cut: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff)
+    drop-shadow(0 -1.5px 0 #fff) drop-shadow(1px 2px 1px rgb(31 36 48 / 0.4));
+  --clip: #5b6473;
+  --tape-look: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.28) 0 5px, transparent 5px 10px), #f0b9a0;
+}
+
+/* Quiet minimal: pale papers, hairlines, and stickers that are only outlines. ------------------------- */
+
+:root[data-theme='quiet'] {
+  --sheet-white: #fffefb;
+  --sheet-butter: #faf3da;
+  --sheet-rose: #f7e8e4;
+  --sheet-mint: #e8f1e8;
+  --sheet-sky: #e6eef5;
+  --sheet-kraft: #ede1cc;
+  --pen-dark: #1f2430;
+  --pen-navy: #2a3f70;
+  --pen-sepia: #5a3819;
+  --pen-green: #28523d;
+  --calm-white: 0.9;
+  --calm-butter: 0.8;
+  --calm-rose: 0.75;
+  --calm-mint: 0.75;
+  --calm-sky: 0.75;
+  --calm-kraft: 0.65;
+  --art-leaf: #6f9a7a;
+  --art-leaf-mix: 16%;
+  --art-stem: #6f9a7a;
+  --art-stem-mix: 30%;
+  --art-far: #8fb79a;
+  --art-far-mix: 20%;
+  --art-near: #8fb79a;
+  --art-near-mix: 38%;
+  --art-trees: #6f9a7a;
+  --art-trees-mix: 40%;
+  --art-initial-mix: 8%;
+  --art-grid: #315b86;
+  --art-grid-mix: 10%;
+  --art-rule: #3a6ea8;
+  --art-rule-mix: 20%;
+  --over-coffee: #8a6a4a;
+  --over-coffee-mix: 0.2;
+  --over-postmark-mix: 0.2;
+  --stripe-red: #d99a93;
+  --stripe-gap: #fffefb;
+  --stripe-blue: #93a9cf;
+  --frame: #cdb46a;
+  --stud: none;
+  --band-one: #e9d9c8;
+  --band-two: #fffefb;
+  --band-line: #e2dfd5;
+  --torn-edge: drop-shadow(1px 0 0 #cfcbbd) drop-shadow(-1px 0 0 #cfcbbd) drop-shadow(0 1px 0 #cfcbbd)
+    drop-shadow(0 -1px 0 #cfcbbd) drop-shadow(0 5px 8px rgb(31 36 48 / 0.06));
+  --sticker-line: #6a6f7c;
+  --sticker-gold: #fdf3cf;
+  --sticker-green: #e6f0e6;
+  --sticker-red: #fae7e3;
+  --sticker-blue: #e7ecf8;
+  --sticker-stroke: 1.8;
+  --sticker-cut: none;
+  --clip: #8a8f9b;
+  --tape-look: rgb(226 219 196 / 0.75);
+}
+
+:root[data-theme='quiet'] .board-note-card {
+  --paper-radius: 7px;
+  --sticker-size: 34px;
+}
+
+:root[data-theme='quiet'] .board-note-card.card-height-1 {
+  --sticker-size: 24px;
+}
+
+:root[data-theme='quiet'] [data-paper='airmail'] {
+  --edge: 5px;
+}
+
+:root[data-theme='quiet'] [data-paper='frame'] .note-paper::before {
+  border-width: 1px;
+  border-radius: 3px;
+}
+
+:root[data-theme='quiet'] [data-paper='band'] {
+  --band: 8px;
+}
+
+:root[data-theme='quiet'] [data-paper='band'] .note-paper::before {
+  height: calc(var(--band) + 1px);
+  border-bottom-width: 1px;
+}
+
+:root[data-theme='quiet'] [data-paper='ledger'] {
+  --margin-line: #e0a29c;
+}
+
+:root[data-theme='quiet'] [data-paper='ledger'] .note-paper::before {
+  width: 4px;
+  border-width: 0 0 0 1px;
+}
+
+:root[data-theme='quiet'] .sticker-clip svg {
+  stroke-width: 2;
+}
+
+:root[data-theme='quiet'] .sticker-tape {
+  width: 72px;
+  height: 16px;
+  top: -8px;
+  clip-path: none;
+}
+
+/* Dark ink: the same names on dark papers, written in light inks. ------------------------------------- */
+
+:root[data-theme='dark'] {
+  --sheet-white: #262d3d;
+  --sheet-butter: #423a26;
+  --sheet-rose: #49303a;
+  --sheet-mint: #26423a;
+  --sheet-sky: #253d58;
+  --sheet-kraft: #46382a;
+  --pen-dark: #f4efe2;
+  --pen-navy: #c4d6fb;
+  --pen-sepia: #f3d3ad;
+  --pen-green: #bce6c6;
+  --calm-white: 0.75;
+  --calm-butter: 0.55;
+  --calm-rose: 0.6;
+  --calm-mint: 0.55;
+  --calm-sky: 0.55;
+  --calm-kraft: 0.55;
+  --art-leaf: #7fc793;
+  --art-leaf-mix: 14%;
+  --art-stem: #7fc793;
+  --art-stem-mix: 20%;
+  --art-far: #7fc793;
+  --art-far-mix: 10%;
+  --art-near: #7fc793;
+  --art-near-mix: 18%;
+  --art-trees: #7fc793;
+  --art-trees-mix: 24%;
+  --art-initial-mix: 11%;
+  --art-grid: #9fc4ee;
+  --art-grid-mix: 13%;
+  --art-rule: #8fb8ea;
+  --art-rule-mix: 22%;
+  --over-coffee: #d8a878;
+  --over-coffee-mix: 0.2;
+  --over-postmark-mix: 0.2;
+  --stripe-red: #b0524a;
+  --stripe-gap: #aeb2bd;
+  --stripe-blue: #4668a8;
+  --frame: #c9a63a;
+  --stud: radial-gradient(#ffd84d 3px, #141821 3.6px 5px, transparent 5.6px);
+  --band-one: #a35f52;
+  --band-two: #3a3f4e;
+  --band-line: #141821;
+  --torn-edge: drop-shadow(1px 0 0 #59627a) drop-shadow(-1px 0 0 #59627a) drop-shadow(0 1px 0 #59627a)
+    drop-shadow(0 -1px 0 #59627a) drop-shadow(0 7px 9px rgb(0 0 0 / 0.25));
+  --sticker-line: #141821;
+  --sticker-gold: #f0c03a;
+  --sticker-green: #6aa577;
+  --sticker-red: #d96a66;
+  --sticker-blue: #8199d6;
+  --sticker-cut: drop-shadow(1px 0 0 #d9d4c6) drop-shadow(-1px 0 0 #d9d4c6) drop-shadow(0 1px 0 #d9d4c6)
+    drop-shadow(0 -1px 0 #d9d4c6) drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+  --clip: #a9b0bf;
+  --tape-look: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 5px, transparent 5px 10px), #a5705c;
+}
+
+:root[data-theme='dark'] .board-note-card {
+  --paper-radius: 19px;
+}
+
+/* Sealed desk: letter paper. The cloth strip stays, and the corner stickers are wax seals. ------------- */
+
+:root[data-theme='sealed-desk'] {
+  --sheet-white: #f8f3e4;
+  --sheet-butter: #f0e0ac;
+  --sheet-rose: #ecd0c4;
+  --sheet-mint: #d5dfc4;
+  --sheet-sky: #d0dadd;
+  --sheet-kraft: #dcc69d;
+  --pen-dark: #1d1a12;
+  --pen-navy: #1d2b4f;
+  --pen-sepia: #4a230c;
+  --pen-green: #173e30;
+  --calm-white: 0.85;
+  --calm-butter: 0.7;
+  --calm-rose: 0.6;
+  --calm-mint: 0.65;
+  --calm-sky: 0.65;
+  --calm-kraft: 0.5;
+  --art-leaf: #4f6b3a;
+  --art-leaf-mix: 17%;
+  --art-stem: #4f6b3a;
+  --art-stem-mix: 26%;
+  --art-far: #8a6a42;
+  --art-far-mix: 24%;
+  --art-near: #8a6a42;
+  --art-near-mix: 38%;
+  --art-trees: #7a5a34;
+  --art-trees-mix: 42%;
+  --art-initial-mix: 13%;
+  --art-grid: #26365f;
+  --art-grid-mix: 12%;
+  --art-rule: #26365f;
+  --art-rule-mix: 24%;
+  --over-coffee: #7a4a24;
+  --over-coffee-mix: 0.22;
+  --over-postmark-mix: 0.24;
+  --stripe-red: #b3261e;
+  --stripe-blue: #1d3b7a;
+  --frame: #b8913f;
+  --stud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1l5 5-5 5-5-5z' fill='%23f4ecd8' stroke='%23b8913f' stroke-width='1.600'/%3E%3C/svg%3E");
+  --band-one: #1d2b4f;
+  --band-two: #f0e6cf;
+  --band-line: #b8913f;
+  --torn-edge: drop-shadow(0 6px 7px rgb(0 0 0 / 0.45));
+  --clip: #5b6473;
+  --tape-look: linear-gradient(#e4c97a, #a98532);
+}
+
+:root[data-theme='sealed-desk'] .board-note-card {
+  --above: 28px;
+  --below: 64px;
+  --sticker-size: 52px;
+  --paper-radius: 0 3px 3px 0;
+}
+
+:root[data-theme='sealed-desk'] .board-note-card:has(.look-list, .look-cover) {
+  --below: 54px;
+}
+
+:root[data-theme='sealed-desk'] .board-note-card:has(.look-long) {
+  --below: 40px;
+  --sticker-size: 48px;
+}
+
+:root[data-theme='sealed-desk'] .board-note-card.card-height-1 {
+  --above: 22px;
+  --below: 9px;
+  --sticker-size: 26px;
+}
+
+/* No seal unless one is chosen. */
+:root[data-theme='sealed-desk'] .board-note-card[data-colour]::after {
+  display: none;
+}
+
+:root[data-theme='sealed-desk'] .note-paper {
+  left: var(--strip);
+}
+
+/* The band and gold frame of this theme belong to plain paper; the others bring their own. */
+:root[data-theme='sealed-desk'] .board-note-card:not([data-paper='plain']) .board-card-open::before,
+:root[data-theme='sealed-desk'] .board-note-card:not([data-paper='plain']) .board-card-open::after {
+  display: none;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='airmail'] .note-paper {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--stripe-red) 0 10px,
+    var(--stripe-gap) 10px 17px,
+    var(--stripe-blue) 17px 27px,
+    var(--stripe-gap) 27px 34px
+  );
+}
+
+:root[data-theme='sealed-desk'] [data-paper='airmail'] .note-paper::before {
+  border-radius: 0;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='airmail'] {
+  --edge: 7px;
+  --stripe-gap: var(--sheet);
+}
+
+:root[data-theme='sealed-desk'] [data-paper='frame'] .note-paper::before {
+  inset: 8px;
+  border-width: 2px;
+  border-radius: 0;
+  outline: 1px solid var(--frame);
+  outline-offset: -6px;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='frame'] .note-paper::after {
+  inset: 3px;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='band'] {
+  --band: 16px;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='band'].card-height-1 {
+  --band: 10px;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='band'] .note-paper::after {
+  content: '';
+  inset: auto 0 0;
+  height: 9px;
+  border-top: 2px solid var(--band-line);
+  background: repeating-conic-gradient(var(--band-one) 0 25%, var(--band-two) 0 50%) 0 0 / var(--band)
+    var(--band);
+}
+
+:root[data-theme='sealed-desk'] .board-note-card[data-paper='frame']:has(.look-cover) {
+  --cover-in: 0px;
+  --cover-top: 11px;
+  --cover-left: 7px;
+  --cover-right: 5px;
+  --cover-radius: 0px;
+}
+
+:root[data-theme='sealed-desk']
+  .board-note-card:is([data-paper='airmail'], [data-paper='band']):has(.look-cover) {
+  --cover-in: 0px;
+  --cover-top: 9px;
+  --cover-left: 14px;
+  --cover-right: 12px;
+  --cover-radius: 0px;
+}
+
+:root[data-theme='sealed-desk'] [data-paper='torn'] .note-paper {
+  inset: 0 0 0 var(--strip);
+}
+
+:root[data-theme='sealed-desk'] [data-paper='torn']::before {
+  bottom: 9px;
+}
+
+:root[data-theme='sealed-desk'] .paper-initial {
+  bottom: -30px;
+  font:
+    600 160px/1 Cinzel,
+    serif;
+  font-size-adjust: none;
+}
+
+:root[data-theme='sealed-desk'] .card-height-1 .paper-initial {
+  bottom: -16px;
+  font-size: 104px;
+}
+
+:root[data-theme='sealed-desk'] :is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) {
+  right: 16px;
+  background:
+    var(--motif) center / 46% no-repeat,
+    var(--seal-face) center / 100% no-repeat,
+    var(--wax);
+  filter: none;
+  rotate: none;
+  -webkit-mask: var(--seal-shape) center / 100% no-repeat;
+  mask: var(--seal-shape) center / 100% no-repeat;
+}
+
+:root[data-theme='sealed-desk'] :is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) svg {
+  display: none;
+}
+
+:root[data-theme='sealed-desk'] .sticker-star {
+  --motif: var(--star);
+  --wax: #6d1c28;
+}
+
+:root[data-theme='sealed-desk'] .sticker-sprig {
+  --motif: var(--leaf);
+  --wax: #1f4a3a;
+}
+
+:root[data-theme='sealed-desk'] .sticker-heart {
+  --motif: var(--heart);
+  --wax: #4c2a4d;
+}
+
+:root[data-theme='sealed-desk'] .sticker-moon {
+  --motif: var(--moon);
+  --wax: #26365f;
+}
+
+:root[data-theme='sealed-desk'] .sticker-tape {
+  top: -8px;
+  width: 74px;
+  height: 18px;
+  border-radius: 2px;
+  clip-path: none;
+}
+
+/* Tailored: dark cloth with light thread. Drawings are embroidered and stickers are sewn on. ------------ */
+
+:root[data-theme='tailored'] {
+  --sheet-white: #262b34;
+  --sheet-butter: #46381e;
+  --sheet-rose: #462a32;
+  --sheet-mint: #223c36;
+  --sheet-sky: #23334b;
+  --sheet-kraft: #413124;
+  --pen-dark: #ece6d8;
+  --pen-navy: #c0d2f5;
+  --pen-sepia: #f1cfa6;
+  --pen-green: #b8e0c3;
+  --calm-white: 0.8;
+  --calm-butter: 0.65;
+  --calm-rose: 0.7;
+  --calm-mint: 0.65;
+  --calm-sky: 0.75;
+  --calm-kraft: 0.7;
+  --art-leaf: #c98a52;
+  --art-leaf-mix: 13%;
+  --art-stem: #c98a52;
+  --art-stem-mix: 26%;
+  --art-far: #c98a52;
+  --art-far-mix: 9%;
+  --art-near: #c98a52;
+  --art-near-mix: 16%;
+  --art-trees: #c98a52;
+  --art-trees-mix: 26%;
+  --art-initial-mix: 10%;
+  --art-grid: #ece6d8;
+  --art-grid-mix: 10%;
+  --art-rule: #ece6d8;
+  --art-rule-mix: 12%;
+  --over-coffee: #c98a52;
+  --over-coffee-mix: 0.22;
+  --over-postmark-mix: 0.18;
+  --stripe-red: #b83a3a;
+  --stripe-gap: #cfc8b8;
+  --stripe-blue: #2f4f86;
+  --frame: #c98a52;
+  --stud: radial-gradient(#d99a62 3.4px, #15181d 4px 5px, transparent 5.6px);
+  --band-one: #cfc8b8;
+  --band-two: #23262c;
+  --band-line: #c98a52;
+  --torn-edge: drop-shadow(0 2px 5px rgb(0 0 0 / 0.45));
+  --sticker-line: #15181d;
+  --sticker-stroke: 1.5;
+  --sticker-gold: #e2b04f;
+  --sticker-green: #9ccba4;
+  --sticker-red: #e58f86;
+  --sticker-blue: #b9c8ee;
+  --clip: #d99a62;
+  --tape-look: var(--tape);
+}
+
+:root[data-theme='tailored'] .board-note-card {
+  --above: 26px;
+  /* The card's left padding, `--inset`, as a share of the text's width instead of the card's. */
+  --beside: clamp(22px, (100% + 20px) / 9, 32px);
+  --cover-left: var(--beside);
+  --look-mark: #e6b07e;
+  --paper-radius: 5px;
+  /* The weave. */
+  --weave: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+  --sewn: repeating-linear-gradient(var(--accent) 0 6px, transparent 6px 10px) clamp(9px, 5%, 14px) 20px / 2px
+    calc(100% - 36px) no-repeat;
+}
+
+:root[data-theme='tailored'] .board-note-card.card-height-1 {
+  --above: 18px;
+  --below: 10px;
+  --sticker-size: 26px;
+}
+
+:root[data-theme='tailored'] .board-note-card[data-colour]:nth-child(n) {
+  background: var(--sewn), var(--weave), var(--sheet);
+}
+
+/* Drawn small, the weave turns into stripes and the pinked edge into a straight one. */
+:root[data-theme='tailored'] .style-panel .board-note-card {
+  --weave: linear-gradient(transparent, transparent);
+}
+
+:root[data-theme='tailored'] .style-panel .is-blank {
+  --tear:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 12px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, transparent 90deg, #000 0) 0 100% / 25px 13px repeat-x;
+}
+
+/* The theme's own faint monogram stays on plain cloth only. */
+:root[data-theme='tailored'] .board-note-card:not([data-paper='plain'])::after {
+  display: none;
+}
+
+:root[data-theme='tailored'] [data-paper='grid'] .note-paper {
+  background-size: 28px 28px;
+}
+
+:root[data-theme='tailored'] [data-paper='ledger'] {
+  --margin-line: #b8584f;
+}
+
+:root[data-theme='tailored'] [data-paper='ledger'] .note-paper::before {
+  inset-inline-start: 4px;
+  width: 1px;
+  border-width: 0 0 0 1px;
+}
+
+:root[data-theme='tailored'] :is([data-paper='airmail'], [data-paper='frame']) {
+  --sewn: none;
+}
+
+:root[data-theme='tailored'] [data-paper='airmail'] {
+  --edge: 6px;
+}
+
+:root[data-theme='tailored'] [data-paper='airmail'] .note-paper {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--stripe-red) 0 10px,
+    var(--stripe-gap) 10px 14px,
+    var(--stripe-blue) 14px 24px,
+    var(--stripe-gap) 24px 28px
+  );
+}
+
+:root[data-theme='tailored'] [data-paper='airmail'] .note-paper::before {
+  border-radius: 2px;
+  background: var(--weave), var(--sheet);
+}
+
+:root[data-theme='tailored'] [data-paper='frame'] .note-paper::before {
+  border-width: 2px;
+  border-style: dashed;
+  border-radius: 4px;
+}
+
+:root[data-theme='tailored'] [data-paper='band'] {
+  --band: 12px;
+}
+
+:root[data-theme='tailored'] [data-paper='band'] .note-paper::before {
+  border-bottom-style: dashed;
+}
+
+/* Stitched outlines instead of flat shapes. */
+:root[data-theme='tailored'] .paper-leaf ellipse,
+:root[data-theme='tailored'] .paper-hills path {
+  stroke: color-mix(in srgb, var(--art-stem) calc(var(--art-stem-mix) * var(--calm)), var(--sheet));
+  stroke-width: 1.2;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+
+:root[data-theme='tailored'] .paper-leaf path {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+
+:root[data-theme='tailored'] .paper-initial {
+  bottom: -14px;
+  font: italic 500 170px/1 var(--display);
+}
+
+:root[data-theme='tailored'] .card-height-1 .paper-initial {
+  bottom: -8px;
+  font-size: 104px;
+}
+
+/* Cloth is not torn but cut with pinking shears. */
+:root[data-theme='tailored'] .board-note-card {
+  --tear:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 6px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, transparent 90deg, #000 0) 0 100% / 12px 7px repeat-x;
+}
+
+:root[data-theme='tailored'] [data-paper='torn'] .note-paper::before {
+  background: var(--sewn), var(--weave), var(--sheet);
+}
+
+:root[data-theme='tailored'] :is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  outline: 1.5px dashed rgb(236 230 216 / 0.75);
+  outline-offset: -4px;
+  background:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px), var(--felt);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.5);
+  filter: none;
+}
+
+:root[data-theme='tailored'] :is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) svg {
+  width: 56%;
+  height: 56%;
+}
+
+:root[data-theme='tailored'] .sticker-star {
+  --felt: #2c3d66;
+}
+
+:root[data-theme='tailored'] .sticker-sprig {
+  --felt: #2d5a45;
+}
+
+:root[data-theme='tailored'] .sticker-heart {
+  --felt: #6b2a38;
+}
+
+:root[data-theme='tailored'] .sticker-moon {
+  --felt: #3b4152;
+}
+
+:root[data-theme='tailored'] .sticker-sprig svg {
+  stroke: var(--sticker-green);
+}
+
+/* A sewn-on label. */
+:root[data-theme='tailored'] .sticker-tape {
+  top: -9px;
+  width: 78px;
+  height: 20px;
+  border-radius: 2px;
+  outline: 1px dashed #8a4f22;
+  outline-offset: -4px;
+  opacity: 1;
+  rotate: none;
+  clip-path: none;
+}
+
+:root[data-theme='tailored'] .sticker-postmark svg {
+  stroke-dasharray: 5 2;
+}
+
+:root[data-theme='tailored'] .sticker-coffee svg {
+  stroke-width: 3;
+}
+
+:root[data-theme='tailored'] .sticker-coffee circle:first-child {
+  stroke-dasharray: 9 4;
+}
+
+/* On a card with a swatch, the free place is beside it and not at the bottom. */
+@container card (min-width: 230px) {
+  :root[data-theme='tailored']
+    .board-note-card:not(.card-height-1, :has(.look-cover))
+    :is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) {
+    top: 27px;
+    right: 18px;
+    bottom: auto;
+  }
+}

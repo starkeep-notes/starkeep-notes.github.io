@@ -19,5 +19,8 @@
 @import './themes/sealed-desk.css';
 @import './themes/tailored.css';
 
-/* After the themes, so that equally specific rules here win over theirs. */
+/* After the themes, so that equally specific rules in these win over theirs. */
 @import './note-looks.css';
+@import './note-papers.css';
+@import './note-paper-themes.css';
+@import './style-panel.css';

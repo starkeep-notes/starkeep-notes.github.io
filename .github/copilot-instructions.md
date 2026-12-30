@@ -12,6 +12,8 @@
   - `src/app/CommandMenu.tsx`, `src/app/shortcuts.ts`: the Ctrl+K menu and which keys trigger what.
   - `src/board/WidgetGallery.tsx`, `src/board/galleryItems.ts`: the gallery that Add widget opens, and which widgets and sample results it shows.
   - `src/board/noteLook.ts`: which look a note's card gets from its text; `BoardCardContent.tsx` renders it and `src/styles/note-looks.css` draws it.
+  - `src/board/noteStyle.ts`: the paper, colour, ink and sticker saved with a note, and how damaged or missing values are read; `noteStyleSets.ts` has the ready-made sets and Surprise me. `StylePanel.tsx` is the panel that changes them.
+  - `src/board/NotePaper.tsx`: draws the paper and sticker. `src/styles/note-papers.css` has the shapes and `note-paper-themes.css` each theme's colours, which `notePaperContrast.test.ts` checks against every ink.
   - `src/board/QuickCapture.tsx`, `src/board/captureCard.ts`: the board's capture box and how typed text becomes a card.
   - `src/editor/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
   - `src/editor/WidgetPreview.tsx`, `src/editor/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import type { Board, BoardGroup, Note } from '../data/types'
+import type { Board, BoardGroup, Note, NoteStyle } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import { matchesCardSearch, type BoardCardsView } from './useBoardCards'
 import type { NoteCreation } from '../notebook/useCreateNote'
@@ -21,6 +21,8 @@ import { BoardTitle } from './BoardTitle'
 import { CardDragLayer } from './CardDragLayer'
 import { HiddenWidgets } from './HiddenWidgets'
 import { QuickCapture } from './QuickCapture'
+import { StylePanel } from './StylePanel'
+import type { GridSize } from './gridResize'
 import { UngroupedCards } from './UngroupedCards'
 import { WidgetGallery } from './WidgetGallery'
 import type { GalleryItem } from './galleryItems'
@@ -56,7 +58,14 @@ export function BoardPage({
   const groupRefs = useRef(new Map<string, HTMLElement>())
   const actions = useBoardActions(data, cards)
   const selected = notes.find((note) => note.id === noteId && !note.deletedAt) ?? null
-  const selection = useBoardSelection(cardRefs, groupRefs, selected !== null)
+  // Remembering where it was opened closes the panel when a card or another page opens.
+  const [styling, setStyling] = useState<{ id: string; size: GridSize; at: string } | null>(null)
+  const styledNote =
+    styling?.at === location.key
+      ? cards.boardCards.find((note) => note.id === styling.id && !note.isWidget)
+      : undefined
+  const covered = selected !== null || styledNote !== undefined
+  const selection = useBoardSelection(cardRefs, groupRefs, covered)
   const { moveCard: saveMove } = actions
   const moveCard = useCallback(
     async (card: Note, drop: CardDrop) => {
@@ -84,8 +93,8 @@ export function BoardPage({
   )
   const drag = useCardDrag(allBoardCards, moveCard)
   const isDropTarget = (groupId?: string) => drag.target !== null && drag.target.drop.groupId === groupId
-  // In an open editor the arrow keys move the cursor, not the card behind it.
-  useLayoutKeys(selected ? '' : selection.selectedCardId, cards, actions, moveCard)
+  // In an open editor or panel the arrow keys do something else, and must not move the card behind it.
+  useLayoutKeys(covered ? '' : selection.selectedCardId, cards, actions, moveCard)
   const activeBoard = boards.find((board) => board.id === activeBoardId)
   const hiddenWidgets = notes.filter(
     (note) =>
@@ -156,12 +165,41 @@ export function BoardPage({
     void createNote(true).catch(() =>
       setStatus({ message: 'A new widget could not be created.', failed: true }),
     )
+  const openStyle = (note: Note) => {
+    const card = cardRefs.current.get(note.id)
+    if (!card) return
+    // Lets the same message be announced again after the next change.
+    setStatus({ message: '', failed: false })
+    setStyling({
+      id: note.id,
+      size: { width: card.offsetWidth, height: card.offsetHeight },
+      at: location.key,
+    })
+  }
+  const closeStyle = (note: Note) => {
+    setStyling(null)
+    // The panel gives the focus back to the Style button, except in browsers that do not focus what is clicked.
+    requestAnimationFrame(() => {
+      const card = cardRefs.current.get(note.id)
+      card?.scrollIntoView({ block: 'nearest' })
+      if (card && !card.contains(document.activeElement)) card.focus({ preventScroll: true })
+    })
+  }
+  const saveStyle = async (note: Note, style?: NoteStyle) => {
+    closeStyle(note)
+    if (!style) return
+    await changeBoard(
+      () => actions.styleNote(note, style),
+      `Style changed for ${note.title}.`,
+      `The style of ${note.title} could not be saved, so it has its old look back.`,
+    )
+  }
   const switchBoard = (board: Board) => {
     setActiveBoardId(board.id)
     selection.deselectCard()
     setStatus({ message: `Switched to ${board.name}.`, failed: false })
   }
-  /** Runs a change to a board and says how it went; failures are shown on screen too. */
+  /** Runs a change and says how it went; failures are shown on screen too. */
   const changeBoard = async (change: () => Promise<unknown>, done: string, failure: string) => {
     try {
       await change()
@@ -223,6 +261,7 @@ export function BoardPage({
         showToolbar={selection.selectedCardId === note.id && !drag.draggedCard}
         actions={{
           onEdit: () => openNote(note),
+          onStyle: () => openStyle(note),
           onUpdate: (patch) => void actions.updateBoardCard(note, patch),
           onMove: (groupId) => void moveCard(note, { groupId }),
           onTrash: () => void trashNote(note),
@@ -360,6 +399,15 @@ export function BoardPage({
           <p className={status.failed ? 'board-move-error' : 'sr-only'} role="status">
             {status.message}
           </p>
+          {styledNote && styling && (
+            <StylePanel
+              note={styledNote}
+              notes={notes}
+              size={styling.size}
+              onDone={(style) => void saveStyle(styledNote, style)}
+              onClose={() => closeStyle(styledNote)}
+            />
+          )}
           {galleryLocation === location.key && (
             <WidgetGallery
               notes={notes}
