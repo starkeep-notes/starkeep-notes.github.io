@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   daysUntilFriday,
+  FLICKER_DELAYS,
+  flickerLines,
   formatChange,
   generateAdaptationResult,
   incrementCounterCount,
@@ -41,6 +43,25 @@ describe('novelty widgets', () => {
     const lines = ['a', 'b', 'c']
     expect([0, 0.34, 0.999].map((value) => pickLine(lines, () => value))).toEqual(lines)
     expect(pickLine([])).toBe('')
+  })
+
+  it('flicks through different lines and ends on one that is not the result', () => {
+    for (const lines of [
+      ['a', 'b'],
+      ['a', 'b', 'c'],
+    ])
+      for (const random of [() => 0, () => 0.5, () => 0.999]) {
+        const frames = [...flickerLines(lines, 'a', random), 'a']
+        expect(frames).toHaveLength(FLICKER_DELAYS.length + 1)
+        frames.slice(1).forEach((line, index) => expect(line).not.toBe(frames[index]))
+        for (const line of frames) expect(lines).toContain(line)
+      }
+    expect(flickerLines(['same', 'same'], 'same')).toEqual([])
+  })
+
+  it('slows the flicker down and finishes in about 0.7 seconds', () => {
+    FLICKER_DELAYS.slice(1).forEach((delay, index) => expect(delay).toBeGreaterThan(FLICKER_DELAYS[index]))
+    expect(FLICKER_DELAYS.reduce((sum, delay) => sum + delay)).toBe(700)
   })
 
   it('keeps made-up prices the same all day and changes them the next day', () => {
