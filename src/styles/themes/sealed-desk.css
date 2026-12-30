@@ -141,7 +141,7 @@
   .brand-name,
   .nav-label,
   .tool-label,
-  .widget-card-label,
+  .widget-card-header,
   .summary-badge,
   .editor-mode-label,
   .syntax-badge,
@@ -461,7 +461,7 @@
   }
   /* Selvedge along the top and the double gold frame, drawn from a child because the card's own
      pseudo-elements hold the strip and the seal. */
-  .widget-card-label::before,
+  .widget-card-header::before,
   .board-card-open::before {
     content: '';
     position: absolute;
@@ -470,7 +470,7 @@
     background: var(--cloth);
     pointer-events: none;
   }
-  .widget-card-label::after,
+  .widget-card-header::after,
   .board-card-open::after {
     content: '';
     position: absolute;
@@ -498,9 +498,11 @@
   .board-note-card:focus-visible {
     outline: 3px solid #ffe39a;
   }
-  .widget-card-label {
-    margin-bottom: 8px;
+  .widget-card-header {
     color: var(--wine);
+  }
+  .widget-card-header:not(:empty) {
+    margin-bottom: 8px;
   }
   .widget-card-content {
     justify-content: flex-start;
@@ -595,7 +597,8 @@
   .card-height-1:is(.board-widget-card, .board-note-card)::after {
     display: none;
   }
-  .card-height-1 .widget-card-label {
+  .card-height-1.board-widget-card .widget-card-header {
+    margin-bottom: 0;
     overflow: visible;
     font-size: 0;
   }

@@ -253,7 +253,7 @@
     outline-color 180ms ease;
 }
 
-.widget-card-label {
+.widget-card-header {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -592,7 +592,7 @@
   display: none;
 }
 
-.card-height-1 .widget-card-label {
+.card-height-1 .widget-card-header {
   height: 0;
   margin: 0;
   color: transparent;

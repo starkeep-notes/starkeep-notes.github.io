@@ -6,7 +6,7 @@ import type { NoteCreation } from './useCreateNote'
 import { notesRepository } from '../data/notesRepository'
 import { NoteEditor } from '../editor/NoteEditor'
 import { DocumentPreview } from '../document/DocumentPreview'
-import { notePreview } from './notePreview'
+import { notePreview, noteText } from './notePreview'
 
 export function NotesListPage({
   showTrash,
@@ -35,7 +35,7 @@ export function NotesListPage({
         (note) =>
           Boolean(note.deletedAt) === showTrash &&
           (!collectionId || note.collectionId === collectionId) &&
-          `${note.title} ${notePreview(note.content)} ${note.collectionId ? (collectionNames.get(note.collectionId) ?? '') : ''}`
+          `${note.title} ${notePreview(note)} ${note.collectionId ? (collectionNames.get(note.collectionId) ?? '') : ''}`
             .toLowerCase()
             .includes(query.toLowerCase()),
       ),
@@ -102,12 +102,16 @@ export function NotesListPage({
                 onClick={() => navigate(`${showTrash ? '/trash/notes' : '/notes'}/${note.id}`)}
               >
                 <strong>{note.title}</strong>
-                <DocumentPreview
-                  document={note.content}
-                  notes={notes}
-                  maxBlocks={2}
-                  className="note-list-preview"
-                />
+                {noteText(note.content) ? (
+                  <DocumentPreview
+                    document={note.content}
+                    notes={notes}
+                    maxBlocks={2}
+                    className="note-list-preview"
+                  />
+                ) : (
+                  notePreview(note) && <span>{notePreview(note)}</span>
+                )}
                 <small>
                   {note.collectionId ? `${collectionNames.get(note.collectionId) ?? 'Collection'} · ` : ''}
                   {new Date(note.updatedAt).toLocaleDateString()}

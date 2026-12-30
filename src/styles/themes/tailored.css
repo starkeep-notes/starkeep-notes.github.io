@@ -384,18 +384,20 @@
   .board-widget-card.selected {
     box-shadow: var(--board-card-shadow);
   }
-  :is(.widget-card-label, .preview-topline, .preview-footer),
+  :is(.widget-card-header, .preview-topline, .preview-footer),
   :is(.widget-inline-preview, .builder-live-preview) > span {
     color: var(--accent);
     opacity: 1;
   }
-  .widget-card-label {
+  .widget-card-header {
     display: flex;
     align-items: center;
     gap: 22px;
-    margin-bottom: 18px;
     font-weight: 600;
     letter-spacing: 0.08em;
+  }
+  .widget-card-header:not(:empty) {
+    margin-bottom: 18px;
   }
 
   .group-size-picker {
@@ -406,13 +408,20 @@
     padding-top: 18px;
   }
   .card-height-1:is(.board-widget-card, .board-note-card)::before,
-  .card-height-1 :is(.widget-card-label, .board-card-open)::before {
+  .card-height-1 :is(.widget-card-header, .board-card-open)::before {
     display: none !important; /* over the wide-card rules below */
+  }
+  .card-height-1.board-widget-card .widget-card-header {
+    margin-bottom: 0;
   }
 
   /* Swatch, monogram tag and faint monogram, only on cards with room for them. */
   @container card (min-width: 230px) {
-    .widget-card-label::before,
+    /* Without text it is only the swatch, which needs the same room below. */
+    .widget-card-header:empty {
+      margin-bottom: 18px;
+    }
+    .widget-card-header::before,
     .board-card-open::before {
       content: '';
       flex: none;
