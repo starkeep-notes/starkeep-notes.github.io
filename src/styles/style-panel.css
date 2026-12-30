@@ -1,0 +1,381 @@
+/* The "Style this note" dialog. Its pictures are the note's own card, drawn small. */
+
+.style-panel {
+  width: min(1120px, calc(100vw - 48px));
+  max-width: none;
+  height: min(720px, calc(100vh - 48px));
+  height: min(720px, calc(100dvh - 48px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--paper);
+  color: var(--ink);
+  /* Behind the pictures of notes; it must not be the colour of a paper. */
+  --stage: var(--surface-soft);
+}
+
+:root[data-theme='dark'] .style-panel {
+  --stage: #151924;
+}
+
+:root[data-theme='tailored'] .style-panel {
+  --stage: #0f1115;
+}
+
+.style-panel::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.style-body {
+  display: grid;
+  height: 100%;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.05fr) minmax(0, 1fr);
+  outline: none;
+}
+
+.style-head {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.style-head h2 {
+  margin: 0;
+  font-family: var(--display, Caveat, cursive);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.style-foot {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+}
+
+:is(.style-head, .style-foot) button {
+  min-height: 44px;
+  border: 1px solid var(--field-line, var(--line));
+  border-radius: 10px;
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+:is(.style-head, .style-foot) button:hover {
+  background: var(--surface-soft);
+}
+
+.style-foot button.style-done {
+  margin-left: auto;
+  background: var(--accent);
+  color: #1f2430;
+}
+
+.style-foot button.style-done:hover {
+  opacity: 0.88;
+}
+
+/* The note */
+
+.style-stage {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, auto) auto;
+  align-content: center;
+  gap: 22px;
+  padding: 32px 36px 28px;
+  background: var(--stage);
+}
+
+.style-stage > p {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scaled-box {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.style-stage .scaled-box {
+  max-width: var(--widest);
+  height: auto;
+  max-height: 100%;
+  margin: 0 auto;
+  aspect-ratio: var(--ratio);
+}
+
+.scaled-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  font-size: 16px;
+  line-height: normal;
+  text-align: left;
+  scale: var(--scale);
+  translate: -50% -50%;
+}
+
+:root[data-theme] .scaled-card > .board-note-card:nth-child(n) {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
+  transform: none;
+}
+
+/* The choices */
+
+.style-choices {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px 24px;
+  scroll-padding: 24px;
+}
+
+.style-choices fieldset {
+  min-width: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.style-choices fieldset:last-child {
+  margin-bottom: 0;
+}
+
+.style-choices legend {
+  padding: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.style-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+
+.style-options.is-sets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.style-options.is-dots {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.style-option {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The radio button itself covers the whole choice, unseen. */
+.style-option input {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.style-option input:checked ~ .style-option-name {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.style-picture {
+  position: relative;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  border-radius: 10px;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+
+.style-option input:hover + .style-picture {
+  outline-color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.style-option input:checked + .style-picture {
+  outline-color: var(--ink);
+}
+
+.style-option input:focus-visible + .style-picture {
+  outline: 3px dashed var(--focus, #e8a900);
+  outline-offset: 4px;
+}
+
+.style-picture.is-card {
+  height: 104px;
+  padding: 10px;
+  background: var(--stage);
+}
+
+.style-picture.is-paper {
+  height: 62px;
+  padding: 3px;
+  background: var(--stage);
+}
+
+.style-picture.is-dot {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #6b6f7a;
+  border-radius: 50%;
+  background: var(--sheet);
+  color: var(--pen);
+  font: 600 22px/1 var(--display, Caveat, cursive);
+}
+
+.style-picture.is-sticker {
+  height: 58px;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  background: var(--sheet);
+  color: var(--pen);
+}
+
+/* A sticker by itself, in the middle and dark enough to make out. */
+:root[data-theme] .style-picture.is-sticker .note-sticker {
+  position: static;
+  width: 40px;
+  height: 40px;
+  translate: none;
+}
+
+:root[data-theme] .style-picture.is-sticker .sticker-clip {
+  width: 18px;
+  height: 46px;
+}
+
+:root[data-theme] .style-picture.is-sticker .sticker-tape {
+  width: 58px;
+  height: 18px;
+}
+
+:root[data-theme] .style-picture.is-sticker .sticker-postmark {
+  width: 74px;
+  height: 40px;
+  opacity: 0.75;
+}
+
+:root[data-theme] .style-picture.is-sticker .sticker-coffee {
+  width: 46px;
+  height: 46px;
+  opacity: 0.7;
+}
+
+/* Lines this small disappear, so the pictures of these papers are drawn bolder. */
+:root[data-theme] .is-blank[data-paper='grid'] .note-paper {
+  background:
+    linear-gradient(color-mix(in srgb, var(--art-grid) 45%, var(--sheet)) 3px, transparent 3px) 0 0 / 34px
+      34px,
+    linear-gradient(90deg, color-mix(in srgb, var(--art-grid) 45%, var(--sheet)) 3px, transparent 3px) 0 0 /
+      34px 34px;
+}
+
+:root[data-theme] .is-blank[data-paper='ledger'] .note-paper {
+  background: repeating-linear-gradient(
+    transparent 0 25px,
+    color-mix(in srgb, var(--art-rule) 45%, var(--sheet)) 25px 28px
+  );
+}
+
+:root[data-theme] .is-blank[data-paper='ledger'] .note-paper::before {
+  inset: 0 auto 0 22px;
+  width: 4px;
+  border-width: 0 0 0 4px;
+}
+
+:root[data-theme='sealed-desk'] .style-option {
+  font-size: 15px;
+}
+
+:root[data-theme='sealed-desk'] :is(.style-head, .style-foot) button {
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .style-panel {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .style-body {
+    grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .style-head {
+    padding: 8px 16px;
+  }
+
+  .style-stage {
+    height: min(218px, 31vh);
+    gap: 14px;
+    padding: 18px 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .style-choices {
+    padding: 14px 16px 18px;
+  }
+
+  .style-foot {
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  :is(.style-head, .style-foot) button {
+    padding: 0 12px;
+  }
+
+  .style-options {
+    gap: 12px 10px;
+  }
+
+  .style-picture.is-card {
+    height: 92px;
+    padding: 8px;
+  }
+}

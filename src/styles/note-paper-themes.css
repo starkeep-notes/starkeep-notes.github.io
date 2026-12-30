@@ -363,7 +363,7 @@
     var(--band);
 }
 
-:root[data-theme='sealed-desk'] [data-paper='frame']:has(.look-cover) {
+:root[data-theme='sealed-desk'] .board-note-card[data-paper='frame']:has(.look-cover) {
   --cover-in: 0px;
   --cover-top: 11px;
   --cover-left: 7px;
@@ -371,7 +371,8 @@
   --cover-radius: 0px;
 }
 
-:root[data-theme='sealed-desk'] :is([data-paper='airmail'], [data-paper='band']):has(.look-cover) {
+:root[data-theme='sealed-desk']
+  .board-note-card:is([data-paper='airmail'], [data-paper='band']):has(.look-cover) {
   --cover-in: 0px;
   --cover-top: 9px;
   --cover-left: 14px;
@@ -521,6 +522,17 @@
 
 :root[data-theme='tailored'] .board-note-card[data-colour]:nth-child(n) {
   background: var(--sewn), var(--weave), var(--sheet);
+}
+
+/* Drawn small, the weave turns into stripes and the pinked edge into a straight one. */
+:root[data-theme='tailored'] .style-panel .board-note-card {
+  --weave: linear-gradient(transparent, transparent);
+}
+
+:root[data-theme='tailored'] .style-panel .is-blank {
+  --tear:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 12px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, transparent 90deg, #000 0) 0 100% / 25px 13px repeat-x;
 }
 
 /* The theme's own faint monogram stays on plain cloth only. */

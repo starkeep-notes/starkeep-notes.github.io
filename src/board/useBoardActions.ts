@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { Board, BoardGroup, Note } from '../data/types'
+import type { Board, BoardGroup, Note, NoteStyle } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import type { BoardCardsView } from './useBoardCards'
 import { duplicateCard } from './duplicateCard'
@@ -91,6 +91,27 @@ export function useBoardActions(
     },
     [groupCards, notes, markCardEdit, setNotes],
   )
+  /**
+   * Shows a note's new style at once, and puts the old one back if it cannot be saved.
+   * `updatedAt` stays as it is, because this is not an edit of the text.
+   */
+  const styleNote = async (note: Note, style: NoteStyle) => {
+    const show = (shown: NoteStyle | undefined, instead: NoteStyle | undefined) => {
+      markCardEdit()
+      setNotes((current) =>
+        current.map((item) =>
+          item.id === note.id && item.noteStyle === instead ? { ...item, noteStyle: shown } : item,
+        ),
+      )
+    }
+    show(style, note.noteStyle)
+    try {
+      await notesRepository.update(note.id, { noteStyle: style })
+    } catch (error) {
+      show(note.noteStyle, style)
+      throw error
+    }
+  }
   const createGroup = async (name: string) => {
     const group: BoardGroup = {
       id: crypto.randomUUID(),
@@ -200,6 +221,7 @@ export function useBoardActions(
   return {
     updateBoardCard,
     moveCard,
+    styleNote,
     createGroup,
     updateGroup,
     deleteGroup,
