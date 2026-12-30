@@ -3,6 +3,8 @@ import type { Note } from '../data/types'
 import { DocumentPreview } from '../document/DocumentPreview'
 import { ClippedContent } from './ClippedContent'
 import { noteLook } from './noteLook'
+import { NotePaper } from './NotePaper'
+import { noteStyle } from './noteStyle'
 import { notePreview, noteText } from '../notebook/notePreview'
 
 /** Enough to fill the tallest card; the rest would be cut off anyway. */
@@ -76,6 +78,7 @@ export function BoardCardContent({
   const look = noteLook(note.title, content)
   const cover = look?.kind === 'cover' ? look : null
   const hasText = Boolean(noteText(content))
+  const { paper, sticker } = noteStyle(note)
   const title = <strong>{note.title}</strong>
   const preview = (
     <ClippedContent className="board-note-preview">
@@ -144,6 +147,7 @@ export function BoardCardContent({
       <div className="board-card-footer">
         <small>{new Date(note.updatedAt).toLocaleDateString()}</small>
       </div>
+      <NotePaper paper={paper} sticker={sticker} title={note.title} />
     </>
   )
 }

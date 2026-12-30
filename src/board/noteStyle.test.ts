@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Note, NoteStyle } from '../data/types'
 import { draftPatch } from '../editor/editorDraft'
 import { duplicateCard } from './duplicateCard'
-import { NOTE_STYLE_CHOICES, noteStyle, PLAIN_STYLE } from './noteStyle'
+import { NOTE_STYLE_CHOICES, noteStyle, paperInitial, PLAIN_STYLE } from './noteStyle'
 
 const botanical: NoteStyle = { paper: 'leaf', colour: 'white', ink: 'green', sticker: 'sprig' }
 const note: Note = {
@@ -73,4 +73,11 @@ describe('a style stays with its note', () => {
     })
     expect(switchMode(switchMode(styled, true), false).noteStyle).toEqual(botanical)
   })
+})
+
+it('takes the Initial paper’s letter from the title', () => {
+  expect(paperInitial('the lighthouse')).toBe('T')
+  expect(paperInitial('“élan” vital')).toBe('É')
+  expect(paperInitial('👩‍🌾 2 fields')).toBe('2')
+  expect(paperInitial('!!!')).toBe('✦')
 })

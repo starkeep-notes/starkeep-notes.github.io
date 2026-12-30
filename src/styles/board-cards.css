@@ -308,17 +308,17 @@
     background-color 180ms ease;
 }
 
-.board-card:nth-child(3n + 1) {
-  background: var(--accent-soft);
-}
-
 .board-card:nth-child(3n + 2) {
   transform: rotate(0.6deg);
 }
 
 .board-card:nth-child(3n + 3) {
-  background: var(--board-highlight);
   transform: rotate(-0.4deg);
+}
+
+/* Drawn paper looks ragged at an angle, so a styled note lies straight. */
+.board-card[data-styled] {
+  transform: none;
 }
 
 .board-card:hover:not(:where(.is-card-dragging *)),
@@ -412,10 +412,6 @@
 .board-empty p {
   margin: 8px 0;
   font-size: 14px;
-}
-
-:root[data-theme='dark'] .board-card:nth-child(3n + 1) {
-  background: #333541;
 }
 
 :root[data-theme='quiet'] .board-card {

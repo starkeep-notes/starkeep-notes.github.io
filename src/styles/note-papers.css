@@ -1,0 +1,530 @@
+/* A note card's paper, colour, ink and sticker: the shapes and places every theme shares. `NotePaper` draws
+   them behind and around the text and never takes room from it. The colours, and what a theme draws in its
+   own way, are in note-paper-themes.css. */
+
+[data-colour='white'] {
+  --sheet: var(--sheet-white);
+  --calm: var(--calm-white);
+}
+
+[data-colour='butter'] {
+  --sheet: var(--sheet-butter);
+  --calm: var(--calm-butter);
+}
+
+[data-colour='rose'] {
+  --sheet: var(--sheet-rose);
+  --calm: var(--calm-rose);
+}
+
+[data-colour='mint'] {
+  --sheet: var(--sheet-mint);
+  --calm: var(--calm-mint);
+}
+
+[data-colour='sky'] {
+  --sheet: var(--sheet-sky);
+  --calm: var(--calm-sky);
+}
+
+[data-colour='kraft'] {
+  --sheet: var(--sheet-kraft);
+  --calm: var(--calm-kraft);
+}
+
+[data-ink='dark'] {
+  --pen: var(--pen-dark);
+}
+
+[data-ink='navy'] {
+  --pen: var(--pen-navy);
+}
+
+[data-ink='sepia'] {
+  --pen: var(--pen-sepia);
+}
+
+[data-ink='green'] {
+  --pen: var(--pen-green);
+}
+
+:root .board-note-card[data-colour]:nth-child(n) {
+  isolation: isolate;
+  background: var(--sheet);
+}
+
+/* Only the words take the ink: the toolbar and the resize corner sit inside the card too. */
+:root .board-note-card[data-colour] > :is(.board-card-open, .board-card-footer) {
+  --ink: var(--pen);
+  --muted: var(--pen);
+  color: var(--pen);
+}
+
+.board-note-card[data-colour] .document-preview a {
+  color: inherit;
+}
+
+:root .board-note-card[data-colour] .board-card-open:focus-visible {
+  outline-color: var(--pen);
+}
+
+/* How much room there is above and below the text, for the stickers to stay out of its way. */
+.board-note-card {
+  --above: 18px;
+  --beside: 18px;
+  --below: 49px;
+  --sticker-size: 50px;
+  --paper-radius: 18px;
+}
+
+.board-note-card:has(.look-list, .look-cover) {
+  --below: 39px;
+}
+
+.board-note-card:has(.look-long) {
+  --below: 26px;
+  --sticker-size: 42px;
+}
+
+.board-note-card.card-height-1 {
+  --above: 14px;
+  --below: 14px;
+  --sticker-size: 28px;
+}
+
+/* Paper ---------------------------------------------------------------------------------------------- */
+
+.note-paper {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--paper-radius);
+  color: var(--pen);
+  pointer-events: none;
+}
+
+.note-paper::before,
+.note-paper::after {
+  position: absolute;
+}
+
+.note-paper svg {
+  position: absolute;
+}
+
+[data-paper='grid'] {
+  --grid-line: color-mix(in srgb, var(--art-grid) calc(var(--art-grid-mix) * var(--calm)), var(--sheet));
+}
+
+[data-paper='grid'] .note-paper {
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 -1px / 20px 20px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) -1px 0 / 20px 20px;
+}
+
+/* Ledger: a margin line beside the text, and a rule under each line of writing. */
+[data-paper='ledger'] {
+  --rule: color-mix(in srgb, var(--art-rule) calc(var(--art-rule-mix) * var(--calm)), var(--sheet));
+  --margin-line: #d8584f;
+}
+
+[data-paper='ledger'] .note-paper::before {
+  content: '';
+  inset: 0 auto 0 7px;
+  width: 5px;
+  border: solid var(--margin-line);
+  border-width: 0 1px 0 2px;
+  opacity: 0.75;
+}
+
+[data-paper='ledger']
+  .board-card-open:not(.look-list, .look-cover, .look-short)
+  .card-clip:not(:has(.document-preview > :not(p))) {
+  margin-inline: -6px -18px;
+  padding-inline: 6px 18px;
+  background: repeating-linear-gradient(transparent 0 20px, var(--rule) 20px 21px);
+}
+
+:root[data-theme]
+  [data-paper='ledger']
+  .board-card-open:not(.look-list, .look-cover, .look-short)
+  .card-clip:not(:has(.document-preview > :not(p)))
+  p {
+  margin-block: 0;
+}
+
+/* With headings or numbers between them the lines cannot share one ruling, so each paragraph has its own. */
+[data-paper='ledger']
+  .board-card-open:not(.look-list, .look-cover, .look-short)
+  .document-preview:has(> :not(p))
+  > p,
+[data-paper='ledger'] .look-cover .document-preview p {
+  background: repeating-linear-gradient(transparent 0 20px, var(--rule) 20px 21px);
+}
+
+.board-note-card[data-paper='ledger'] .look-list .document-preview li {
+  border-color: color-mix(in srgb, var(--art-rule) 55%, var(--sheet));
+}
+
+[data-paper='ledger']:has(.look-short) .note-paper {
+  background: repeating-linear-gradient(transparent 0 20px, var(--rule) 20px 21px);
+}
+
+/* Papers with an edge. A cover picture lies inside it. */
+:root[data-theme] .board-note-card:is([data-paper='airmail'], [data-paper='frame']):has(.look-cover) {
+  --cover-in: var(--edge);
+  --cover-top: calc(var(--above) - var(--edge));
+  --cover-left: calc(var(--beside) - var(--edge));
+  --cover-right: calc(18px - var(--edge));
+  --cover-radius: calc(var(--paper-radius) / 2);
+}
+
+:root[data-theme] .board-note-card[data-paper='band']:has(.look-cover) {
+  --cover-in: calc(var(--band) + 2px);
+  --cover-top: calc(var(--above) - var(--band) - 2px);
+  --cover-radius: 0px;
+}
+
+[data-paper='airmail'] {
+  --edge: 9px;
+}
+
+[data-paper='airmail'].card-height-1 {
+  --edge: 7px;
+}
+
+[data-paper='airmail'] .note-paper {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--stripe-red) 0 12px,
+    var(--stripe-gap) 12px 20px,
+    var(--stripe-blue) 20px 32px,
+    var(--stripe-gap) 32px 40px
+  );
+}
+
+[data-paper='airmail'] .note-paper::before {
+  content: '';
+  inset: var(--edge);
+  border-radius: calc(var(--paper-radius) / 2);
+  background: var(--sheet);
+}
+
+[data-paper='frame'] {
+  --edge: 10px;
+}
+
+[data-paper='frame'].card-height-1 {
+  --edge: 8px;
+}
+
+[data-paper='frame'] .note-paper::before {
+  content: '';
+  inset: 7px;
+  border: 3px solid var(--frame);
+  border-radius: 10px;
+}
+
+/* The four corner studs. */
+[data-paper='frame'] .note-paper::after {
+  content: '';
+  inset: 3px;
+  background:
+    var(--stud) 0 0,
+    var(--stud) 100% 0,
+    var(--stud) 0 100%,
+    var(--stud) 100% 100%;
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+}
+
+[data-paper='frame'].card-height-1 .note-paper::before {
+  inset: 5px;
+}
+
+[data-paper='band'] {
+  --band: 14px;
+}
+
+[data-paper='band'].card-height-1 {
+  --band: 10px;
+}
+
+[data-paper='band'] .note-paper::before {
+  content: '';
+  inset: 0 0 auto;
+  height: calc(var(--band) + 2px);
+  border-bottom: 2px solid var(--band-line);
+  background: repeating-conic-gradient(var(--band-one) 0 25%, var(--band-two) 0 50%) 0 0 / var(--band)
+    var(--band);
+}
+
+.paper-leaf {
+  right: -14px;
+  bottom: -22px;
+  width: 190px;
+  height: 210px;
+  fill: color-mix(in srgb, var(--art-leaf) calc(var(--art-leaf-mix) * var(--calm)), var(--sheet));
+  rotate: 18deg;
+}
+
+.paper-leaf path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--art-stem) calc(var(--art-stem-mix) * var(--calm)), var(--sheet));
+  stroke-width: 3;
+}
+
+.card-height-1 .paper-leaf {
+  right: -4px;
+  bottom: -14px;
+  width: 104px;
+  height: 118px;
+}
+
+.card-height-3 .paper-leaf {
+  width: 240px;
+  height: 270px;
+}
+
+.paper-hills {
+  inset: auto 0 0;
+  width: 100%;
+  height: 74px;
+}
+
+.paper-hills .far {
+  fill: color-mix(in srgb, var(--art-far) calc(var(--art-far-mix) * var(--calm)), var(--sheet));
+}
+
+.paper-hills .near {
+  fill: color-mix(in srgb, var(--art-near) calc(var(--art-near-mix) * var(--calm)), var(--sheet));
+}
+
+.paper-trees {
+  right: 84px;
+  bottom: 26px;
+  width: 62px;
+  height: 44px;
+  fill: color-mix(in srgb, var(--art-trees) calc(var(--art-trees-mix) * var(--calm)), var(--sheet));
+}
+
+.card-height-1 .paper-hills {
+  height: 44px;
+}
+
+.card-height-1 .paper-trees {
+  bottom: 14px;
+  width: 42px;
+  height: 30px;
+}
+
+.paper-initial {
+  position: absolute;
+  right: 12px;
+  bottom: -40px;
+  color: color-mix(in srgb, var(--pen) calc(var(--art-initial-mix) * var(--calm)), var(--sheet));
+  font:
+    600 190px/1 Caveat,
+    cursive;
+}
+
+.card-height-1 .paper-initial {
+  bottom: -22px;
+  font-size: 118px;
+}
+
+/* Torn: the paper itself is cut out, so the card gives up its own edge, colour and shadow. */
+:root .board-note-card[data-paper='torn']:nth-child(n) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+[data-paper='torn'] .note-paper {
+  inset: calc(-1 * var(--border-width));
+  overflow: visible;
+  filter: var(--torn-edge);
+}
+
+[data-paper='torn'] .note-paper::before {
+  content: '';
+  inset: 0;
+  background: var(--sheet);
+  -webkit-mask: var(--tear);
+  mask: var(--tear);
+}
+
+.board-note-card {
+  --tear:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H140V5L134 8 127 4 119 9 111 5 104 8 96 3 88 8 80 5 71 10 63 4 55 8 47 3 38 9 29 5 20 8 13 3 6 9 0 5z'/%3E%3C/svg%3E")
+      0 100% / 140px 10px repeat-x;
+}
+
+:root[data-theme] .board-card-copy[data-paper='torn']:nth-child(n) .note-paper {
+  filter: var(--torn-edge) drop-shadow(0 12px 16px rgb(0 0 0 / 0.35));
+}
+
+/* Stickers ------------------------------------------------------------------------------------------- */
+
+.note-sticker {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.note-sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The corner stickers keep below the text, and hang over the edge where there is little room. */
+:is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) {
+  right: 8px;
+  bottom: min(6px, var(--below) - var(--sticker-size));
+  width: var(--sticker-size);
+  height: var(--sticker-size);
+  rotate: 7deg;
+  filter: var(--sticker-cut);
+}
+
+:is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) svg {
+  fill: var(--sticker-fill);
+  stroke: var(--sticker-line);
+  stroke-width: var(--sticker-stroke, 2.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note-sticker .stem {
+  fill: none;
+}
+
+.sticker-star {
+  --sticker-fill: var(--sticker-gold);
+}
+
+.sticker-sprig {
+  --sticker-fill: var(--sticker-green);
+}
+
+.sticker-heart {
+  --sticker-fill: var(--sticker-red);
+}
+
+.sticker-moon {
+  --sticker-fill: var(--sticker-blue);
+}
+
+.sticker-clip {
+  z-index: 2;
+  top: -20px;
+  /* Clear of a corner sticker hanging from the card above. */
+  right: 62px;
+  height: calc(var(--above) + 20px);
+  aspect-ratio: 22 / 58;
+}
+
+/* Over a picture there are no words to cover. */
+.board-note-card:has(.look-cover) .sticker-clip {
+  top: -14px;
+  height: 58px;
+}
+
+.board-note-card.card-height-1:has(.look-cover) .sticker-clip {
+  height: 34px;
+}
+
+.sticker-clip svg {
+  overflow: visible;
+  fill: none;
+  stroke: var(--clip);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.sticker-tape {
+  z-index: 2;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  background: var(--tape-look);
+  opacity: 0.94;
+  rotate: -2deg;
+  translate: -50% 0;
+  clip-path: polygon(
+    0 0,
+    3% 20%,
+    0 40%,
+    3% 60%,
+    0 80%,
+    3% 100%,
+    97% 100%,
+    100% 80%,
+    97% 60%,
+    100% 40%,
+    97% 20%,
+    100% 0
+  );
+}
+
+/* These two are printed on the paper, under the text. */
+.sticker-postmark {
+  z-index: -1;
+  right: 14px;
+  bottom: 10px;
+  width: 118px;
+  height: 62px;
+  color: var(--pen);
+  opacity: calc(var(--over-postmark-mix) * var(--calm));
+  rotate: -8deg;
+}
+
+.sticker-postmark svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.sticker-postmark .mark {
+  fill: currentColor;
+  stroke: none;
+}
+
+.sticker-coffee {
+  z-index: -1;
+  right: 12px;
+  bottom: 10px;
+  width: 100px;
+  height: 100px;
+  opacity: calc(var(--over-coffee-mix) * var(--calm));
+}
+
+.sticker-coffee svg {
+  fill: none;
+  stroke: var(--over-coffee);
+  stroke-width: 5;
+}
+
+.sticker-coffee circle:first-child {
+  stroke-dasharray: 200 12 40 12;
+}
+
+.sticker-coffee circle + circle {
+  stroke-width: 1.5;
+}
+
+.card-height-1 .sticker-postmark {
+  bottom: 8px;
+  width: 92px;
+  height: 48px;
+}
+
+.card-height-1 .sticker-coffee {
+  bottom: 8px;
+  width: 76px;
+  height: 76px;
+}
