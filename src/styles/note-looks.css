@@ -1,0 +1,318 @@
+/* What a note's text does to its card on the board: a cover picture, list rows, big writing or a large first
+   letter. `noteLook` picks one and puts its class on the card's open button. Colours stay the card's own. */
+
+.board-note-card {
+  --look-face: Caveat, cursive;
+  --look-mark: inherit;
+  --look-cap: 600 58px / 0.74 Caveat, cursive;
+  /* How much wider this theme's title font runs than Caveat. */
+  --glyph: 1.06;
+  --cover-top: 18px;
+  --cover-left: 18px;
+  --cover-right: 18px;
+  --cover-radius: 16px;
+}
+
+/* In these looks formatted words stay in their sentence; a bare card gives each piece its own box. */
+.board-note-card :is(.look-cover, .look-list, .look-short, .look-long) .document-preview span {
+  display: inline;
+  overflow: visible;
+}
+
+.board-note-card
+  :is(.look-cover, .look-list, .look-short, .look-long)
+  .document-preview
+  :is(p, li, h1, h2, h3)
+  strong {
+  display: inline;
+  overflow: visible;
+  font: inherit;
+  font-weight: 700;
+}
+
+/* A little less room above the date, so that rows and a large letter cost no text. */
+.board-note-card:has(.look-cover, .look-list, .look-long) .board-card-footer {
+  margin-top: 8px;
+}
+
+/* A large letter pushes words off its lines, so long text gets the height back from the spaces around it. */
+.board-note-card:not(.card-height-1):has(.look-long) {
+  padding-bottom: 12px;
+}
+
+.board-note-card:not(.card-height-1) .look-long {
+  gap: 2px;
+}
+
+.board-note-card:not(.card-height-1):has(.look-long) .board-card-footer {
+  margin-top: 4px;
+}
+
+/* Big writing. A short card only has room for it when there is no text under the title. */
+.board-note-card .note-fit {
+  display: contents;
+}
+
+.board-note-card :is(:not(.card-height-1) > .look-short, .look-short:not(.has-text)) .note-fit {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow: hidden;
+  container-type: size;
+  text-align: center;
+}
+
+/* The largest size at which the words fit on one, two, three or four lines. The padding is there because
+   handwriting reaches outside its box. */
+:root
+  .board-note-card:nth-child(n)
+  :is(:not(.card-height-1) > .look-short, .look-short:not(.has-text))
+  .note-fit
+  > strong {
+  --wide: calc(100cqw - 1px);
+  --high: calc(100cqh - var(--under));
+  display: block;
+  width: 100%;
+  flex: none;
+  padding: 0.06em 0.16em 0.14em;
+  font-size: clamp(
+    22px,
+    max(
+      min(calc(var(--wide) / (var(--line-1) * var(--glyph) + 0.32)), calc(var(--high) / 1.32)),
+      min(calc(var(--wide) / (var(--line-2) * var(--glyph) + 0.32)), calc(var(--high) / 2.44)),
+      min(calc(var(--wide) / (var(--line-3) * var(--glyph) + 0.32)), calc(var(--high) / 3.56)),
+      min(calc(var(--wide) / (var(--line-4) * var(--glyph) + 0.32)), calc(var(--high) / 4.68))
+    ),
+    72px
+  );
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.board-note-card :is(:not(.card-height-1) > .look-short, .look-short:not(.has-text)) .card-clip {
+  width: 100%;
+  flex: 0 1 auto;
+}
+
+.board-note-card .look-short:not(.has-text) .card-clip {
+  display: none;
+}
+
+.board-note-card:not(.card-height-1) .look-short .document-preview {
+  margin-top: 10px;
+}
+
+.board-note-card:not(.card-height-1) .look-short .document-preview p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* List rows: the same height as the lines were, with a mark that cannot be mistaken for a box to tick. */
+:root .board-note-card .look-list .document-preview > :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: row;
+}
+
+.board-note-card .look-list .document-preview p {
+  margin: 0 0 4px;
+}
+
+.board-note-card .look-list .document-preview li {
+  position: relative;
+  display: -webkit-box;
+  overflow: hidden;
+  padding-left: 18px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow-wrap: anywhere;
+}
+
+.board-note-card .look-list .document-preview :is(li, li span) {
+  line-height: 20px;
+}
+
+.board-note-card .look-list .document-preview li::before {
+  content: '✦';
+  position: absolute;
+  top: 0;
+  left: 1px;
+  color: var(--look-mark);
+  font-size: 10px;
+  line-height: 20px;
+  opacity: 0.75;
+}
+
+.board-note-card .look-list .document-preview ol > li {
+  padding-left: 22px;
+  counter-increment: row;
+}
+
+.board-note-card .look-list .document-preview ol > li::before {
+  content: counter(row);
+  font: 600 21px / 20px var(--look-face);
+  opacity: 1;
+}
+
+.board-note-card .look-list .document-preview ol:has(> li:nth-child(10)) > li {
+  padding-left: 28px;
+}
+
+/* A large first letter on long text. */
+.board-note-card:not(.card-height-1) .look-long .document-preview p {
+  margin: 0 0 6px;
+}
+
+.board-note-card:not(.card-height-1) .look-long .document-preview > p:first-child {
+  display: flow-root;
+}
+
+.board-note-card:not(.card-height-1) .look-long .document-preview > p:first-child::first-letter {
+  float: left;
+  margin: 6px 5px 0 1px;
+  padding-right: 1px;
+  color: var(--look-mark);
+  font: var(--look-cap);
+}
+
+/* A cover picture. It takes the room the title and text leave, and goes when that is too little to see. */
+.board-note-card .look-cover {
+  gap: 4px;
+}
+
+.board-note-card .look-cover .note-cover {
+  position: relative;
+  order: -1;
+  /* Never less than the card's padding, or the title would be pulled up under the card's edge. */
+  min-height: var(--cover-top);
+  flex: 1 1 0;
+  margin: calc(-1 * var(--cover-top)) calc(-1 * var(--cover-right)) 0 calc(-1 * var(--cover-left));
+  overflow: hidden;
+  border-radius: var(--cover-radius) var(--cover-radius) 0 0;
+  container-type: size;
+}
+
+/* With no words before it, the picture was all the card showed there, so it may keep a fair part. */
+.board-note-card:not(.card-height-1) .look-cover.picture-first .note-cover {
+  min-height: min(96px, 45%);
+}
+
+.note-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* On the picture, so that no line is left when it is hidden. */
+  border-bottom: var(--border-width) solid var(--line);
+}
+
+.note-cover small {
+  position: absolute;
+  bottom: 3px;
+  left: 4px;
+  max-width: calc(100% - 8px);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgb(255 253 247 / 0.9);
+  color: #1f2430;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@container (max-height: 31px) {
+  .board-note-card .note-cover > * {
+    display: none;
+  }
+}
+
+/* The clip below takes the height of its text, so the title must not be the one to give way. */
+.board-note-card .look-cover > strong {
+  flex: none;
+}
+
+.board-note-card .look-cover .card-clip {
+  flex: 0 1 auto;
+}
+
+.board-note-card .look-cover .document-preview p {
+  margin: 0 0 4px;
+}
+
+.board-note-card.card-height-1 {
+  --cover-top: 14px;
+}
+
+:root[data-theme='quiet'] .board-note-card {
+  --cover-radius: 7px;
+}
+
+:root[data-theme='dark'] .board-note-card {
+  --cover-radius: 17px;
+}
+
+/* Sealed desk: wine marks, Cinzel letters, and the picture sits inside the ruled frame. */
+:root[data-theme='sealed-desk'] .board-note-card {
+  --look-face: Cinzel, serif;
+  --look-mark: var(--wine);
+  --look-cap: 600 44px / 0.9 Cinzel, serif;
+  --glyph: 1.14;
+  --cover-top: 9px;
+  --cover-left: 14px;
+  --cover-right: 12px;
+  --cover-radius: 0px;
+}
+
+/* Smaller paper, so the rows are closer: five must still fit on a small card. */
+:root[data-theme='sealed-desk'] .board-note-card .look-list .document-preview :is(li, li span) {
+  line-height: 19px;
+}
+
+:root[data-theme='sealed-desk'] .board-note-card .look-list {
+  gap: 4px;
+}
+
+:root[data-theme='sealed-desk'] .board-note-card .look-list .document-preview ol > li::before {
+  font:
+    600 14px / 20px Cinzel,
+    serif;
+}
+
+/* Tailored: copper marks and Newsreader. A picture takes the place of the swatch and its tags. */
+:root[data-theme='tailored'] .board-note-card .look-list .document-preview ol > li::before {
+  font-size: 16px;
+}
+
+:root[data-theme='tailored'] .board-note-card:not(.card-height-1):has(.look-long) {
+  padding-bottom: 10px;
+}
+
+:root[data-theme='tailored'] .board-note-card {
+  --look-face: var(--display);
+  --look-mark: var(--accent);
+  --look-cap: 500 52px / 0.8 var(--display);
+  --glyph: 1.4;
+  --cover-left: var(--inset);
+  --cover-radius: 5px;
+}
+
+:root[data-theme='tailored'] .board-note-card:not(.card-height-1) {
+  --cover-top: 26px;
+}
+
+:root[data-theme='tailored'] .board-note-card:has(.look-cover)::before,
+:root[data-theme='tailored'] .board-note-card .look-cover::before {
+  display: none;
+}
+
+:root[data-theme='tailored'] .board-note-card:has(.look-cover) .board-card-footer small {
+  position: static;
+}
