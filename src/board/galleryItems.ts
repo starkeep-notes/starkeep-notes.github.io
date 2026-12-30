@@ -1,6 +1,6 @@
 import { generateAdaptationResult } from '../document/noveltyWidgetLogic'
 import { parseWidgetDocument, type DocumentAst, type DocumentBlock } from '../document/widgetDocument'
-import { widgetPresets, type WidgetStyle, type WidgetTemplate } from '../document/widgetTemplates'
+import { usableTemplate, widgetPresets, type WidgetTemplate } from '../document/widgetTemplates'
 
 export type GalleryItem = Pick<WidgetTemplate, 'name' | 'description' | 'template' | 'accent'> & {
   key: string
@@ -17,7 +17,6 @@ const FIRST = [
   'life-coach',
   'side-projects',
 ]
-const ACCENTS: readonly unknown[] = ['cream', 'yellow', 'blue', 'green', 'ink'] satisfies WidgetStyle[]
 
 const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length)
 
@@ -29,27 +28,16 @@ const presetItem = ({ id, name, description, template, accent }: WidgetTemplate)
   accent,
 })
 
-const filled = (value: unknown, fallback: string) =>
-  typeof value === 'string' && value.trim() ? value.trim() : fallback
-
-/** Newest first. Only entries whose template is not text are dropped; other gaps are filled in. */
+/** Newest first. */
 function savedItems(saved: unknown, hiddenIds: readonly string[]): GalleryItem[] {
   if (!Array.isArray(saved)) return []
   return (saved as unknown[])
     .flatMap((value, index) => {
-      if (typeof value !== 'object' || value === null) return []
-      const item = value as Record<string, unknown>
-      if (typeof item.template !== 'string' || hiddenIds.includes(String(item.id))) return []
-      return {
-        // Imported or damaged data can repeat an id.
-        key: `saved-${index}`,
-        name: filled(item.name, 'Untitled template'),
-        description: filled(item.description, 'Saved reusable widget template.'),
-        template: item.template,
-        accent: (ACCENTS.includes(item.accent) ? item.accent : 'cream') as WidgetStyle,
-        updatedAt: Number(item.updatedAt) || 0,
-        index,
-      }
+      const item = usableTemplate(value, index)
+      if (!item || hiddenIds.includes(item.id)) return []
+      const { name, description, template, accent, updatedAt = 0 } = item
+      // Imported or damaged data can repeat an id.
+      return { key: `saved-${index}`, name, description, template, accent, updatedAt, index }
     })
     .sort((a, b) => b.updatedAt - a.updatedAt || b.index - a.index)
     .map(({ key, name, description, template, accent }) => ({ key, name, description, template, accent }))

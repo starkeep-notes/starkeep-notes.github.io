@@ -11,7 +11,7 @@ import { boardCardBoardId, boardCardOrder } from './boardPlacement'
 import { notePreview } from '../notebook/notePreview'
 
 export const matchesCardSearch = (note: Pick<Note, 'title' | 'content'>, query: string) =>
-  `${note.title} ${notePreview(note.content)}`.toLowerCase().includes(query.toLowerCase())
+  `${note.title} ${notePreview(note)}`.toLowerCase().includes(query.toLowerCase())
 
 /** The groups and cards of the active board, with `boardCards` narrowed by the search text. */
 export function useBoardCards({ notes, boardGroups, activeBoardId }: NotebookData, query: string) {

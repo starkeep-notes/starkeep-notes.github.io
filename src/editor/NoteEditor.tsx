@@ -79,6 +79,19 @@ export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 
     void notesRepository.list().then(setAllNotes)
   }, [])
   const saveTitle = () => queueSave()
+  // Escape does what Close does. Listening on the window runs after everything else that handles
+  // Escape, so whatever was open inside the editor has already claimed it with preventDefault.
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return
+      // 229 is an input method still composing, which some browsers do not flag otherwise.
+      if (event.isComposing || event.keyCode === 229) return
+      event.preventDefault()
+      onClose()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [onClose])
   const changeMode = (next: boolean) => {
     if (next === modeRef.current) return
     if (next) {
@@ -137,41 +150,43 @@ export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 
       }}
     >
       <div className={`editor-panel ${isWidget ? 'widget-mode' : 'note-mode'}`}>
-        <div className="editor-header">
-          <button type="button" className="text-button editor-back" onClick={onClose}>
-            ← {backLabel}
-          </button>
-          <span className={`editor-mode-label ${isWidget ? 'active' : ''}`}>
-            {isWidget ? 'Widget' : 'Note'}
-          </span>
-          <span
-            role="status"
-            aria-live="polite"
-            className={`save-state ${saveState.startsWith('Save failed') ? 'save-failed' : ''}`}
-          >
-            <span className="status-dot" />
-            {saveState}
-          </span>
-          <button type="button" className="editor-close" aria-label="Close editor" onClick={onClose}>
-            × Close
-          </button>
-        </div>
-        <div className="editor-mode-row">
-          <div className="editor-mode-toggle" role="group" aria-label="Content mode">
-            <button type="button" className={!isWidget ? 'active' : ''} onClick={() => changeMode(false)}>
-              Note
+        <div className="editor-top">
+          <div className="editor-header">
+            <button type="button" className="text-button editor-back" onClick={onClose}>
+              ← {backLabel}
             </button>
-            <button type="button" className={isWidget ? 'active' : ''} onClick={() => changeMode(true)}>
-              Widget
+            <span className={`editor-mode-label ${isWidget ? 'active' : ''}`}>
+              {isWidget ? 'Widget' : 'Note'}
+            </span>
+            <span
+              role="status"
+              aria-live="polite"
+              className={`save-state ${saveState.startsWith('Save failed') ? 'save-failed' : ''}`}
+            >
+              <span className="status-dot" />
+              {saveState}
+            </span>
+            <button type="button" className="editor-close" aria-label="Close editor" onClick={onClose}>
+              × Close
             </button>
           </div>
-          <button
-            type="button"
-            className={`text-button ${note.deletedAt ? '' : 'danger'}`}
-            onClick={onTrashChange}
-          >
-            {note.deletedAt ? 'Restore' : 'Move to trash'}
-          </button>
+          <div className="editor-mode-row">
+            <div className="editor-mode-toggle" role="group" aria-label="Content mode">
+              <button type="button" className={!isWidget ? 'active' : ''} onClick={() => changeMode(false)}>
+                Note
+              </button>
+              <button type="button" className={isWidget ? 'active' : ''} onClick={() => changeMode(true)}>
+                Widget
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`text-button ${note.deletedAt ? '' : 'danger'}`}
+              onClick={onTrashChange}
+            >
+              {note.deletedAt ? 'Restore' : 'Move to trash'}
+            </button>
+          </div>
         </div>
         <input
           className="title-input"

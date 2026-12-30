@@ -5,6 +5,8 @@ import type { GridSize } from './gridResize'
 export function useBoardSelection(
   cardRefs: RefObject<Map<string, HTMLElement>>,
   groupRefs: RefObject<Map<string, HTMLElement>>,
+  /** True while the editor covers the board, where Escape belongs to the editor. */
+  covered = false,
 ) {
   const [selectedCardId, setSelectedCardId] = useState('')
   const [selectedGroupId, setSelectedGroupId] = useState('')
@@ -36,7 +38,7 @@ export function useBoardSelection(
         clearSelection()
     }
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (covered || event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
       const cardId = selectedCardId
       const groupId = selectedGroupId
@@ -56,7 +58,7 @@ export function useBoardSelection(
       document.removeEventListener('pointerdown', dismissOnOutsidePointer)
       document.removeEventListener('keydown', dismissOnEscape)
     }
-  }, [selectedCardId, selectedGroupId, cardRefs, groupRefs])
+  }, [selectedCardId, selectedGroupId, cardRefs, groupRefs, covered])
   return {
     selectedCardId,
     selectedGroupId,

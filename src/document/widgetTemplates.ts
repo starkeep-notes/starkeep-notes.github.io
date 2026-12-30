@@ -261,8 +261,48 @@ export function hasOwnContent(text: string, templates: Pick<WidgetTemplate, 'tem
 
 const TEMPLATES_KEY = 'starkeep-widget-templates'
 
+/** Where a saved value that is not a list is kept aside, so that saving a template does not lose it. */
+const DAMAGED_KEY = 'starkeep-widget-templates-damaged'
+const ACCENTS: readonly unknown[] = ['cream', 'yellow', 'blue', 'green', 'ink'] satisfies WidgetStyle[]
+
+const filled = (value: unknown, fallback: string) =>
+  typeof value === 'string' && value.trim() ? value.trim() : fallback
+
+/** A saved entry with any gaps filled in, or null when it has no template text to offer. */
+export function usableTemplate(value: unknown, index: number): WidgetTemplate | null {
+  if (typeof value !== 'object' || value === null) return null
+  const item = value as Record<string, unknown>
+  if (typeof item.template !== 'string') return null
+  return {
+    ...item,
+    // Made from the position, so that it is the same each time the list is read.
+    id: filled(typeof item.id === 'number' ? String(item.id) : item.id, `saved-${index}`),
+    name: filled(item.name, 'Untitled template'),
+    category: filled(item.category, 'Custom'),
+    description: filled(item.description, 'Saved reusable widget template.'),
+    template: item.template,
+    accent: (ACCENTS.includes(item.accent) ? item.accent : 'cream') as WidgetStyle,
+    updatedAt: Number(item.updatedAt) || 0,
+  }
+}
+
+/** The stored value as a list, or undefined when it is something else. */
+function storedList(raw: string): unknown[] | undefined {
+  try {
+    const value: unknown = JSON.parse(raw)
+    return Array.isArray(value) ? value : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Entries that cannot be used stay stored after the others, in case they can be repaired by hand. */
 export function storeTemplates(templates: WidgetTemplate[]): void {
-  localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates))
+  const raw = localStorage.getItem(TEMPLATES_KEY)
+  const stored = raw === null ? [] : storedList(raw)
+  if (!stored) localStorage.setItem(DAMAGED_KEY, raw!)
+  const unusable = (stored ?? []).filter((item, index) => item !== null && !usableTemplate(item, index))
+  localStorage.setItem(TEMPLATES_KEY, JSON.stringify([...templates, ...unusable]))
 }
 
 /** Saved templates the user has hidden on the Widgets page. */
@@ -275,12 +315,10 @@ export function loadHiddenTemplateIds(): string[] {
   }
 }
 
+/** Only entries that can be shown and added. Reading never changes what is stored. */
 export function loadSavedTemplates(): WidgetTemplate[] {
-  try {
-    return JSON.parse(localStorage.getItem(TEMPLATES_KEY) ?? '[]') as WidgetTemplate[]
-  } catch {
-    return []
-  }
+  const list = storedList(localStorage.getItem(TEMPLATES_KEY) ?? '[]') ?? []
+  return list.flatMap((item, index) => usableTemplate(item, index) ?? [])
 }
 
 export const previewContent = (content: string) => content.trim() || 'Start writing your widget'

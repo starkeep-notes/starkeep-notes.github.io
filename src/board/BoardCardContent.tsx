@@ -1,6 +1,7 @@
 import type { Note } from '../data/types'
 import { DocumentPreview } from '../document/DocumentPreview'
 import { ClippedContent } from './ClippedContent'
+import { notePreview, noteText } from '../notebook/notePreview'
 
 /** Enough to fill the tallest card; the rest would be cut off anyway. */
 const MAX_BLOCKS = 12
@@ -20,14 +21,8 @@ export function BoardCardContent({
   if (note.isWidget)
     return (
       <>
-        <span className="widget-card-label">
-          {note.widgetPinned ? 'Custom widget' : 'Note widget'}{' '}
-          {note.content.blocks.some(
-            (block) => 'parts' in block && block.parts.some((part) => part.type === 'token'),
-          )
-            ? ' · {{ }}'
-            : ' · Template'}
-        </span>
+        {/* The themes with cloth and swatches draw them from here, so it stays when there is no text. */}
+        <span className="widget-card-header">{note.widgetPinned ? 'Pinned' : ''}</span>
         <ClippedContent className="widget-card-content">
           <DocumentPreview
             document={note.content}
@@ -80,7 +75,11 @@ export function BoardCardContent({
       >
         <strong>{note.title}</strong>
         <ClippedContent className="board-note-preview">
-          <DocumentPreview document={note.content} notes={notes} maxBlocks={MAX_BLOCKS} />
+          {noteText(note.content) ? (
+            <DocumentPreview document={note.content} notes={notes} maxBlocks={MAX_BLOCKS} />
+          ) : (
+            <span>{notePreview(note)}</span>
+          )}
         </ClippedContent>
       </button>
       <div className="board-card-footer">

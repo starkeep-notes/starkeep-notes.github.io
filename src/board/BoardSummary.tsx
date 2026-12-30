@@ -13,6 +13,7 @@ export function BoardSummary({
   const boardNotes = cards.filter((note) => !note.isWidget)
   const pinnedNotes = cards.filter((note) => note.isWidget && note.widgetPinned)
   const latestNote = boardNotes.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0]
+  const latestText = latestNote ? notePreview(latestNote) : ''
   return (
     <section className="board-summary" aria-label="Notebook summary">
       <article className="summary-card summary-welcome">
@@ -50,7 +51,7 @@ export function BoardSummary({
         {latestNote ? (
           <button className="summary-note-link" type="button" onClick={() => onOpen(latestNote)}>
             <strong>{latestNote.title}</strong>
-            <span>{notePreview(latestNote.content)}</span>
+            {latestText && <span>{latestText}</span>}
           </button>
         ) : (
           <p>No notes yet. Capture an idea to see it here.</p>

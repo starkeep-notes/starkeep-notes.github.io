@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { plainContent } from '../editor/editorDraft'
-import { createTemplateValues, hasOwnContent, renderWidgetTemplate, widgetPresets } from './widgetTemplates'
+import {
+  createTemplateValues,
+  hasOwnContent,
+  loadSavedTemplates,
+  renderWidgetTemplate,
+  storeTemplates,
+  widgetPresets,
+} from './widgetTemplates'
 import { parseWidgetDocument } from './widgetDocument'
 import { validateWidgetSyntax } from '../editor/widgetSyntax'
 import type { Note } from '../data/types'
@@ -126,5 +133,72 @@ describe('renderWidgetTemplate', () => {
     expect(renderWidgetTemplate('Latest: {{ note("title") }}', { 'notes.latest_title': 'Trip ideas' })).toBe(
       'Latest: Trip ideas',
     )
+  })
+})
+
+describe('saved templates', () => {
+  const KEY = 'starkeep-widget-templates'
+  const good = {
+    id: 'mine',
+    name: 'Mine',
+    category: 'Custom',
+    description: 'My own.',
+    template: 'Hello',
+    accent: 'green' as const,
+    updatedAt: 1,
+  }
+  const storage = (saved?: string) => {
+    const data = new Map(saved === undefined ? [] : [[KEY, saved]])
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    })
+    return data
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('reads only usable entries, fills their gaps and leaves the stored text alone', () => {
+    const saved = JSON.stringify([
+      null,
+      3,
+      {},
+      { template: 5 },
+      { template: 'Keep me', accent: 'pink' },
+      good,
+    ])
+    const data = storage(saved)
+    expect(loadSavedTemplates()).toEqual([
+      {
+        id: 'saved-4',
+        name: 'Untitled template',
+        category: 'Custom',
+        description: 'Saved reusable widget template.',
+        template: 'Keep me',
+        accent: 'cream',
+        updatedAt: 0,
+      },
+      good,
+    ])
+    expect(data.get(KEY)).toBe(saved)
+  })
+
+  it('reads nothing from a value that is not a list', () => {
+    for (const saved of [undefined, 'null', '{}', '7', '"text"', 'not json']) {
+      storage(saved)
+      expect(loadSavedTemplates()).toEqual([])
+    }
+  })
+
+  it('keeps unusable entries when saving, apart from empty ones', () => {
+    const data = storage(JSON.stringify([null, { name: 'Lines', template: ['a'] }, good]))
+    storeTemplates(loadSavedTemplates())
+    expect(JSON.parse(data.get(KEY)!)).toEqual([good, { name: 'Lines', template: ['a'] }])
+  })
+
+  it('keeps aside a value that is not a list before replacing it', () => {
+    const data = storage('[{"template":"cut off')
+    storeTemplates([good])
+    expect(data.get(`${KEY}-damaged`)).toBe('[{"template":"cut off')
+    expect(loadSavedTemplates()).toEqual([good])
   })
 })

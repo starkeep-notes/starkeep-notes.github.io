@@ -20,7 +20,10 @@ export function ImagePicker({ onSelect, onClose }: Props) {
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key !== 'Escape' || event.isComposing) return
+      // Tells the editor behind that this Escape is taken.
+      event.preventDefault()
+      onClose()
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => {
