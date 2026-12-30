@@ -45,11 +45,11 @@ export function useLayoutKeys(
         if (next !== height) void updateBoardCard(card, boardCardLayoutPatch(card, { height: next }))
         return
       }
-      // Skip widths that would look the same on a narrow board.
+      // Skip widths that would look the same on a narrow board or a phone.
       const element = document.querySelector(`[data-board-card-id="${CSS.escape(card.id)}"]`)
       const grid = element?.closest('.board-widget-grid')
       if (!grid) return
-      const { columns } = measureGrid(grid)
+      const columns = measureGrid(grid)
       const next = widthForSpan('card', visibleSpan('card', width, columns) + change, columns, width)
       if (next !== width) void updateBoardCard(card, boardCardLayoutPatch(card, { width: next }))
     }

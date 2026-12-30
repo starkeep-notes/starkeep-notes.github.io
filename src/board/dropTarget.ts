@@ -1,4 +1,5 @@
 import type { CardDrop } from './cardOrder'
+import { measureGrid } from './gridResize'
 
 export type Point = { x: number; y: number }
 type Rect = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom' | 'width' | 'height'>
@@ -6,8 +7,8 @@ type Rect = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom' | 'width' | 'heigh
 export type DropLine = { left: number; top: number; width: number; height: number }
 export type DropTarget = { drop: CardDrop; line: DropLine }
 
-/** Half the space between cards, so a line sits in the middle of the gap. */
-const HALF_GAP = 9
+/** The space between cards, as in the stylesheet, for when there is no grid to measure. */
+const GAP = 18
 const LINE_WIDTH = 4
 
 /** Marks an element as a place to drop cards; an empty group ID means the ungrouped area. */
@@ -22,9 +23,9 @@ export function dropSide(point: Point, card: Rect, stacked: boolean): 'before' |
 }
 
 /** The card whose edge is within a gap's width of the point, or -1. */
-export function nearestCard(point: Point, cards: readonly Rect[]): number {
+export function nearestCard(point: Point, cards: readonly Rect[], gap = GAP): number {
   let nearest = -1
-  let shortest = HALF_GAP * 2
+  let shortest = gap
   cards.forEach((card, index) => {
     const distance = Math.hypot(
       Math.max(card.left - point.x, 0, point.x - card.right),
@@ -46,9 +47,12 @@ export function findDropTarget(point: Point, draggedId: string): DropTarget | nu
   const grid = area.querySelector<HTMLElement>('.board-widget-grid')
   const cards = grid ? [...grid.querySelectorAll<HTMLElement>('[data-board-card-id]')] : []
   const rects = cards.map((card) => card.getBoundingClientRect())
+  const gap = grid ? measureGrid(grid).gap : GAP
+  // Half of it, so that a line sits in the middle between two cards.
+  const halfGap = gap / 2
   if (grid?.contains(under)) {
     const cardUnder = under.closest<HTMLElement>('[data-board-card-id]')
-    const index = cardUnder ? cards.indexOf(cardUnder) : nearestCard(point, rects)
+    const index = cardUnder ? cards.indexOf(cardUnder) : nearestCard(point, rects, gap)
     const cardId = cards[index]?.dataset.boardCardId
     if (cardId === draggedId) return null
     if (cardId) {
@@ -56,14 +60,17 @@ export function findDropTarget(point: Point, draggedId: string): DropTarget | nu
       const side = dropSide(point, rects[index], stacked)
       return {
         drop: { groupId, target: { cardId, side } },
-        line: lineBeside(rects[index], side, stacked, grid.getBoundingClientRect()),
+        line: lineBeside(rects[index], side, stacked, grid.getBoundingClientRect(), halfGap),
       }
     }
   }
   const last = rects.at(-1)
   const box = grid?.getBoundingClientRect()
-  if (last && grid && box && last.bottom <= box.bottom + HALF_GAP && last.top >= box.top - HALF_GAP)
-    return { drop: { groupId }, line: lineBeside(last, 'after', isStacked(last, grid.clientWidth), box) }
+  if (last && grid && box && last.bottom <= box.bottom + halfGap && last.top >= box.top - halfGap)
+    return {
+      drop: { groupId },
+      line: lineBeside(last, 'after', isStacked(last, grid.clientWidth), box, halfGap),
+    }
   // No card to put the line beside: the group is empty or collapsed, or its last card is scrolled away.
   const bounds = area.getBoundingClientRect()
   return {
@@ -77,8 +84,14 @@ export function findDropTarget(point: Point, draggedId: string): DropTarget | nu
   }
 }
 
-function lineBeside(card: Rect, side: 'before' | 'after', stacked: boolean, grid: Rect): DropLine {
-  const offset = side === 'before' ? -HALF_GAP - LINE_WIDTH / 2 : HALF_GAP - LINE_WIDTH / 2
+function lineBeside(
+  card: Rect,
+  side: 'before' | 'after',
+  stacked: boolean,
+  grid: Rect,
+  halfGap: number,
+): DropLine {
+  const offset = side === 'before' ? -halfGap - LINE_WIDTH / 2 : halfGap - LINE_WIDTH / 2
   // Keep to the visible part of a card in a scrolling group.
   const top = Math.max(card.top, grid.top)
   const bottom = Math.min(card.bottom, grid.bottom)
@@ -86,7 +99,7 @@ function lineBeside(card: Rect, side: 'before' | 'after', stacked: boolean, grid
     const edge = side === 'before' ? card.top : card.bottom
     return {
       left: card.left,
-      top: Math.min(Math.max(edge + offset, grid.top - HALF_GAP), grid.bottom + HALF_GAP - LINE_WIDTH),
+      top: Math.min(Math.max(edge + offset, grid.top - halfGap), grid.bottom + halfGap - LINE_WIDTH),
       width: card.width,
       height: LINE_WIDTH,
     }
