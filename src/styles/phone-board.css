@@ -1,0 +1,223 @@
+/* The top of the board on phones: its name and search, the capture box, and one line about the notes. The
+   parts it leaves out are not rendered there. */
+
+.phone-board-header {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  margin: 0 -14px;
+  padding: 6px 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.phone-board-header .board-title {
+  flex: 1;
+}
+
+.phone-board-header .action-menu {
+  min-width: 0;
+}
+
+.phone-board-header h1 {
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--display, Caveat, cursive);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.phone-board-header .action-menu > h1 > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.board-title-name {
+  overflow: hidden;
+  /* Handwriting reaches outside its box. */
+  padding: 4px 9px 4px 2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-board-header .action-menu > h1 > button > :last-child {
+  font: 16px/1 system-ui;
+}
+
+.phone-board-header .action-menu-list button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.phone-board-header .phone-search-button {
+  display: grid;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.phone-search-button svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.phone-board-header > input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: var(--border-width) solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.phone-board-header > input::placeholder {
+  color: var(--muted);
+}
+
+.phone-board-header > input + button {
+  min-height: 46px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 650;
+}
+
+.board-glance {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.board-glance span {
+  flex: none;
+}
+
+.board-glance button {
+  overflow: hidden;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0 0 5px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+:is(.phone-board-header, .board-glance) button:focus-visible {
+  outline: 3px solid var(--focus, #e8a900);
+  outline-offset: -3px;
+}
+
+.phone-board-header .action-menu > h1 > button:focus-visible {
+  outline-offset: 1px;
+}
+
+@media (max-width: 760px) {
+  .board-view {
+    padding: 0 14px 28px;
+  }
+
+  .quick-capture {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .quick-capture textarea {
+    display: block;
+  }
+
+  .quick-capture-actions {
+    margin-top: 8px;
+  }
+
+  .quick-capture-actions button {
+    flex: 1;
+  }
+
+  .quick-capture:not(.is-writing) :is(.quick-capture-actions, .quick-capture-help) {
+    display: none;
+  }
+
+  .quick-capture-footer {
+    min-height: 0;
+    font-size: 13px;
+  }
+
+  .quick-capture-footer > :not(:empty) {
+    margin-top: 6px;
+  }
+
+  .quick-capture-footer .text-button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .board-empty .primary-button {
+    align-self: center;
+  }
+
+  .board-empty .text-button {
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .hidden-widgets {
+    margin: 0 0 8px;
+  }
+
+  .hidden-widgets :is(summary, .text-button) {
+    min-height: 44px;
+    line-height: 44px;
+  }
+
+  .hidden-widgets .text-button {
+    min-width: 44px;
+    font-size: 14px;
+  }
+
+  /* Above the bottom bar, whatever its height. */
+  .board-move-error {
+    position: sticky;
+    right: auto;
+    bottom: 12px;
+    max-width: none;
+    margin-top: 12px;
+  }
+}

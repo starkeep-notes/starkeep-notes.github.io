@@ -112,7 +112,10 @@ function NotebookShell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Th
       if (action === 'menu') setMenuOpen((open) => !open)
       else if (action === 'search') {
         const pageSearch = document.querySelector<HTMLInputElement>('[data-page-search]')
+        // On phones the board shows a button until its search is used.
+        const searchButton = document.querySelector<HTMLElement>('[data-open-page-search]')
         if (pageSearch) pageSearch.focus()
+        else if (searchButton) searchButton.click()
         else setMenuOpen(true)
       } else create({ kind: action === 'newWidget' ? 'widget' : 'note' })
     }

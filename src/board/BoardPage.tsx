@@ -5,6 +5,7 @@ import type { Board, BoardGroup, Note, NoteStyle } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import { matchesCardSearch, type BoardCardsView } from './useBoardCards'
 import type { CreateRequest, NoteCreation } from '../notebook/useCreateNote'
+import { usePhone } from '../app/usePhone'
 import { useBoardActions } from './useBoardActions'
 import { useBoardSelection } from './useBoardSelection'
 import { useCardDrag } from './useCardDrag'
@@ -48,6 +49,7 @@ export function BoardPage({
 }) {
   const { noteId } = useParams()
   const navigate = useNavigate()
+  const phone = usePhone()
   const location = useLocation()
   const { notes, setNotes, boards, activeBoardId, setActiveBoardId } = data
   const { activeGroups, allBoardCards, boardCards, displayGroups, visibleGroupCards } = cards
@@ -258,7 +260,9 @@ export function BoardPage({
   const deleteGroup = async (group: BoardGroup) => {
     if (!window.confirm(`Delete “${group.name}”? Its cards will move to “No group”.`)) return
     await actions.deleteGroup(group)
-    setGroupStatus('Group deleted and cards moved to No group.')
+    // The phone layout has no form to say it in.
+    if (phone) setStatus({ message: `Deleted the group ${group.name}.`, failed: false })
+    else setGroupStatus('Group deleted and cards moved to No group.')
   }
   const renderBoardCard = (note: Note) => {
     const key = `card:${note.id}`
@@ -312,6 +316,7 @@ export function BoardPage({
               activeBoard && (
                 <BoardTitle
                   board={activeBoard}
+                  phone={phone}
                   boards={boards}
                   onSwitch={switchBoard}
                   onCreate={createBoard}
@@ -320,43 +325,58 @@ export function BoardPage({
                 />
               )
             }
+            phone={phone}
             query={query}
             onQueryChange={onQueryChange}
             onAddWidget={openGallery}
           />
           <QuickCapture boardName={activeBoard?.name} onCapture={addNote} onOpen={openNote} />
-          <BoardSummary cards={boardCards} onNewNote={() => void createNote()} onOpen={openNote} />
+          <BoardSummary
+            // On a phone the line stays the same while searching.
+            cards={phone ? allBoardCards : boardCards}
+            phone={phone}
+            onNewNote={() => void createNote()}
+            onOpen={openNote}
+          />
           <DndContext {...drag.contextProps}>
             <div className={`board-cards-surface ${drag.draggedCard ? 'is-card-dragging' : ''}`}>
-              <section className="board-collection-groups" aria-labelledby="board-groups-heading">
-                <div className="board-section-heading">
-                  <h2 id="board-groups-heading">Cards</h2>
-                  <span className="hidden-widget-count">
-                    {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
-                  </span>
-                </div>
+              <section
+                className="board-collection-groups"
+                aria-label={phone ? 'Cards' : undefined}
+                aria-labelledby={phone ? undefined : 'board-groups-heading'}
+              >
+                {!phone && (
+                  <div className="board-section-heading">
+                    <h2 id="board-groups-heading">Cards</h2>
+                    <span className="hidden-widget-count">
+                      {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
+                    </span>
+                  </div>
+                )}
                 {hiddenWidgets.length > 0 && (
                   <HiddenWidgets
                     widgets={hiddenWidgets}
                     onShow={(widget) => void actions.updateBoardCard(widget, { widgetHidden: false })}
                   />
                 )}
-                <form
-                  className="group-create"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    void createGroup()
-                  }}
-                >
-                  <label>
-                    New group
-                    <input value={groupName} onChange={(event) => setGroupName(event.target.value)} />
-                  </label>
-                  <button className="text-button" type="submit">
-                    Add group
-                  </button>
-                  {groupStatus && <span role="status">{groupStatus}</span>}
-                </form>
+                {!phone && (
+                  <form
+                    className="group-create"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void createGroup()
+                    }}
+                  >
+                    <label>
+                      New group
+                      <input value={groupName} onChange={(event) => setGroupName(event.target.value)} />
+                    </label>
+                    <button className="text-button" type="submit">
+                      Add group
+                    </button>
+                    {groupStatus && <span role="status">{groupStatus}</span>}
+                  </form>
+                )}
                 {boardCards.length === 0 && (query || displayGroups.length === 0) ? (
                   <div className="board-empty">
                     <span>✦</span>

@@ -1,4 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
+import { pageEdges } from './pageEdges'
 
 export type ActionMenuItem = {
   id: string
@@ -22,12 +31,15 @@ export function ActionMenu({
   label,
   title = label,
   trigger,
+  heading = false,
   sections,
 }: {
   label: string
   /** The button's tooltip, when the label is too long for one. */
   title?: string
-  trigger: string
+  trigger: ReactNode
+  /** Makes the button the page's title. It is then named by what it shows, and the label names the menu. */
+  heading?: boolean
   sections: ActionMenuSection[]
 }) {
   const [open, setOpen] = useState(false)
@@ -86,20 +98,23 @@ export function ActionMenu({
     event.preventDefault()
     items[next]?.focus()
   }
+  const button = (
+    <button
+      ref={triggerRef}
+      type="button"
+      aria-label={heading ? undefined : label}
+      title={title}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      aria-controls={open ? id : undefined}
+      onClick={() => setOpen((current) => !current)}
+    >
+      {trigger}
+    </button>
+  )
   return (
     <div className="action-menu" onKeyDown={onKeyDown}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={label}
-        title={title}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
-        onClick={() => setOpen((current) => !current)}
-      >
-        {trigger}
-      </button>
+      {heading ? <h1>{button}</h1> : button}
       {open && (
         <div ref={menuRef} id={id} className="action-menu-list" role="menu" aria-label={label}>
           {sections.map((section) => (
@@ -142,8 +157,9 @@ export function ActionMenu({
 /** Opens towards the side with more room and keeps the menu inside the window. */
 function placeMenu(menu: HTMLElement, trigger: HTMLElement) {
   const button = trigger.getBoundingClientRect()
-  const below = window.innerHeight - button.bottom - EDGE * 2
-  const above = button.top - EDGE * 2
+  const view = pageEdges()
+  const below = view.bottom - button.bottom - EDGE * 2
+  const above = button.top - view.top - EDGE * 2
   const opensDown = below >= Math.min(menu.offsetHeight, above)
   menu.style.maxHeight = `${opensDown ? below : above}px`
   menu.style.top = opensDown ? 'calc(100% + 6px)' : 'auto'

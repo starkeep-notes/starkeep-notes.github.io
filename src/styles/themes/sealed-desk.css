@@ -912,7 +912,7 @@
     border-radius: 3px;
   }
 
-  @media (min-width: 581px) {
+  @media (min-width: 761px) {
     .board-header {
       flex-wrap: wrap;
     }
@@ -934,16 +934,6 @@
       margin: 0;
       border: 0;
       box-shadow: none;
-    }
-  }
-  @media (max-width: 580px) {
-    .board-view {
-      padding-right: 14px;
-      padding-left: 14px;
-    }
-    .board-star {
-      width: 52px;
-      height: 52px;
     }
   }
 }
