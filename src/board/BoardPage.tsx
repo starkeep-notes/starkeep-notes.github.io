@@ -84,7 +84,8 @@ export function BoardPage({
   )
   const drag = useCardDrag(allBoardCards, moveCard)
   const isDropTarget = (groupId?: string) => drag.target !== null && drag.target.drop.groupId === groupId
-  useLayoutKeys(selection.selectedCardId, cards, actions, moveCard)
+  // In an open editor the arrow keys move the cursor, not the card behind it.
+  useLayoutKeys(selected ? '' : selection.selectedCardId, cards, actions, moveCard)
   const activeBoard = boards.find((board) => board.id === activeBoardId)
   const hiddenWidgets = notes.filter(
     (note) =>
