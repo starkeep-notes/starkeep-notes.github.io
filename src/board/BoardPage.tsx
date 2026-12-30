@@ -140,11 +140,26 @@ export function BoardPage({
     setStatus({ message: '', failed: false })
     setGalleryLocation(location.key)
   }
+  const newGroupId = useRef('')
+  // Like a new card, the group appears some renders after it is saved.
+  useLayoutEffect(() => {
+    const group = groupRefs.current.get(newGroupId.current)
+    if (!group) return
+    newGroupId.current = ''
+    group.focus({ preventScroll: true })
+    group.scrollIntoView({ block: 'center' })
+  })
+  const addGroup = async (name: string) => {
+    const group = await actions.createGroup(name)
+    // With a search that finds no cards, the groups are not shown either.
+    if (query && boardCards.length === 0) onQueryChange('')
+    newGroupId.current = group.id
+  }
   const answerRequest = (request: CreateRequest) => {
     if (request.kind === 'widget') openGallery()
     else if (request.kind === 'group')
       void changeBoard(
-        () => actions.createGroup(request.name),
+        () => addGroup(request.name),
         `Created the group ${request.name}.`,
         `The group ${request.name} could not be created.`,
       )
@@ -253,7 +268,7 @@ export function BoardPage({
       setGroupStatus('Enter a group name.')
       return
     }
-    await actions.createGroup(name)
+    await addGroup(name)
     setGroupName('')
     setGroupStatus('Group created locally.')
   }
