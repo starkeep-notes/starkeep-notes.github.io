@@ -13,17 +13,14 @@
   --cover-radius: 16px;
 }
 
-/* In these looks formatted words stay in their sentence; a bare card gives each piece its own box. */
-.board-note-card :is(.look-cover, .look-list, .look-short, .look-long) .document-preview span {
+/* Formatted words stay in their sentence: the card's own rules for its title and text would give each piece
+   a box of its own, and set bold words in the title font. */
+.board-note-card .document-preview span {
   display: inline;
   overflow: visible;
 }
 
-.board-note-card
-  :is(.look-cover, .look-list, .look-short, .look-long)
-  .document-preview
-  :is(p, li, h1, h2, h3)
-  strong {
+.board-note-card .document-preview :is(p, li, h1, h2, h3) strong {
   display: inline;
   overflow: visible;
   font: inherit;
