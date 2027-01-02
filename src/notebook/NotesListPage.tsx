@@ -10,7 +10,7 @@ import { notePreview, noteText } from './notePreview'
 
 export function NotesListPage({
   showTrash,
-  data: { notes, setNotes, collections },
+  data: { notes, setNotes, collections, boardsLoaded: loaded },
   query,
   onQueryChange,
   creation: { createNote },
@@ -59,7 +59,7 @@ export function NotesListPage({
         <span className="eyebrow">Your notebook</span>
         <h2>{heading}</h2>
         <span className="note-count">
-          {filtered.length} {filtered.length === 1 ? 'note' : 'notes'}
+          {loaded ? `${filtered.length} ${filtered.length === 1 ? 'note' : 'notes'}` : '\u00a0'}
         </span>
       </div>
       <label className="search-field">
@@ -85,7 +85,7 @@ export function NotesListPage({
         </label>
       )}
       <div className="notes-list-scroll">
-        {filtered.length === 0 ? (
+        {!loaded ? null : filtered.length === 0 ? (
           <p className="list-empty">
             {showTrash
               ? 'Trash is empty.'

@@ -51,7 +51,7 @@ export function BoardPage({
   const navigate = useNavigate()
   const phone = usePhone()
   const location = useLocation()
-  const { notes, setNotes, boards, activeBoardId, setActiveBoardId } = data
+  const { notes, setNotes, boards, boardsLoaded, activeBoardId, setActiveBoardId } = data
   const { activeGroups, allBoardCards, boardCards, displayGroups, visibleGroupCards } = cards
   const [groupName, setGroupName] = useState('')
   const [groupStatus, setGroupStatus] = useState('')
@@ -349,6 +349,7 @@ export function BoardPage({
           <BoardSummary
             // On a phone the line stays the same while searching.
             cards={phone ? allBoardCards : boardCards}
+            loaded={boardsLoaded}
             phone={phone}
             onNewNote={() => void createNote()}
             onOpen={openNote}
@@ -392,7 +393,7 @@ export function BoardPage({
                     {groupStatus && <span role="status">{groupStatus}</span>}
                   </form>
                 )}
-                {boardCards.length === 0 && (query || displayGroups.length === 0) ? (
+                {!boardsLoaded ? null : boardCards.length === 0 && (query || displayGroups.length === 0) ? (
                   <div className="board-empty">
                     <span>✦</span>
                     <h2>{query ? 'No matching cards' : 'No cards on this board'}</h2>
