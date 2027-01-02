@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { usePhone } from '../app/usePhone'
 import { captureCard } from './captureCard'
 import type { Note } from '../data/types'
 
@@ -14,6 +15,7 @@ export function QuickCapture({
   onCapture: (card: Pick<Note, 'title' | 'content'>, asWidget: boolean) => Promise<Note>
   onOpen: (note: Note) => void
 }) {
+  const phone = usePhone()
   // Opening a card or another page unmounts the board, so unsaved text is kept for this tab.
   const [text, setText] = useState(() => sessionStorage.getItem(DRAFT_KEY) ?? '')
   const [saved, setSaved] = useState<{ note: Note; boardName: string } | null>(null)
@@ -52,7 +54,7 @@ export function QuickCapture({
     void capture(false)
   }
   return (
-    <form className="quick-capture" onSubmit={submit}>
+    <form className={`quick-capture ${text.trim() ? 'is-writing' : ''}`} onSubmit={submit}>
       <label className="sr-only" htmlFor="quick-capture-text">
         Quick capture
       </label>
@@ -63,7 +65,8 @@ export function QuickCapture({
         value={text}
         readOnly={saving}
         placeholder="What do you want to keep close?"
-        aria-describedby="quick-capture-help"
+        enterKeyHint={phone ? 'done' : undefined}
+        aria-describedby={phone ? undefined : 'quick-capture-help'}
         onChange={(event) => changeText(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
@@ -85,9 +88,11 @@ export function QuickCapture({
         </button>
       </div>
       <div className="quick-capture-footer">
-        <span id="quick-capture-help" className="quick-capture-help">
-          Enter saves a note. Shift+Enter adds a line.
-        </span>
+        {!phone && (
+          <span id="quick-capture-help" className="quick-capture-help">
+            Enter saves a note. Shift+Enter adds a line.
+          </span>
+        )}
         <span role="status">{error || (saved && `Saved “${saved.note.title}” to ${saved.boardName}.`)}</span>
         {saved && (
           <button className="text-button" type="button" onClick={() => onOpen(saved.note)}>

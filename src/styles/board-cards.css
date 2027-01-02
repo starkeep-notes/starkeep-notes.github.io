@@ -671,17 +671,6 @@
   color: inherit;
 }
 
-@media (max-width: 580px) {
-  .group-height-normal .board-widget-grid,
-  .group-height-tall .board-widget-grid {
-    min-height: 0;
-  }
-
-  .group-actions {
-    justify-content: flex-start;
-  }
-}
-
 @container board (max-width: 1100px) {
   .board-widget-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -700,5 +689,63 @@
 
   .board-widget-group:nth-child(n) {
     grid-column: auto;
+  }
+}
+
+/* Phones: two small cards beside each other, and every wider card on a row of its own. `gridResize.ts`
+   counts on this. */
+@media (max-width: 760px) {
+  .board-widget-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .card-width-1,
+  .card-width-2,
+  .card-width-3,
+  .card-width-4 {
+    grid-column: auto;
+  }
+
+  .board-unassigned-cards {
+    margin-bottom: 20px;
+  }
+
+  .board-widget-groups {
+    gap: 20px;
+  }
+
+  /* Leaves the width to the cards inside. */
+  .board-widget-group {
+    padding: 14px 8px;
+  }
+
+  .group-height-normal .board-widget-grid,
+  .group-height-tall .board-widget-grid {
+    min-height: 0;
+  }
+
+  .group-actions {
+    justify-content: flex-start;
+  }
+
+  .board-card:nth-child(n),
+  .board-card:nth-child(n):is(:hover, :focus-within) {
+    transform: none;
+  }
+}
+
+@media (min-width: 340px) and (max-width: 760px) {
+  /* Half of less than this is too narrow to read. */
+  @container board-cards (min-width: 290px) {
+    .board-widget-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-width-2,
+    .card-width-3,
+    .card-width-4 {
+      grid-column: 1 / -1;
+    }
   }
 }

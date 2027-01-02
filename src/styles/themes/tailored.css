@@ -45,6 +45,8 @@
   --card: #20252d;
   --monogram: rgb(236 230 216 / 0.06);
   --trim: none;
+  --tab: #ece6d8; /* the open page in the phone's bottom bar */
+  --tab-ink: #15181d;
 
   --stitch: repeating-linear-gradient(var(--accent) 0 6px, transparent 6px 10px);
   --airmail: repeating-linear-gradient(

@@ -1,0 +1,83 @@
+/* Half-width cards on phones: what each theme changes so that text, date and sticker keep out of each
+   other's way. After the themes and the note papers, which it adjusts. */
+
+@media (max-width: 760px) {
+  .card-width-1 .board-note-preview > .document-preview > :last-child {
+    margin-bottom: 0;
+  }
+
+  .board-note-card.card-width-1 .board-card-footer {
+    margin-top: 8px;
+  }
+
+  /* So few lines fit that half a line at the bottom would stand out, so the last whole one fades instead.
+     `ClippedContent` finds where it ends. */
+  .card-width-1 .card-clip[data-clipped]:not(:has([data-card-control])) {
+    mask-image: linear-gradient(
+      #000 calc(var(--last-line, 100%) - 18px),
+      rgb(0 0 0 / 0.7) var(--last-line, 100%),
+      transparent 0
+    );
+  }
+
+  /* The narrower the phone, the smaller the title, so that its words stay whole. */
+  .card-width-1 .board-card-open > strong {
+    font-size: clamp(26px, 8.2vw, 32px);
+  }
+
+  :root[data-theme='sealed-desk'] .card-width-1 .board-card-open > strong {
+    font-size: clamp(22px, 7vw, 30px);
+  }
+
+  :root[data-theme='tailored'] .card-width-1 .board-card-open > strong {
+    font-size: clamp(22px, 6.5vw, 25px);
+  }
+
+  .card-width-1.card-height-1 .board-card-open:not(.look-short:not(.has-text)) strong {
+    font-size: 25px;
+  }
+
+  /* Beside a large first letter there is no room left for a long word. */
+  :root
+    .board-note-card.card-width-1:not(.card-height-1)
+    .look-long
+    .document-preview
+    > p:first-child::first-letter {
+    float: none;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  :root:not([data-theme='quiet']) .board-note-card.card-width-1:not(.card-height-1) {
+    --sticker-size: 42px;
+  }
+
+  /* A smaller seal that hangs over the edge, below the date. */
+  :root[data-theme='sealed-desk'] .board-note-card.card-width-1:not(.card-height-1) {
+    --sticker-size: 38px;
+    padding: 28px 16px 22px calc(var(--strip) + 18px);
+  }
+
+  :root[data-theme='sealed-desk']
+    .card-width-1:not(.card-height-1)
+    :is(.sticker-star, .sticker-sprig, .sticker-heart, .sticker-moon) {
+    right: 4px;
+    bottom: -13px;
+  }
+
+  :root[data-theme='sealed-desk']
+    .card-width-1.card-height-1
+    .board-card-open:not(.look-short:not(.has-text))
+    strong {
+    font-size: 20px;
+  }
+
+  :root[data-theme='tailored']
+    .card-width-1.card-height-1
+    .board-card-open:not(.look-short:not(.has-text))
+    strong {
+    font-size: 20px;
+  }
+}

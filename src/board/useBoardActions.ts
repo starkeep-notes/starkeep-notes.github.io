@@ -124,6 +124,7 @@ export function useBoardActions(
     }
     await database.boardGroups.add(group)
     setBoardGroups((current) => [...current, group])
+    return group
   }
   const updateGroup = async (group: BoardGroup, patch: Partial<BoardGroup>) => {
     const updated = { ...group, ...patch }

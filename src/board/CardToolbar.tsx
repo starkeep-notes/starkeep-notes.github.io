@@ -4,6 +4,7 @@ import { ActionMenu, type ActionMenuSection } from './ActionMenu'
 import { boardCardBoardId, boardCardLayoutPatch } from './boardPlacement'
 import { CARD_HEIGHTS, CARD_WIDTHS } from './boardLayout'
 import type { GridSize } from './gridResize'
+import { pageEdges } from './pageEdges'
 
 const GAP = 8
 
@@ -167,18 +168,19 @@ export function CardToolbar({
   )
 }
 
-/** Above the visible part of the card, or below it when there is no room, and always inside the window. */
+/** Above the visible part of the card, or below it when there is no room, and always inside the page. */
 function placeToolbar(toolbar: HTMLElement) {
   const card = toolbar.parentElement?.getBoundingClientRect()
   if (!card) return
   const grid = toolbar.closest('.board-widget-grid')?.getBoundingClientRect()
-  const top = Math.max(card.top, grid?.top ?? 0, 0)
-  const bottom = Math.min(card.bottom, grid?.bottom ?? Infinity, window.innerHeight)
+  const view = pageEdges()
+  const top = Math.max(card.top, grid?.top ?? 0, view.top)
+  const bottom = Math.min(card.bottom, grid?.bottom ?? Infinity, view.bottom)
   toolbar.style.visibility = bottom > top ? 'visible' : 'hidden'
   const { offsetWidth, offsetHeight } = toolbar
   const above = top - GAP - offsetHeight
-  const below = Math.min(bottom + GAP, window.innerHeight - offsetHeight - GAP)
+  const below = Math.min(bottom + GAP, view.bottom - offsetHeight - GAP)
   const left = Math.min(card.left, window.innerWidth - offsetWidth - GAP)
-  toolbar.style.top = `${above >= GAP ? above : below}px`
+  toolbar.style.top = `${above >= view.top + GAP ? above : below}px`
   toolbar.style.left = `${Math.max(GAP, left)}px`
 }

@@ -26,6 +26,7 @@ import { SyntaxEditorPanel } from './SyntaxEditorPanel'
 import { validateWidgetSyntax } from './widgetSyntax'
 import { ImagePicker } from './ImagePicker'
 import type { EmbeddedImage } from './imageSearch'
+import { usePhone } from '../app/usePhone'
 import { boardCardBoardId } from '../board/boardPlacement'
 
 type Props = {
@@ -38,6 +39,7 @@ type Props = {
 }
 
 export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 'All notes' }: Props) {
+  const phone = usePhone()
   const widgetEditorRef = useRef<WidgetVisualEditorHandle>(null)
   const titleRef = useRef(note.title)
   const collectionIdRef = useRef(note.collectionId ?? '')
@@ -143,7 +145,8 @@ export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 
     <div
       className="editor-modal"
       role="dialog"
-      aria-modal="true"
+      // On phones the bottom bar stays in use beside it.
+      aria-modal={phone ? undefined : true}
       aria-label={isWidget ? 'Edit widget' : 'Edit note'}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()

@@ -13,7 +13,8 @@ export function EditableName({
   kind: 'board' | 'group'
   editing: boolean
   placeholder?: string
-  onEditingChange: (editing: boolean) => void
+  /** `byKey` is true when Enter or Escape ended it, so the focus should stay here. */
+  onEditingChange: (editing: boolean, byKey?: boolean) => void
   /** Called with a trimmed name, and only when it is new and not empty. */
   onSave: (name: string) => void
 }) {
@@ -35,7 +36,7 @@ export function EditableName({
     finished.current = true
     returnFocus.current = byKey
     const next = inputRef.current?.value.trim()
-    onEditingChange(false)
+    onEditingChange(false, byKey)
     if (save && next && next !== name) onSave(next)
   }
   if (editing)

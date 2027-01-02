@@ -4,7 +4,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Board, BoardGroup, Note, NoteStyle } from '../data/types'
 import type { NotebookData } from '../notebook/useNotebookData'
 import { matchesCardSearch, type BoardCardsView } from './useBoardCards'
-import type { NoteCreation } from '../notebook/useCreateNote'
+import type { CreateRequest, NoteCreation } from '../notebook/useCreateNote'
+import { usePhone } from '../app/usePhone'
 import { useBoardActions } from './useBoardActions'
 import { useBoardSelection } from './useBoardSelection'
 import { useCardDrag } from './useCardDrag'
@@ -34,20 +35,21 @@ export function BoardPage({
   query,
   onQueryChange,
   creation: { addNote, createNote },
-  widgetRequested,
-  onWidgetRequestHandled,
+  createRequest,
+  onCreateHandled,
 }: {
   data: NotebookData
   cards: BoardCardsView
   query: string
   onQueryChange: (query: string) => void
   creation: NoteCreation
-  /** The W key or the Ctrl+K menu asked for a new widget. */
-  widgetRequested: boolean
-  onWidgetRequestHandled?: () => void
+  /** The W key, the Ctrl+K menu or the phone's New sheet asked for a widget or a group. */
+  createRequest?: CreateRequest | null
+  onCreateHandled?: () => void
 }) {
   const { noteId } = useParams()
   const navigate = useNavigate()
+  const phone = usePhone()
   const location = useLocation()
   const { notes, setNotes, boards, activeBoardId, setActiveBoardId } = data
   const { activeGroups, allBoardCards, boardCards, displayGroups, visibleGroupCards } = cards
@@ -119,6 +121,15 @@ export function BoardPage({
     setNotes((current) => current.filter((item) => item.id !== note.id))
     setStatus({ message: `Moved ${note.title} to the trash.`, failed: false })
   }
+  /** Runs a change and says how it went; failures are shown on screen too. */
+  const changeBoard = async (change: () => Promise<unknown>, done: string, failure: string) => {
+    try {
+      await change()
+      setStatus({ message: done, failed: false })
+    } catch {
+      setStatus({ message: failure, failed: true })
+    }
+  }
   // Remembering where it was opened closes the gallery when a card or another page opens.
   const [galleryLocation, setGalleryLocation] = useState<string | null>(null)
   const { deselectCard } = selection
@@ -129,15 +140,43 @@ export function BoardPage({
     setStatus({ message: '', failed: false })
     setGalleryLocation(location.key)
   }
-  const openGalleryRef = useRef(openGallery)
-  useEffect(() => {
-    openGalleryRef.current = openGallery
+  const newGroupId = useRef('')
+  // Like a new card, the group appears some renders after it is saved.
+  useLayoutEffect(() => {
+    const group = groupRefs.current.get(newGroupId.current)
+    if (!group) return
+    newGroupId.current = ''
+    group.focus({ preventScroll: true })
+    group.scrollIntoView({ block: 'center' })
   })
+  const addGroup = async (name: string) => {
+    const group = await actions.createGroup(name)
+    // With a search that finds no cards, the groups are not shown either.
+    if (query && boardCards.length === 0) onQueryChange('')
+    newGroupId.current = group.id
+  }
+  const answerRequest = (request: CreateRequest) => {
+    if (request.kind === 'widget') openGallery()
+    else if (request.kind === 'group')
+      void changeBoard(
+        () => addGroup(request.name),
+        `Created the group ${request.name}.`,
+        `The group ${request.name} could not be created.`,
+      )
+  }
+  const answerRequestRef = useRef(answerRequest)
   useEffect(() => {
-    if (!widgetRequested || noteId) return
-    openGalleryRef.current()
-    onWidgetRequestHandled?.()
-  }, [widgetRequested, noteId, onWidgetRequestHandled])
+    answerRequestRef.current = answerRequest
+  })
+  const answeredRequest = useRef<CreateRequest | null>(null)
+  useEffect(() => {
+    // Notes are made by `useCreateNote`. A group needs its board, which may still be loading.
+    if (!createRequest || createRequest.kind === 'note' || noteId || !activeBoardId) return
+    if (createRequest === answeredRequest.current) return
+    answeredRequest.current = createRequest
+    answerRequestRef.current(createRequest)
+    onCreateHandled?.()
+  }, [createRequest, noteId, activeBoardId, onCreateHandled])
   const newCardId = useRef('')
   // After every render, because the new card appears some renders after it is saved.
   useLayoutEffect(() => {
@@ -199,15 +238,6 @@ export function BoardPage({
     selection.deselectCard()
     setStatus({ message: `Switched to ${board.name}.`, failed: false })
   }
-  /** Runs a change and says how it went; failures are shown on screen too. */
-  const changeBoard = async (change: () => Promise<unknown>, done: string, failure: string) => {
-    try {
-      await change()
-      setStatus({ message: done, failed: false })
-    } catch {
-      setStatus({ message: failure, failed: true })
-    }
-  }
   const createBoard = (name: string) => {
     selection.deselectCard()
     void changeBoard(() => actions.createBoard(name), `Created ${name}.`, `${name} could not be created.`)
@@ -238,14 +268,16 @@ export function BoardPage({
       setGroupStatus('Enter a group name.')
       return
     }
-    await actions.createGroup(name)
+    await addGroup(name)
     setGroupName('')
     setGroupStatus('Group created locally.')
   }
   const deleteGroup = async (group: BoardGroup) => {
     if (!window.confirm(`Delete “${group.name}”? Its cards will move to “No group”.`)) return
     await actions.deleteGroup(group)
-    setGroupStatus('Group deleted and cards moved to No group.')
+    // The phone layout has no form to say it in.
+    if (phone) setStatus({ message: `Deleted the group ${group.name}.`, failed: false })
+    else setGroupStatus('Group deleted and cards moved to No group.')
   }
   const renderBoardCard = (note: Note) => {
     const key = `card:${note.id}`
@@ -299,6 +331,7 @@ export function BoardPage({
               activeBoard && (
                 <BoardTitle
                   board={activeBoard}
+                  phone={phone}
                   boards={boards}
                   onSwitch={switchBoard}
                   onCreate={createBoard}
@@ -307,43 +340,58 @@ export function BoardPage({
                 />
               )
             }
+            phone={phone}
             query={query}
             onQueryChange={onQueryChange}
             onAddWidget={openGallery}
           />
           <QuickCapture boardName={activeBoard?.name} onCapture={addNote} onOpen={openNote} />
-          <BoardSummary cards={boardCards} onNewNote={() => void createNote()} onOpen={openNote} />
+          <BoardSummary
+            // On a phone the line stays the same while searching.
+            cards={phone ? allBoardCards : boardCards}
+            phone={phone}
+            onNewNote={() => void createNote()}
+            onOpen={openNote}
+          />
           <DndContext {...drag.contextProps}>
             <div className={`board-cards-surface ${drag.draggedCard ? 'is-card-dragging' : ''}`}>
-              <section className="board-collection-groups" aria-labelledby="board-groups-heading">
-                <div className="board-section-heading">
-                  <h2 id="board-groups-heading">Cards</h2>
-                  <span className="hidden-widget-count">
-                    {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
-                  </span>
-                </div>
+              <section
+                className="board-collection-groups"
+                aria-label={phone ? 'Cards' : undefined}
+                aria-labelledby={phone ? undefined : 'board-groups-heading'}
+              >
+                {!phone && (
+                  <div className="board-section-heading">
+                    <h2 id="board-groups-heading">Cards</h2>
+                    <span className="hidden-widget-count">
+                      {boardCards.length} {boardCards.length === 1 ? 'card' : 'cards'}
+                    </span>
+                  </div>
+                )}
                 {hiddenWidgets.length > 0 && (
                   <HiddenWidgets
                     widgets={hiddenWidgets}
                     onShow={(widget) => void actions.updateBoardCard(widget, { widgetHidden: false })}
                   />
                 )}
-                <form
-                  className="group-create"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    void createGroup()
-                  }}
-                >
-                  <label>
-                    New group
-                    <input value={groupName} onChange={(event) => setGroupName(event.target.value)} />
-                  </label>
-                  <button className="text-button" type="submit">
-                    Add group
-                  </button>
-                  {groupStatus && <span role="status">{groupStatus}</span>}
-                </form>
+                {!phone && (
+                  <form
+                    className="group-create"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void createGroup()
+                    }}
+                  >
+                    <label>
+                      New group
+                      <input value={groupName} onChange={(event) => setGroupName(event.target.value)} />
+                    </label>
+                    <button className="text-button" type="submit">
+                      Add group
+                    </button>
+                    {groupStatus && <span role="status">{groupStatus}</span>}
+                  </form>
+                )}
                 {boardCards.length === 0 && (query || displayGroups.length === 0) ? (
                   <div className="board-empty">
                     <span>✦</span>

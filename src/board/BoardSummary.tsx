@@ -3,10 +3,12 @@ import { notePreview } from '../notebook/notePreview'
 
 export function BoardSummary({
   cards,
+  phone,
   onNewNote,
   onOpen,
 }: {
   cards: Note[]
+  phone: boolean
   onNewNote: () => void
   onOpen: (note: Note) => void
 }) {
@@ -14,6 +16,23 @@ export function BoardSummary({
   const pinnedNotes = cards.filter((note) => note.isWidget && note.widgetPinned)
   const latestNote = boardNotes.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0]
   const latestText = latestNote ? notePreview(latestNote) : ''
+  if (phone)
+    return (
+      <p className="board-glance">
+        {latestNote ? (
+          <>
+            <span>
+              {boardNotes.length} {boardNotes.length === 1 ? 'note' : 'notes'} · Latest:
+            </span>
+            <button type="button" onClick={() => onOpen(latestNote)}>
+              {latestNote.title}
+            </button>
+          </>
+        ) : (
+          'No notes yet. Your first one can start right here.'
+        )}
+      </p>
+    )
   return (
     <section className="board-summary" aria-label="Notebook summary">
       <article className="summary-card summary-welcome">

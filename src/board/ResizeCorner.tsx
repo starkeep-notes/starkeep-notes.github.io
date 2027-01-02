@@ -1,8 +1,10 @@
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { measureGrid, resizeByDrag, type GridSize, type ResizeKind } from './gridResize'
 
-/** How far down to pull for each height: a card row with its gap, or a comfortable distance for groups. */
-const ROW_PITCH = { card: 130, group: 110 }
+/** The height of a card row, as in the stylesheet. */
+const CARD_ROW = 112
+/** Groups grow with their cards, so this is only a comfortable distance to pull. */
+const GROUP_PITCH = 110
 
 /**
  * The corner that resizes a selected card or group, one column or row at a time. It is for pointers only;
@@ -26,7 +28,8 @@ export function ResizeCorner({
     event.preventDefault()
     event.stopPropagation()
     const { pointerId, clientX, clientY } = event
-    const measures = { ...measureGrid(grid), rowPitch: ROW_PITCH[kind] }
+    const columns = measureGrid(grid)
+    const measures = { ...columns, rowPitch: kind === 'card' ? CARD_ROW + columns.gap : GROUP_PITCH }
     let latest = size
     event.currentTarget.setPointerCapture(pointerId)
     const stop = () => {

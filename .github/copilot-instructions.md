@@ -5,11 +5,13 @@
 - The app stores notebook data in IndexedDB through Dexie; keep persistence origin-local and preserve backup/import behavior.
 - Routing uses `HashRouter` for GitHub Pages compatibility. Keep routes refreshable under the deployed static site.
 - Start with this source map; follow imports only when the task crosses a module boundary:
-  - `src/app/App.tsx`: application shell, hash routes and global navigation.
+  - `src/app/App.tsx`: application shell, hash routes and global navigation. `navigation.ts` lists the pages and `themes.ts` the themes.
+  - `src/app/BottomBar.tsx`, `src/app/Sheet.tsx`, `NewSheet.tsx`, `MoreSheet.tsx`: the navigation on phones and the dialogs it opens. `usePhone.ts` tells components when the phone layout (760px and below) is on; use it only where the content differs, and CSS where only the look does.
   - `src/pages/WidgetsPage.tsx`, `src/pages/CollectionsPage.tsx`, `src/pages/PortabilityPage.tsx`: templates, collections and backup screens.
   - `src/notebook/`: `NotebookPage.tsx` holds the notes, active board and search text shared by the board, notes list and trash; hooks load and create notes.
-  - `src/board/`: `BoardPage.tsx` lays out the board; `useBoardActions.ts` saves changes to cards, groups and boards; other hooks cover selection, settings, dragging and arrow keys. `cardOrder.ts` works out the new order when a card moves, `dropTarget.ts` finds where a dragged card would land, `gridResize.ts` turns a drag of the corner into a size, and `CardToolbar.tsx` holds the selected card's actions.
+  - `src/board/`: `BoardPage.tsx` lays out the board; `useBoardActions.ts` saves changes to cards, groups and boards; other hooks cover selection, settings, dragging and arrow keys. `cardOrder.ts` works out the new order when a card moves, `dropTarget.ts` finds where a dragged card would land, `gridResize.ts` turns a drag of the corner into a size and must match the card grid in `board-cards.css`, and `CardToolbar.tsx` holds the selected card's actions.
   - `src/app/CommandMenu.tsx`, `src/app/shortcuts.ts`: the Ctrl+K menu and which keys trigger what.
+  - `src/board/BoardHeader.tsx`: the board's title row, on phones also its search. `pageEdges.ts` says which part of the window that row and the bottom bar leave for menus and toolbars.
   - `src/board/WidgetGallery.tsx`, `src/board/galleryItems.ts`: the gallery that Add widget opens, and which widgets and sample results it shows.
   - `src/board/noteLook.ts`: which look a note's card gets from its text; `BoardCardContent.tsx` renders it and `src/styles/note-looks.css` draws it.
   - `src/board/noteStyle.ts`: the paper, colour, ink and sticker saved with a note, and how damaged or missing values are read; `noteStyleSets.ts` has the ready-made sets and Surprise me. `StylePanel.tsx` is the panel that changes them.
@@ -22,7 +24,7 @@
   - `src/document/widgetDocument.ts`: canonical document AST plus syntax parsing/serialization; `src/editor/widgetDocumentAdapter.ts` maps the AST to Tiptap JSON.
   - `src/data/types.ts`, `src/data/db.ts`, `src/data/notesRepository.ts`: domain records, Dexie schema and note persistence.
   - `src/data/portability.ts`: backup validation, export and import/merge behavior.
-  - `src/styles/`: one stylesheet per area, each with a header saying what it covers. `index.css` sets the order; colours and sizes live in `tokens.css`; `themes/` holds the two themes with their own stylesheet.
+  - `src/styles/`: one stylesheet per area, each with a header saying what it covers. `index.css` sets the order; colours and sizes live in `tokens.css`; `themes/` holds the two themes with their own stylesheet. `phone-shell.css`, `phone-board.css` and `phone-cards.css` hold the phone layout.
   - `src/**/*.test.ts`: Vitest unit tests next to the domain/editor modules.
 - Treat `references/` as design/reference material, not application runtime code.
 - Notes and widgets share the canonical editor-neutral document AST; Tiptap visual editing and the syntax editor are views over that document. Keep dynamic tokens and formatting marks structured in storage and serialize them only at the syntax/export boundary.
