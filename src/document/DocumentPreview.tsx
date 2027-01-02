@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { createTemplateValues, renderWidgetTemplate } from './widgetTemplates'
+import { renderWidgetTemplate, sharedTemplateValues } from './widgetTemplates'
 import type { Note } from '../data/types'
 import type { DocumentAst, InlinePart } from './widgetDocument'
 import { NoveltyWidget } from './NoveltyWidgets'
@@ -59,7 +59,7 @@ export function DocumentPreview({
   picture?: boolean
   onBlockChange?: (id: string, patch: Record<string, unknown>) => void
 }) {
-  const values = createTemplateValues(notes)
+  const values = sharedTemplateValues(notes)
   const blocks = document.blocks
     .filter((block) => !excludeImages || block.type !== 'image')
     .slice(0, maxBlocks)

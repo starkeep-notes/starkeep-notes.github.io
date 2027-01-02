@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { plainContent } from '../editor/editorDraft'
 import {
   createTemplateValues,
+  sharedTemplateValues,
   hasOwnContent,
   loadSavedTemplates,
   renderWidgetTemplate,
@@ -115,6 +116,23 @@ describe('widget template values', () => {
     expect(values['notes.words']).toBe('0')
     expect(values['notes.latest_title']).toBe('No notes yet')
     expect(values['notes.latest_date']).toBe('—')
+  })
+})
+
+describe('sharedTemplateValues', () => {
+  it('works the values out once for the same notes, until the minute is over', () => {
+    const notes = [makeNote({ title: 'First' })]
+    const now = Date.UTC(2027, 0, 2, 10, 30)
+    const values = sharedTemplateValues(notes, now)
+    expect(values).toEqual(createTemplateValues(notes))
+    expect(sharedTemplateValues(notes, now + 59_000)).toBe(values)
+    expect(sharedTemplateValues(notes, now + 60_000)).not.toBe(values)
+  })
+
+  it('notices changed notes', () => {
+    const notes = [makeNote({ title: 'First' })]
+    expect(sharedTemplateValues(notes)['notes.total']).toBe('1')
+    expect(sharedTemplateValues([...notes, makeNote()])['notes.total']).toBe('2')
   })
 })
 
