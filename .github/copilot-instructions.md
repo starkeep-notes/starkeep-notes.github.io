@@ -17,6 +17,7 @@
   - `src/board/noteStyle.ts`: the paper, colour, ink and sticker saved with a note, and how damaged or missing values are read; `noteStyleSets.ts` has the ready-made sets and Surprise me. `StylePanel.tsx` is the panel that changes them.
   - `src/board/NotePaper.tsx`: draws the paper and sticker. `src/styles/note-papers.css` has the shapes and `note-paper-themes.css` each theme's colours, which `notePaperContrast.test.ts` checks against every ink.
   - `src/board/QuickCapture.tsx`, `src/board/captureCard.ts`: the board's capture box and how typed text becomes a card.
+  - `src/editor/lazyEditors.ts`: downloads the note editor and the syntax editor after the board. Import them through `LazyNoteEditor.tsx` and `LazySyntaxEditor.tsx`; importing `NoteEditor.tsx` directly puts them back into the first download.
   - `src/editor/NoteEditor.tsx`: note/widget editor orchestration, autosave, templates and image picker.
   - `src/editor/WidgetPreview.tsx`, `src/editor/SyntaxEditorPanel.tsx`: live preview and syntax editing panels used by the editor.
   - `src/editor/blockControls.ts`: moving, duplicating and deleting blocks in the visual editor.
