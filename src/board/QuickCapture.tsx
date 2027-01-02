@@ -66,7 +66,7 @@ export function QuickCapture({
         readOnly={saving}
         placeholder="What do you want to keep close?"
         enterKeyHint={phone ? 'done' : undefined}
-        aria-describedby="quick-capture-help"
+        aria-describedby={phone ? undefined : 'quick-capture-help'}
         onChange={(event) => changeText(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
@@ -88,9 +88,11 @@ export function QuickCapture({
         </button>
       </div>
       <div className="quick-capture-footer">
-        <span id="quick-capture-help" className="quick-capture-help">
-          {phone ? 'The first line becomes the title.' : 'Enter saves a note. Shift+Enter adds a line.'}
-        </span>
+        {!phone && (
+          <span id="quick-capture-help" className="quick-capture-help">
+            Enter saves a note. Shift+Enter adds a line.
+          </span>
+        )}
         <span role="status">{error || (saved && `Saved “${saved.note.title}” to ${saved.boardName}.`)}</span>
         {saved && (
           <button className="text-button" type="button" onClick={() => onOpen(saved.note)}>

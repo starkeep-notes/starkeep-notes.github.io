@@ -167,7 +167,7 @@
     flex: 1;
   }
 
-  .quick-capture:not(.is-writing) :is(.quick-capture-actions, .quick-capture-help) {
+  .quick-capture:not(.is-writing) .quick-capture-actions {
     display: none;
   }
 
