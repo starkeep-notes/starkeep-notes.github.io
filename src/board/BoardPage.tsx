@@ -11,7 +11,7 @@ import { useBoardSelection } from './useBoardSelection'
 import { useCardDrag } from './useCardDrag'
 import { useLayoutKeys } from './useLayoutKeys'
 import { notesRepository } from '../data/notesRepository'
-import { NoteEditor } from '../editor/NoteEditor'
+import { LazyNoteEditor } from '../editor/LazyNoteEditor'
 import type { CardDrop } from './cardOrder'
 import { boardCardBoardId, boardCardLayout } from './boardPlacement'
 import { BoardCard } from './BoardCard'
@@ -313,7 +313,7 @@ export function BoardPage({
     <section className="board-view" ref={viewRef}>
       {selected ? (
         <div className="board-editor">
-          <NoteEditor
+          <LazyNoteEditor
             key={selected.id}
             note={selected}
             onSaved={(updated) =>

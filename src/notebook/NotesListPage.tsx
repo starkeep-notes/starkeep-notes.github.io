@@ -4,7 +4,7 @@ import type { Note } from '../data/types'
 import type { NotebookData } from './useNotebookData'
 import type { NoteCreation } from './useCreateNote'
 import { notesRepository } from '../data/notesRepository'
-import { NoteEditor } from '../editor/NoteEditor'
+import { LazyNoteEditor } from '../editor/LazyNoteEditor'
 import { DocumentPreview } from '../document/DocumentPreview'
 import { notePreview, noteText } from './notePreview'
 
@@ -133,7 +133,7 @@ export function NotesListPage({
       {list}
       <div className="notes-detail">
         {selected ? (
-          <NoteEditor
+          <LazyNoteEditor
             key={selected.id}
             note={selected}
             onSaved={(updated) =>
