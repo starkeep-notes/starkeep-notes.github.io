@@ -8,17 +8,13 @@ export function ClippedContent({ className, children }: { className: string; chi
   useEffect(() => {
     const box = ref.current
     if (!box) return
-    const update = () => {
-      const clipped = box.scrollTop + box.clientHeight < box.scrollHeight - 1
-      box.toggleAttribute('data-clipped', clipped)
-      if (clipped && isPhone()) box.style.setProperty('--last-line', `${lastWholeLine(box)}px`)
-    }
-    const observer = new ResizeObserver(update)
-    for (const element of [box, ...box.children]) observer.observe(element)
-    box.addEventListener('scroll', update)
+    const watched = [box, ...box.children]
+    for (const element of watched) watch(element, box)
+    const onScroll = () => markClipped([box])
+    box.addEventListener('scroll', onScroll)
     return () => {
-      observer.disconnect()
-      box.removeEventListener('scroll', update)
+      for (const element of watched) observer?.unobserve(element)
+      box.removeEventListener('scroll', onScroll)
     }
   })
   return (
@@ -26,6 +22,32 @@ export function ClippedContent({ className, children }: { className: string; chi
       {children}
     </div>
   )
+}
+
+/** One for all cards, so that they are measured together. Made when first used, as tests have none. */
+let observer: ResizeObserver | undefined
+const boxes = new WeakMap<Element, HTMLElement>()
+
+function watch(element: Element, box: HTMLElement) {
+  observer ??= new ResizeObserver((entries) => {
+    const changed = entries.flatMap(({ target }) => boxes.get(target) ?? [])
+    markClipped([...new Set(changed)])
+  })
+  boxes.set(element, box)
+  observer.observe(element)
+}
+
+/** Measures every box before it changes any, or the browser would lay out the page again for each one. */
+function markClipped(changed: HTMLElement[]) {
+  const phone = isPhone()
+  const measured = changed.map((box) => {
+    const clipped = box.scrollTop + box.clientHeight < box.scrollHeight - 1
+    return { box, clipped, lastLine: clipped && phone ? lastWholeLine(box) : undefined }
+  })
+  for (const { box, clipped, lastLine } of measured) {
+    box.toggleAttribute('data-clipped', clipped)
+    if (lastLine !== undefined) box.style.setProperty('--last-line', `${lastLine}px`)
+  }
 }
 
 /** Where the last line of text that fits completely ends, from the top of the box. */
