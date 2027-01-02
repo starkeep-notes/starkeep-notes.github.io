@@ -217,6 +217,21 @@ export function createTemplateValues(notes: Note[] = []): Record<string, string>
   }
 }
 
+const knownValues = new WeakMap<Note[], { minute: number; values: Record<string, string> }>()
+
+/**
+ * The same values, worked out once for all the cards that show the same notes. They hold for the rest of the
+ * minute, because some of them depend on the time.
+ */
+export function sharedTemplateValues(notes: Note[], now = Date.now()): Record<string, string> {
+  const minute = Math.floor(now / 60_000)
+  const known = knownValues.get(notes)
+  if (known?.minute === minute) return known.values
+  const values = createTemplateValues(notes)
+  knownValues.set(notes, { minute, values })
+  return values
+}
+
 export const templateValues = createTemplateValues()
 
 export function renderWidgetTemplate(template: string, values = templateValues) {

@@ -22,7 +22,7 @@ import {
   type WidgetBlockSelection,
   type WidgetVisualEditorHandle,
 } from './WidgetVisualEditor'
-import { SyntaxEditorPanel } from './SyntaxEditorPanel'
+import { LazySyntaxEditor } from './LazySyntaxEditor'
 import { validateWidgetSyntax } from './widgetSyntax'
 import { ImagePicker } from './ImagePicker'
 import type { EmbeddedImage } from './imageSearch'
@@ -56,6 +56,9 @@ export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 
   const [editorMode, setEditorMode] = useState<'builder' | 'syntax'>(() =>
     validateWidgetSyntax(plainText(note.content)).length ? 'syntax' : 'builder',
   )
+  // The syntax editor is only loaded when it is first shown. It then stays, with its undo history.
+  const [syntaxShown, setSyntaxShown] = useState(false)
+  if (editorMode === 'syntax' && !syntaxShown) setSyntaxShown(true)
   const [savedTemplates] = useState(() => loadSavedTemplates())
   const initialWidgetText = plainText(note.content)
   const [previewText, setPreviewText] = useState(initialWidgetText)
@@ -255,14 +258,16 @@ export function NoteEditor({ note, onSaved, onClose, onTrashChange, backLabel = 
                 </div>
               </div>
             )}
-            <div className={editorMode === 'syntax' ? '' : 'builder-hidden'}>
-              <SyntaxEditorPanel
-                content={previewText}
-                notes={allNotes}
-                onChange={commitWidgetText}
-                widgetStyle={widgetStyle}
-              />
-            </div>
+            {syntaxShown && (
+              <div className={editorMode === 'syntax' ? '' : 'builder-hidden'}>
+                <LazySyntaxEditor
+                  content={previewText}
+                  notes={allNotes}
+                  onChange={commitWidgetText}
+                  widgetStyle={widgetStyle}
+                />
+              </div>
+            )}
             <div
               className={`widget-template-picker ${editorMode === 'syntax' ? 'syntax-editor-mode builder-hidden' : 'builder-hidden'}`}
             >

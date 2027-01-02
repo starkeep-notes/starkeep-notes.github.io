@@ -3,11 +3,14 @@ import { notePreview } from '../notebook/notePreview'
 
 export function BoardSummary({
   cards,
+  loaded,
   phone,
   onNewNote,
   onOpen,
 }: {
   cards: Note[]
+  /** False while the notes are still being read, when it is not known yet how many there are. */
+  loaded: boolean
   phone: boolean
   onNewNote: () => void
   onOpen: (note: Note) => void
@@ -29,7 +32,7 @@ export function BoardSummary({
             </button>
           </>
         ) : (
-          'No notes yet. Your first one can start right here.'
+          loaded && 'No notes yet. Your first one can start right here.'
         )}
       </p>
     )
@@ -43,7 +46,9 @@ export function BoardSummary({
         <p>
           {boardNotes.length
             ? `You have ${boardNotes.length} ${boardNotes.length === 1 ? 'note' : 'notes'} ready to revisit.`
-            : 'Start with a note and make this space yours.'}
+            : loaded
+              ? 'Start with a note and make this space yours.'
+              : '\u00a0'}
         </p>
         <button className="summary-action" type="button" onClick={onNewNote}>
           ＋ New note
@@ -54,7 +59,7 @@ export function BoardSummary({
           <h2>Notes</h2>
           <span className="summary-badge">Library</span>
         </div>
-        <strong className="summary-number">{boardNotes.length}</strong>
+        <strong className="summary-number">{loaded ? boardNotes.length : '\u00a0'}</strong>
         <p>Ideas saved in your notebook</p>
       </article>
       <article className="summary-card">
@@ -62,7 +67,7 @@ export function BoardSummary({
           <h2>Pinned widgets</h2>
           <span className="summary-badge">Focus</span>
         </div>
-        <strong className="summary-number">{pinnedNotes.length}</strong>
+        <strong className="summary-number">{loaded ? pinnedNotes.length : '\u00a0'}</strong>
         <p>Widgets kept close at hand</p>
       </article>
       <article className="summary-card summary-latest">
@@ -73,7 +78,7 @@ export function BoardSummary({
             {latestText && <span>{latestText}</span>}
           </button>
         ) : (
-          <p>No notes yet. Capture an idea to see it here.</p>
+          loaded && <p>No notes yet. Capture an idea to see it here.</p>
         )}
       </article>
     </section>

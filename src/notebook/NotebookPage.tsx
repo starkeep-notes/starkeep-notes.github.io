@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BoardPage } from '../board/BoardPage'
 import { NotesListPage } from './NotesListPage'
 import { useBoardCards } from '../board/useBoardCards'
+import { loadEditorsInBackground } from '../editor/lazyEditors'
 import { useCreateNote, type CreateRequest } from './useCreateNote'
 import { useNotebookData } from './useNotebookData'
 
@@ -30,6 +31,10 @@ export function NotebookPage({
     createRequest,
     onCreateHandled,
   })
+  const { boardsLoaded } = data
+  useEffect(() => {
+    if (boardsLoaded) void loadEditorsInBackground()
+  }, [boardsLoaded])
   const shared = { data, query, onQueryChange: setQuery, creation }
   return board ? (
     <BoardPage {...shared} cards={cards} createRequest={createRequest} onCreateHandled={onCreateHandled} />
